@@ -1,141 +1,384 @@
 """Vistas semânticas da exposição. Os botões funcionam também como alvos de varredura."""
-from .pocket import room_map, field, sprite
-from .exhibits import illustration, HISTORY
+
+from hashlib import md5
 from html import escape
 from urllib.parse import quote
-from hashlib import md5
-from .exhibits import ROOMS, PARTS, CHECKS, choices
-from .model import PATTERN, PANEL_NAMES, TABLE, Eniac
 
-def button(cmd,label,inside=None,cls=""):
-    return f'<button data-act="{cmd}" aria-label="{escape(label,quote=True)}" class="{cls}">{inside or escape(label)}</button>'
+from .exhibits import CHECKS, HISTORY, PARTS, ROOMS, choices, illustration
+from .model import Eniac, PANEL_NAMES, PATTERN, TABLE
+from .pocket import field, room_map, sprite
 
-def art(i):
-    return f'<img class="pixel" src="{illustration(i)}" alt="">'
 
-def tag(t): return f'<span class="tag">{t}</span>'
+def button(command, label, content=None, css_class=""):
+    return (
+        f'<button data-act="{command}" aria-label="{escape(label, quote=True)}" '
+        f'class="{css_class}">{content or escape(label)}</button>'
+    )
 
-def photo(file,caption,i):
-    if not file:
-        return f'<figure class="photo">{art(i)}<figcaption>{caption}</figcaption></figure>'
-    file=file.replace(" ","_")
-    digest=md5(file.encode()).hexdigest()
-    path=quote(file)
-    src=f'https://upload.wikimedia.org/wikipedia/commons/thumb/{digest[0]}/{digest[:2]}/{path}/330px-{path}'
-    if file in ("Jacquard.loom.cards.jpg","Two_women_operating_ENIAC.gif"):
-        src=f'https://upload.wikimedia.org/wikipedia/commons/{digest[0]}/{digest[:2]}/{path}' 
-    return (f'<figure class="photo"><img src="{src}" data-fallback="{illustration(i)}" alt="{caption}">'
-            f'<figcaption>{caption}</figcaption></figure>')
 
-def board(room,s,done):
-    def pick(i,label,inside=None,cls=""):return button(f"pick/{i}",label,inside,cls)
-    if room==1:
-        def grid(model):
-            cells=[]
-            for r,row in enumerate(PATTERN if model else s["cells"]):
-                for c,val in enumerate(row):
-                    symbol="●" if val else "·"
-                    cls="hole" if val else "blank"
-                    label=f'Linha {r+1}, coluna {c+1}: '+("furada" if val else "fechada")
-                    if model or done:cells.append(f'<span class="{cls}" aria-label="{label}">{symbol}</span>')
-                    else:cells.append(pick(r*6+c,label,symbol,cls))
-            return '<div class="grid6">'+"".join(cells)+'</div>'
-        n=sum(tuple(row)==target for row,target in zip(s["cells"],PATTERN))
-        return f'<b>{n} / 5 linhas tecidas</b><div class="looms"><section><h3>Modelo</h3>{grid(True)}</section><section><h3>Seu cartão</h3>{grid(False)}</section></div><p>● furo aberto &nbsp; · posição fechada</p>'
-    if room==2:
-        m=Eniac.restore(s)
-        if done:return '<h3>Saída da impressora</h3><table><tr><th>Entrada</th><th>Resultado</th></tr>'+''.join(f'<tr><td>{t}</td><td>{n}</td></tr>' for t,n in TABLE)+'</table>'
-        panels=[]
-        for i,name in enumerate(PANEL_NAMES):
-            inside=f'<img src="/assets/sprites/eniac_panel.png" alt=""><strong>{i+1} · {name.title()}</strong>'
-            if i==0:inside+=f'<small>Válvula {"acesa" if m.step else "apagada"}</small>'
-            if i==1:inside+=f'<small>Chave em {m.knob}</small>'
-            if i==2 and m.step>=3:inside+='<small>Cabo A saiu</small>'
-            if i==3 and m.step>=4:inside+='<small>Cabo A ligado</small>'
-            if i==4 and m.step>=6:inside+='<small>Cabo B ligado</small>'
-            if i==m.task[0]:inside+='<small>Próximo passo</small>'
-            if i==m.station:inside+='<small>Você está aqui</small>'
-            panels.append(pick(i,name,inside,"panel target" if i==m.task[0] else "panel"))
-        return tag(f'Etapa {m.step+1} de 7 · Chave em {m.knob}')+f'<h3>{m.task[1]}</h3><p>Betty · {m.task[2]}</p><div class="panels">{"".join(panels)}</div>'
-    if room==3:
-        n=sum(s["modules"])
-        size=1 if s["chip"] else 12-2*n
-        energy=1 if s["chip"] else 16-3*n
-        def meter(label,num,total):return f'<label>{label} · {num}/{total}<meter value="{num}" max="{total}">{num}</meter></label>'
-        def rack(modules,chip=False):
-            pieces='<span class="ic">CI</span>' if chip else ''.join(
-                '<span class="transistor" title="Transistor"></span>' if transistor else
-                '<img src="/assets/sprites/tube_on.png" alt="Válvula">' for transistor in modules)
+def art(room_number):
+    return f'<img class="pixel" src="{illustration(room_number)}" alt="">'
+
+
+def tag(text):
+    return f'<span class="tag">{text}</span>'
+
+
+def photo(file_name, caption, room_number):
+    if not file_name:
+        return (
+            f'<figure class="photo">{art(room_number)}'
+            f"<figcaption>{caption}</figcaption></figure>"
+        )
+
+    file_name = file_name.replace(" ", "_")
+    digest = md5(file_name.encode()).hexdigest()
+    path = quote(file_name)
+    src = (
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/"
+        f"{digest[0]}/{digest[:2]}/{path}/330px-{path}"
+    )
+
+    if file_name in ("Jacquard.loom.cards.jpg", "Two_women_operating_ENIAC.gif"):
+        src = (
+            "https://upload.wikimedia.org/wikipedia/commons/"
+            f"{digest[0]}/{digest[:2]}/{path}"
+        )
+
+    return (
+        f'<figure class="photo"><img src="{src}" '
+        f'data-fallback="{illustration(room_number)}" alt="{caption}">'
+        f"<figcaption>{caption}</figcaption></figure>"
+    )
+
+
+def board(room_number, state, done):
+    def pick(index, label, content=None, css_class=""):
+        return button(f"pick/{index}", label, content, css_class)
+
+    if room_number == 1:
+
+        def grid(is_model):
+            cells = []
+            rows = PATTERN if is_model else state["cells"]
+
+            for row_index, row in enumerate(rows):
+                for column_index, value in enumerate(row):
+                    symbol = "●" if value else "·"
+                    css_class = "hole" if value else "blank"
+                    label = (
+                        f"Linha {row_index + 1}, coluna {column_index + 1}: "
+                        + ("furada" if value else "fechada")
+                    )
+
+                    if is_model or done:
+                        cells.append(
+                            f'<span class="{css_class}" aria-label="{label}">'
+                            f"{symbol}</span>"
+                        )
+                    else:
+                        choice_index = row_index * 6 + column_index
+                        cells.append(pick(choice_index, label, symbol, css_class))
+
+            return '<div class="grid6">' + "".join(cells) + "</div>"
+
+        woven_rows = sum(
+            tuple(row) == target
+            for row, target in zip(state["cells"], PATTERN)
+        )
+
+        return (
+            f"<b>{woven_rows} / 5 linhas tecidas</b>"
+            '<div class="looms"><section><h3>Modelo</h3>'
+            f"{grid(True)}</section><section><h3>Seu cartão</h3>"
+            f"{grid(False)}</section></div>"
+            "<p>● furo aberto &nbsp; · posição fechada</p>"
+        )
+
+    if room_number == 2:
+        eniac = Eniac.restore(state)
+
+        if done:
+            rows = "".join(
+                f"<tr><td>{input_value}</td><td>{result}</td></tr>"
+                for input_value, result in TABLE
+            )
+            return (
+                "<h3>Saída da impressora</h3>"
+                "<table><tr><th>Entrada</th><th>Resultado</th></tr>"
+                f"{rows}</table>"
+            )
+
+        panels = []
+        for index, name in enumerate(PANEL_NAMES):
+            content = (
+                '<img src="/assets/sprites/eniac_panel.png" alt="">'
+                f"<strong>{index + 1} · {name.title()}</strong>"
+            )
+
+            if index == 0:
+                content += (
+                    f'<small>Válvula {"acesa" if eniac.step else "apagada"}</small>'
+                )
+            if index == 1:
+                content += f"<small>Chave em {eniac.knob}</small>"
+            if index == 2 and eniac.step >= 3:
+                content += "<small>Cabo A saiu</small>"
+            if index == 3 and eniac.step >= 4:
+                content += "<small>Cabo A ligado</small>"
+            if index == 4 and eniac.step >= 6:
+                content += "<small>Cabo B ligado</small>"
+            if index == eniac.task[0]:
+                content += "<small>Próximo passo</small>"
+            if index == eniac.station:
+                content += "<small>Você está aqui</small>"
+
+            css_class = "panel target" if index == eniac.task[0] else "panel"
+            panels.append(pick(index, name, content, css_class))
+
+        return (
+            tag(f"Etapa {eniac.step + 1} de 7 · Chave em {eniac.knob}")
+            + f"<h3>{eniac.task[1]}</h3><p>Betty · {eniac.task[2]}</p>"
+            + '<div class="panels">'
+            + "".join(panels)
+            + "</div>"
+        )
+
+    if room_number == 3:
+        module_count = sum(state["modules"])
+        size = 1 if state["chip"] else 12 - 2 * module_count
+        energy = 1 if state["chip"] else 16 - 3 * module_count
+
+        def meter(label, value, total):
+            return (
+                f"<label>{label} · {value}/{total}"
+                f'<meter value="{value}" max="{total}">{value}</meter></label>'
+            )
+
+        def rack(modules, chip=False):
+            if chip:
+                pieces = '<span class="ic">CI</span>'
+            else:
+                pieces = "".join(
+                    '<span class="transistor" title="Transistor"></span>'
+                    if transistor
+                    else '<img src="/assets/sprites/tube_on.png" alt="Válvula">'
+                    for transistor in modules
+                )
+
             return f'<div class="rack">{pieces}</div>'
-        initial=rack([0]*4)+meter("Espaço",12,12)+meter("Energia",16,16)
-        current=rack(s["modules"],s["chip"])+meter("Espaço",size,12)+meter("Energia",energy,16)
-        display=f'<div class="compare"><section><h3>Antes · 4 válvulas</h3>{initial}</section><section><h3>Agora · {"1 chip" if s["chip"] else str(n)+" transistores"}</h3>{current}</section></div><p>Escala ilustrativa de tamanho e consumo.</p>'
-    elif room==4:
-        lines="".join(f'<li>{"✓" if i in s["parts"] else "○"} {p}</li>' for i,p in enumerate(PARTS))
-        screen="BEM-VINDO AO MICRO!" if s["on"] else "AGUARDANDO ENERGIA"
-        display=f'<div class="computer"><samp>{screen}</samp></div><ul class="inventory">{lines}</ul>'
-        if not done:display+='<h3>'+("Chave de energia" if len(s["parts"])==4 else "Escolha o encaixe" if s["hand"] is not None else "Prateleira de peças")+'</h3>'
-    elif room==6:
-        display='<section class="shipment"><h3>Arquivo entregue</h3><p>PC de origem → Roteador → Servidor → PC de destino</p></section>'
-    elif room==7:
-        logs="".join(f"<li>{check[3]}</li>" for check in CHECKS[:s["tested"]])
-        display=f'<section class="shipment"><h3>Laudo do smartphone</h3><ul>{logs}</ul></section>'
-    else:
-        blank = "<br>Branco · 1 registro" if "branco" in s["votes"] else ""
-        display=f'<div class="ballotscreen"><h3>Boletim do ensaio</h3><p>Tear · 1 registro<br>Chip · 1 registro{blank}</p><b>Total conferido: {len(s["votes"])}</b></div>'
-    if done:return display
-    buttons=[]
-    for i,name in enumerate(choices(room,s)):
-        if room==3 and not all(s["modules"]):name+=" · "+("transistor" if s["modules"][i] else "válvula")
-        buttons.append(pick(i,name))
-    return display+'<div class="choices">'+"".join(buttons)+'</div>'
 
-def render(v):
-    page=v["page"]
-    i=v["room"]
-    r=ROOMS[i-1]
-    count=len(v["stamps"])
-    badge=tag(f'Sala {i:02} &nbsp; / &nbsp; {r.era}')
-    title=f'{badge}<h1>{r.game}</h1>'
-    if page=="home":
-        body='<div class="hero"><div>'+tag("Exposição permanente · História da computação")+'<h1>Museu<br>Bit a Bit<span>.</span></h1><p>Do tear de cartões ao smartphone, descubra o que muda quando o hardware muda.</p>'+button("map","Entrar no museu →",cls="primary")+'</div><div class="heroart">'+'<img class="title-scene" src="/assets/web/galeria.webp" alt="Galeria com tear, painéis de válvulas, micro de mesa e urna eletrônica.">'+'</div></div>'
-    elif page=="guide":
-        heading,importance,brazil=HISTORY[i-1]
-        body=(badge+f'<div class="dialog">{sprite("guia")}<section><h2>{heading}</h2><p>{importance}</p>'
-              f'<h3>No Brasil</h3><p>{brazil}</p></section></div>'+button("resume","Voltar à bancada" if v["guide_from"]=="game" else "Voltar à sala"))
-    elif page=="map":
-        body=tag(f"Visita · {count}/{len(ROOMS)} selos")+f'<h1>Corredor das invenções</h1>'+room_map(v)
-    elif page=="settings":
-        body=tag("Preferências da visita")+'<h1>Configurações</h1><p>Use as setas para escolher e espaço para interagir. Por toque, você também pode escolher diretamente.</p><fieldset class="accessbox"><legend>Acessibilidade</legend><div class="choices">'
-        for key,label in [("large","Texto ampliado"),("contrast","Alto contraste"),("quiet","Reduzir animações")]:
-            body+=button(key,label+(" · ligado" if v[key] else " · desligado"))
-        body+='</div></fieldset><div class="settingsactions">'+button("return","Voltar")+button("reset","Reiniciar toda a visita")+'</div>'
-    elif page=="reset":
-        body=('<h1>Reiniciar a visita?</h1><p>Você perderá os selos, o progresso das sete salas e as preferências deste navegador.</p>'
-              +button("cancel","Manter minha visita")+button("erase","Apagar e recomeçar"))
-    elif page=="intro":
-        body=f'<div class="intro">{art(i)}<div>{title}<p>{r.mission}</p></div></div>'
-        body+=button("start","Ver resultado" if i in v["finished"] else "Jogar →",cls="primary")
-        if i in v["stamps"]:body+=button("replay","Jogar de novo")
-    elif page in ("result","game"):
-        done=page=="result"
-        state=v["states"][i-1]
-        stage=board(i,state,True) if done else field(i,state)
-        body=title+f'<p>{r.mission}</p><div class="work">{stage}</div>' 
-        if done:body+=button("learn","Concluir",cls="primary")
+        initial = (
+            rack([0] * 4)
+            + meter("Espaço", 12, 12)
+            + meter("Energia", 16, 16)
+        )
+        current = (
+            rack(state["modules"], state["chip"])
+            + meter("Espaço", size, 12)
+            + meter("Energia", energy, 16)
+        )
+        display = (
+            '<div class="compare"><section><h3>Antes · 4 válvulas</h3>'
+            f"{initial}</section><section>"
+            f'<h3>Agora · {"1 chip" if state["chip"] else str(module_count) + " transistores"}</h3>'
+            f"{current}</section></div>"
+            "<p>Escala ilustrativa de tamanho e consumo.</p>"
+        )
+    elif room_number == 4:
+        lines = "".join(
+            f'<li>{"✓" if index in state["parts"] else "○"} {part}</li>'
+            for index, part in enumerate(PARTS)
+        )
+        screen = (
+            "BEM-VINDO AO MICRO!" if state["on"] else "AGUARDANDO ENERGIA"
+        )
+        display = (
+            f'<div class="computer"><samp>{screen}</samp></div>'
+            f'<ul class="inventory">{lines}</ul>'
+        )
+
+        if not done:
+            heading = (
+                "Chave de energia"
+                if len(state["parts"]) == 4
+                else (
+                    "Escolha o encaixe"
+                    if state["hand"] is not None
+                    else "Prateleira de peças"
+                )
+            )
+            display += f"<h3>{heading}</h3>"
+    elif room_number == 6:
+        display = (
+            '<section class="shipment"><h3>Arquivo entregue</h3>'
+            "<p>PC de origem → Roteador → Servidor → PC de destino</p></section>"
+        )
+    elif room_number == 7:
+        logs = "".join(
+            f"<li>{check[3]}</li>" for check in CHECKS[: state["tested"]]
+        )
+        display = (
+            '<section class="shipment"><h3>Laudo do smartphone</h3>'
+            f"<ul>{logs}</ul></section>"
+        )
     else:
-        heading,importance,brazil=HISTORY[i-1]
-        timeline="".join(f'<dt>{year}</dt><dd>{event}</dd>' for year,event in r.events)
-        body=(badge+f'<h1>{r.title}</h1><div class="story"><section><h2>{heading}</h2><p>{importance}</p>'
-              f'<h2>No Brasil</h2><p>{brazil}</p><dl>{timeline}</dl></section>'
-              +photo(r.photo,r.caption,i)+'</div>'+button("stamp","Carimbar selo",cls="primary"))
-    if v["hint"]:
-        mistake = page=="game" and v.get("mistake")
+        blank = (
+            "<br>Branco · 1 registro"
+            if "branco" in state["votes"]
+            else ""
+        )
+        display = (
+            '<div class="ballotscreen"><h3>Boletim do ensaio</h3>'
+            f"<p>Tear · 1 registro<br>Chip · 1 registro{blank}</p>"
+            f'<b>Total conferido: {len(state["votes"])}</b></div>'
+        )
+
+    if done:
+        return display
+
+    buttons = []
+    for index, name in enumerate(choices(room_number, state)):
+        if room_number == 3 and not all(state["modules"]):
+            component = "transistor" if state["modules"][index] else "válvula"
+            name += " · " + component
+        buttons.append(pick(index, name))
+
+    return display + '<div class="choices">' + "".join(buttons) + "</div>"
+
+
+def render(visit):
+    page = visit["page"]
+    room_number = visit["room"]
+    room = ROOMS[room_number - 1]
+    stamp_count = len(visit["stamps"])
+    badge = tag(f"Sala {room_number:02} &nbsp; / &nbsp; {room.era}")
+    title = f"{badge}<h1>{room.game}</h1>"
+
+    if page == "home":
+        body = (
+            '<div class="hero"><div>'
+            + tag("Exposição permanente · História da computação")
+            + "<h1>Museu<br>Bit a Bit<span>.</span></h1>"
+            "<p>Do tear de cartões ao smartphone, descubra o que muda "
+            "quando o hardware muda.</p>"
+            + button("map", "Entrar no museu →", css_class="primary")
+            + '</div><div class="heroart">'
+            '<img class="title-scene" src="/assets/web/galeria.webp" '
+            'alt="Galeria com tear, painéis de válvulas, micro de mesa e urna eletrônica.">'
+            "</div></div>"
+        )
+    elif page == "guide":
+        heading, importance, brazil = HISTORY[room_number - 1]
+        body = (
+            badge
+            + f'<div class="dialog">{sprite("guia")}<section><h2>{heading}</h2>'
+            f"<p>{importance}</p><h3>No Brasil</h3><p>{brazil}</p></section></div>"
+            + button(
+                "resume",
+                "Voltar à bancada"
+                if visit["guide_from"] == "game"
+                else "Voltar à sala",
+            )
+        )
+    elif page == "map":
+        body = (
+            tag(f"Visita · {stamp_count}/{len(ROOMS)} selos")
+            + "<h1>Corredor das invenções</h1>"
+            + room_map(visit)
+        )
+    elif page == "settings":
+        body = (
+            tag("Preferências da visita")
+            + "<h1>Configurações</h1>"
+            "<p>Use as setas para escolher e espaço para interagir. "
+            "Por toque, você também pode escolher diretamente.</p>"
+            '<fieldset class="accessbox"><legend>Acessibilidade</legend>'
+            '<div class="choices">'
+        )
+
+        for key, label in [
+            ("large", "Texto ampliado"),
+            ("contrast", "Alto contraste"),
+            ("quiet", "Reduzir animações"),
+        ]:
+            suffix = " · ligado" if visit[key] else " · desligado"
+            body += button(key, label + suffix)
+
+        body += (
+            "</div></fieldset>"
+            '<div class="settingsactions">'
+            + button("return", "Voltar")
+            + button("reset", "Reiniciar toda a visita")
+            + "</div>"
+        )
+    elif page == "reset":
+        body = (
+            "<h1>Reiniciar a visita?</h1>"
+            "<p>Você perderá os selos, o progresso das sete salas e "
+            "as preferências deste navegador.</p>"
+            + "<div style='margin-bottom: 20px; display: flex; gap: 2rem;'>"
+            + button("cancel", "Manter minha visita")
+            + button("erase", "Apagar e recomeçar")
+            + "</div>"
+        )
+    elif page == "intro":
+        body = (
+            f'<div class="intro">{art(room_number)}<div>{title}'
+            f"<p>{room.mission}</p></div></div>"
+        )
+        body += button(
+            "start",
+            "Ver resultado" if room_number in visit["finished"] else "Jogar →",
+            css_class="primary",
+        )
+
+        if room_number in visit["stamps"]:
+            body += button("replay", "Jogar de novo")
+    elif page in ("result", "game"):
+        done = page == "result"
+        state = visit["states"][room_number - 1]
+        stage = board(room_number, state, True) if done else field(room_number, state)
+        body = title + f"<p>{room.mission}</p><div class=\"work\">{stage}</div>"
+
+        if done:
+            body += button("learn", "Concluir", css_class="primary")
+    else:
+        heading, importance, brazil = HISTORY[room_number - 1]
+        timeline = "".join(
+            f"<dt>{year}</dt><dd>{event}</dd>" for year, event in room.events
+        )
+        body = (
+            badge
+            + f"<h1>{room.title}</h1>"
+            '<div class="story"><section>'
+            f"<h2>{heading}</h2><p>{importance}</p>"
+            f"<h2>No Brasil</h2><p>{brazil}</p><dl>{timeline}</dl></section>"
+            + photo(room.photo, room.caption, room_number)
+            + "</div>"
+            + button("stamp", "Carimbar selo", css_class="primary")
+        )
+
+    if visit["hint"]:
+        mistake = page == "game" and visit.get("mistake")
         style = "hint mistake" if mistake else "hint"
         prefix = "<strong>Tente de novo.</strong> " if mistake else ""
-        body+=f'<p class="{style}" role="status">{prefix}{escape(v["hint"])}</p>'
-    if page in ("intro","game"):
-        body+=button("talk","Conversar com a guia",sprite("guia")+"Conversar com a guia","guidebtn")
-    if page in ("intro","game","result","learn"):
-        body+='<nav>'+button("map","Voltar ao corredor")+'</nav>'
+        body += (
+            f'<p class="{style}" role="status">{prefix}'
+            f'{escape(visit["hint"])}</p>'
+        )
+
+    if page in ("intro", "game"):
+        body += "<div style='margin-bottom: 20px; display: flex; gap: 2rem;'>"
+        body += button(
+            "talk",
+            "Conversar com a guia",
+            sprite("guia") + "Conversar com a guia",
+            "guidebtn",
+        )
+        body += "</div>"
+
+    if page in ("intro", "game", "result", "learn"):
+        body += '<nav>' + button("map", "Voltar ao corredor") + "</nav>"
+
     return body
