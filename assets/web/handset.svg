@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 380">
+<rect x="6" y="4" width="228" height="372" rx="32" fill="#263542" stroke="#829cab" stroke-width="5"/>
+<rect x="17" y="15" width="206" height="350" rx="23" fill="#283f47"/>
+<path d="M29 30H212V146H170V295H209V348H31Z" fill="#165b53" stroke="#71a997" stroke-width="2"/>
+<g fill="none" stroke="#baaa62" stroke-width="2"><path d="M94 59h32l14 14h52m-99-5h26l15 15h58m-99-6h18l17 17h61M165 115v162l19 19v22m-12-204v157l20 20v23m-29-22-15 14H47"/></g>
+<rect x="32" y="36" width="69" height="78" rx="12" fill="#151d28" stroke="#929ba3"/>
+<g fill="#385776" stroke="#87a4ba" stroke-width="4"><circle cx="55" cy="62" r="14"/><circle cx="79" cy="88" r="13"/></g>
+<g fill="#d2edf5"><circle cx="51" cy="57" r="4"/><circle cx="75" cy="85" r="3"/></g>
+<rect x="128" y="44" width="66" height="54" rx="3" fill="#162737" stroke="#b7c4af" stroke-width="3"/>
+<rect x="32" y="143" width="125" height="141" rx="7" fill="#81939a" stroke="#dce2d6" stroke-width="3"/>
+<path d="m102 164-27 40h18l-7 26 26-41H96Z" fill="#e4ede2"/>
+<rect x="52" y="299" width="69" height="44" rx="4" fill="#1b2835" stroke="#b8bba3" stroke-width="3"/>
+<g fill="#d0d1c8"><circle cx="23" cy="27" r="3"/><circle cx="216" cy="26" r="3"/><circle cx="26" cy="350" r="3"/><circle cx="215" cy="350" r="3"/></g></svg>

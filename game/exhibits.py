@@ -1,0 +1,159 @@
+"""Catálogo e regras das quatro salas que completam a exposição."""
+from dataclasses import dataclass
+from . import network
+
+class Mistake(str):
+    """Dica de recuperação para uma tentativa incorreta."""
+
+@dataclass(frozen=True)
+class Room:
+    era: str
+    title: str
+    game: str
+    mission: str
+    lesson: str
+    events: tuple
+    photo: str
+    caption: str
+
+ROOMS = [
+    Room("Até 1940", "Engrenagens e cartões", "Tear de Cartões",
+         "Perfure o cartão para tecer a estampa do modelo.",
+         "Cada furo comanda um fio. Lidas em sequência, as linhas do cartão transformam instruções em tecido.",
+         (("1642","Pascal cria uma calculadora de engrenagens."),("1804","O tear de Jacquard usa cartões para controlar os fios."),("1843","Ada Lovelace publica um algoritmo para a Máquina Analítica de Babbage.")),
+         "Jacquard.loom.cards.jpg","Cartões de um tear Jacquard no museu de Manchester."),
+    Room("1940–1955","A era das válvulas","Operador do ENIAC",
+         "Prepare os painéis e imprima uma tabela numérica, como na programação das primeiras tabelas de tiro.",
+         "Para mudar o cálculo, as programadoras precisavam alterar cabos e chaves. A saída desta simulação segue a regra 2 × entrada + 1.",
+         (("1945","O ENIAC fica pronto com cerca de 18 mil válvulas."),("1946","Seis matemáticas participam da programação do ENIAC, apresentado ao público."),("1951","O UNIVAC I começa a ser usado nos Estados Unidos.")),
+         "Two women operating ENIAC.gif","Betty Jennings e Frances Bilas nos painéis do ENIAC."),
+    Room("1947–1970","Transistores e chips","Encolhe-Máquina",
+         "Substitua quatro módulos de válvulas por transistores e reúna os quatro em um chip.",
+         "O transistor ocupa menos espaço que a válvula. O circuito integrado reúne muitos componentes na mesma pastilha.",
+         (("1947","Uma equipe do Bell Labs demonstra o transistor."),("1958–1959","Kilby e Noyce desenvolvem versões do circuito integrado."),("1964","A família IBM System/360 oferece computadores compatíveis.")),
+         "A replica of the first working transistor.jpg","Réplica do primeiro transistor de contato pontual."),
+    Room("1971–1990","O computador pessoal","Monte seu Micro",
+         "Encontre quatro peças na prateleira, escolha seus encaixes e ligue o micro.",
+         "O processador executa instruções. A memória guarda dados em uso. Teclado e monitor permitem conversar com a máquina.",
+         (("1971","O microprocessador Intel 4004 reúne a CPU em um chip."),("1977","Micros como o Apple II chegam às casas e escolas."),("1981","A IBM lança o PC que inspira uma família de compatíveis.")),
+         "IBM PC 5150 (1).jpg","Um IBM PC 5150 em exposição."),
+    Room("A partir de 1996","O terminal de votação brasileiro","Urna do Museu",
+         "Teste teclado, visor e memória com duas peças fictícias do acervo e um voto em branco. Depois confira o boletim.",
+         "O teclado recebe a entrada, o visor permite conferi-la e a memória conserva o registro confirmado.",
+         (("1996","A urna eletrônica estreia em parte dos municípios brasileiros."),("2000","A votação eletrônica alcança todo o eleitorado.")),
+         "Urna Eletrônica Brasileira.jpg","Urna eletrônica brasileira com visor e teclado."),
+    Room("1969–1990s","Os equipamentos da rede","Rota dos roteadores",
+         "Gire os cabos para ligar o PC de origem ao roteador, depois ao servidor e ao PC de destino.",
+         "Cada enlace liga dois equipamentos. No cruzamento, o roteador escolhe por qual conexão o pacote segue.",
+         (("1969","A ARPANET conecta seus primeiros computadores."),("1992","O backbone da RNP interliga instituições brasileiras.")),
+         "First Web Server.jpg","Estação NeXT que serviu as primeiras páginas da Web."),
+    Room("Século XXI","O computador de bolso","Por dentro do Smartphone",
+         "Inspecione o aparelho aberto e encontre o componente que responde a cada teste.",
+         "Sensores transformam luz e movimento em dados. A bateria alimenta o conjunto e o armazenamento conserva os arquivos.",
+         (("Captura","A câmera converte a luz em sinais elétricos."),("Gravação","A memória flash mantém a foto mesmo com o aparelho desligado.")),
+         "", "Vista esquemática de um smartphone aberto."),
+
+
+]
+PARTS = ["Processador","Memória","Teclado","Monitor"]
+SLOTS = ["Soquete da CPU","Banco de RAM","Entrada de teclado","Saída de vídeo"]
+SLOT_ORDER = (2, 3, 1, 0)
+BALLOTS = ("99", "98", "branco")
+PHONE = ("Câmera", "Memória flash", "Bateria", "Acelerômetro")
+CHECKS = (
+    ("Alimentação", "A bancada retirou o cabo USB. Qual peça mantém o aparelho ligado?", 2, "O aparelho recebeu energia da bateria."),
+    ("Captura", "Aponte o componente que converte a luz da vitrine em dados para a fotografia.", 0, "O sensor da câmera capturou a imagem."),
+    ("Rotação", "O visitante virou o aparelho de lado. Qual sensor percebe a mudança de orientação pela gravidade?", 3, "O acelerômetro mediu a direção da gravidade."),
+    ("Gravação", "Guarde a foto para a próxima visita, mesmo depois de desligar o aparelho.", 1, "A foto ficou gravada na memória flash."),
+)
+HISTORY = (
+    ("Sem remontar o tear", "Uma nova sequência de cartões produzia outra estampa no mesmo mecanismo. Isso tornava um desenho complexo repetível.", "No censo brasileiro de 1920, separadoras e tabuladoras liam registros perfurados para contar pessoas. No tear, o furo comandava um fio; no censo, representava um dado. Décadas depois, o IBGE usou o UNIVAC 1105 na apuração do censo de 1960."),
+    ("Calcular com eletrônica", "Válvulas comutavam sinais muito mais depressa que peças mecânicas. Preparar os painéis ainda dava trabalho, mas a máquina podia repetir o cálculo com muitas entradas.", "O mesmo ganho de escala teve valor no Brasil. Ao processar dados do censo de 1960 com um computador de grande porte, o IBGE pôde mecanizar operações sobre uma população inteira."),
+    ("Do armário à pastilha", "Transistores dispensavam os filamentos quentes das válvulas. Integrar componentes e ligações em um chip reduziu espaço e conexões externas.", "Em 1961, alunos do ITA construíram o Zezinho como projeto didático. Montar circuitos transistorizados permitia estudar o funcionamento da máquina componente por componente."),
+    ("O computador chega à mesa", "Com o microprocessador, uma CPU coube em um chip. Um micro de mesa custava menos e podia ficar com uma pessoa, que digitava e via o resultado na hora. Grandes máquinas continuavam vantajosas em capacidade e atendimento simultâneo.", "O Patinho Feio da Poli-USP, apresentado em 1972, ajudou a formar projetistas brasileiros. Na década seguinte, micros nacionais como o TK90X levaram teclado e processamento para dentro de casa."),
+    ("Uma máquina para uma tarefa", "Reunir teclado, visor, processamento e memória no mesmo terminal permite conferir a escolha antes de gravá-la e obter os totais da seção sem contar cada cédula à mão.", "Na estreia de 1996, somente parte do eleitorado brasileiro usou o terminal. A expansão até 2000 levou o mesmo procedimento de digitar, conferir e confirmar a todo o país."),
+    ("Compartilhar equipamentos à distância", "Um computador isolado dependia do transporte de mídias. Placas de rede, enlaces e roteadores permitiram acessar um servidor distante e compartilhar sua capacidade.", "A partir de 1992, o backbone da RNP conectou instituições brasileiras por enlaces entre pontos de presença. Na oficina, o primeiro PC envia um arquivo ao servidor pelo roteador. O servidor entrega uma cópia ao PC de destino."),
+    ("Um laboratório no bolso", "O mesmo aparelho pode fotografar, perceber movimento e guardar o resultado. O processador coordena peças especializadas que compartilham espaço e energia.", "Pense em uma visita a um museu brasileiro: mesmo sem sinal de rede, a câmera pode registrar uma peça e a memória flash guardar a foto para uma atividade na escola."),
+
+)
+
+def illustration(room):
+    return "/assets/web/handset.svg" if room == 7 else f"/assets/web/room{room}.png"
+
+def initial(room):
+    return {3:dict(modules=[0]*4,chip=False),4:dict(parts=[],hand=None,on=False),
+            5:dict(digits="",votes=[]),6:dict(turns=list(network.START)),7:dict(tested=0)}[room]
+
+def choices(room,s):
+    if room==3:
+        return ["Integrar em um chip"] if all(s["modules"]) else ["Módulo "+str(i+1) for i in range(4)]
+    if room==4:
+        if len(s["parts"])==4: return ["Ligar o micro"]
+        return [SLOTS[i] for i in SLOT_ORDER] if s["hand"] is not None else PARTS
+    if room==6: return [f"Girar cabo {cell+1}" for cell in network.CABLES] + ["Testar conexão"]
+    if room==7: return PHONE
+    if len(s["votes"]) == len(BALLOTS):
+        return ["Dois de Tear e um em branco", "Um de Tear, um de Chip e um em branco"]
+    return list("1234567890") + ["Corrige", "Confirma", "Branco"]
+
+
+def play(room,s,index):
+    if room==3:
+        if all(s["modules"]):
+            s["chip"]=True
+            return True,"Os quatro módulos cabem agora em um único circuito integrado."
+        if s["modules"][index]: return False,Mistake("Este módulo já usa transistor. Escolha um que ainda tenha válvula.")
+        s["modules"][index]=1
+        return False,"Troca feita. Compare as duas máquinas e o indicador de consumo."
+    if room==4:
+        if len(s["parts"])==4:
+            s["on"]=True
+            return True,"Micro ligado! O monitor exibe a mensagem de boas-vindas."
+        if s["hand"] is None:
+            if index in s["parts"]: return False,Mistake("Essa peça já está instalada. Escolha outra na prateleira.")
+            s["hand"]=index
+            return False,f"Você pegou a peça: {PARTS[index]}. Escolha o encaixe."
+        held=s["hand"]
+        if held!=SLOT_ORDER[index]: return False,Mistake(f"Confira a etiqueta. {PARTS[held]} se conecta em: {SLOTS[held]}.")
+        s["parts"].append(held)
+        s["hand"]=None
+        return False,f"{PARTS[held]} instalado. "+("Já pode ligar o micro!" if len(s["parts"])==4 else "Escolha outra peça.")
+    if room==6:
+        turns = s["turns"]
+        if index < len(turns):
+            turns[index] = (turns[index] + 1) % 4
+            return False, "Peça girada. A linha acesa mostra até onde chega o sinal."
+        path = network.trace(turns)
+        if network.complete(path):
+            return True, "Arquivo entregue ao PC de destino pelo servidor."
+        row, col = divmod(path[-1], network.WIDTH)
+        return False, Mistake(f"O sinal parou na linha {row+1}, coluna {col+1}. Alinhe as pontas do cabo seguinte.")
+    if room==7:
+        title, prompt, part, result = CHECKS[s["tested"]]
+        if index != part:
+            return False, Mistake(f"{PHONE[index]} não passou no teste de {title.lower()}. Examine outra peça.")
+        s["tested"] += 1
+        return s["tested"] == len(CHECKS), result
+    votes = s["votes"]
+    if len(votes) == len(BALLOTS):
+        if index == 1:
+            return True, "Boletim conferido: um Tear, um Chip e um voto em branco."
+        return False, Mistake("Confira as três fichas: Tear, Chip e branco.")
+    if index == 10:
+        s.update(digits="", blank=False)
+        return False, "Visor limpo. Escolha novamente."
+    if index == 12:
+        s.update(digits="", blank=True)
+        return False, "Voto em branco selecionado. Use Confirma para gravar ou Corrige para voltar."
+    if index < 10:
+        if s.get("blank") or len(s["digits"]) == 2:
+            return False, Mistake("Use Corrige para trocar o que está no visor.")
+        s["digits"] += "1234567890"[index]
+        return False, "Confira o visor antes de confirmar."
+    choice = "branco" if s.get("blank") else s["digits"]
+    expected = BALLOTS[len(votes)]
+    if choice != expected:
+        return False, Mistake(f"Esta ficha pede {expected}. Use Corrige para refazer a escolha.")
+    votes.append(choice)
+    s.update(digits="", blank=False)
+    return False, "Registro gravado na memória da urna."

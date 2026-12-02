@@ -1,0 +1,131 @@
+"""Cenários de sprites com controles HTML nativos para teclado, toque e leitores de tela."""
+from html import escape
+from .exhibits import illustration, PARTS, SLOTS, SLOT_ORDER, BALLOTS, CHECKS, PHONE, choices
+from .model import PATTERN, PANEL_NAMES, Eniac
+from .visit import unlocked
+from . import network
+
+def sprite(key,alt=""):
+    return f'<img class="spr" src="/assets/pocket/{key}.png" alt="{alt}" draggable="false">'
+
+def target(cmd,icon,label,detail="",extra=""):
+    return (f'<button class="station {extra}" data-act="{cmd}">{sprite(icon)}'
+            f'<b>{escape(label)}</b><small>{escape(detail)}</small></button>')
+
+def room_map(v):
+    from .exhibits import ROOMS
+    doors = []
+    seals = []
+    for number, room in enumerate(ROOMS, 1):
+        earned = number in v["stamps"]
+        status = "Conquistado" if earned else "A conquistar"
+        access = "Revisitar" if earned else "Aberta" if unlocked(v,number) else "Trancada"
+        doors.append(target(f"room/{number-1}", "porta", f"{number:02} · {access}", room.game,
+                            "open" if unlocked(v,number) else "locked"))
+        seals.append(f'<li class="badgeitem {"earned" if earned else "empty"}"><img src="{illustration(number)}" alt=""><span>{room.game}<small>{status}</small></span></li>')
+    return (f'<div class="maplayout"><aside><h2>Passaporte</h2><ul class="seallist">{"".join(seals)}</ul></aside>'
+            f'<section class="mapmain"><div class="walkmap"><div class="corridor">{"".join(doors)}</div>'
+            f'<div class="runner">{sprite("visitante")}</div></div>'
+            '<p class="maptip">← → escolher porta · A ou espaço para entrar</p>'
+            '<p>Carimbe o selo de cada sala para abrir a próxima.</p></section></div>')
+
+def rail(buttons):
+    return '<div class="stationrow">'+''.join(buttons)+'</div>'
+
+def pipe_board(state):
+    turns = state["turns"]
+    connected = network.trace(turns)
+    cells = []
+    ends = ((50,0),(100,50),(50,100),(0,50))
+    for cell in range(12):
+        sides = network.ports(cell, turns)
+        points = [ends[sides[0]], (50,50), ends[sides[-1]]] if len(sides)==2 else [(50,50), ends[sides[0]]]
+        line = " ".join(f"{x},{y}" for x,y in points)
+        drawing = (f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+                   f'<polyline class="sheath" points="{line}"/><polyline class="core" points="{line}"/></svg>')
+        cls = "tile powered" if cell in connected else "tile"
+        if cell in network.DEVICES:
+            label = network.DEVICES[cell][0]
+            icon = {0:"pc", 3:"router", 8:"server", 11:"pc"}[cell]
+            cells.append(f'<div class="{cls} device">{drawing}<img src="/assets/web/net-{icon}.svg" alt=""><b>{label}</b></div>')
+        else:
+            i = network.CABLES.index(cell)
+            row, col = divmod(cell, network.WIDTH)
+            directions = " e ".join(network.DIRECTIONS[d] for d in sides)
+            signal = "Com sinal" if cell in connected else "Sem sinal"
+            label = f"{signal}. Girar cabo na linha {row+1}, coluna {col+1}. Pontas para {directions}."
+            cells.append(f'<button class="{cls}" data-act="pick/{i}" aria-label="{label}">{drawing}<span aria-hidden="true">↻</span></button>')
+    return ('<div class="pipegrid">' + "".join(cells) + '</div>'
+            + f'<button class="testlink" data-act="pick/{len(turns)}">Testar conexão</button>')
+
+def field(room,s):
+    if room==1:
+        rows=[]
+        targets=[]
+        for r,pattern in enumerate(PATTERN):
+            done=tuple(s['cells'][r])==pattern
+            rows.append('<div class="swatch">'+''.join(
+                f'<i class="thread {"ink" if bit else ""} {"woven" if done else ""}"></i>' for bit in pattern)+'</div>')
+            for c,value in enumerate(s['cells'][r]):
+                label=f'Linha {r+1}, coluna {c+1}, '+('perfurada' if value else 'fechada')
+                targets.append(f'<button data-act="pick/{r*6+c}" aria-label="{label}" class="punch {"punched" if value else ""}">{"●" if value else "·"}</button>')
+        view=f'<div class="loomfield"><section>{sprite("tecido")}<b>Molde do tecido</b>{"".join(rows)}</section><section><b>Cartão de comando</b><div class="cardholes">{"".join(targets)}</div></section></div>'
+        guide='Perfure as posições escuras do molde. Uma faixa pronta ganha uma borda dupla.'
+    elif room==2:
+        m=Eniac.restore(s)
+        statuses=["Acesa" if m.step else "Apagada",f"Chave {m.knob}", "Em mãos" if m.step==3 else "Cabo A",
+                  "A ligado" if m.step>=4 else "Entrada A","B ligado" if m.step>=6 else "Entrada B"]
+        view=rail(target(f"pick/{i}","painel",name.title(),statuses[i],"nextstop" if i==m.task[0] else "") for i,name in enumerate(PANEL_NAMES))
+        view=(f'<div class="patchbay" data-step="{m.step}">{view}'
+              '<svg class="cables" aria-hidden="true"></svg></div>')
+        guide=f'Betty · Etapa {m.step+1}/7. {m.task[2]}'
+    elif room==3:
+        n=sum(s["modules"])
+        if n==4:
+            view=rail([target("pick/0","chip","Integrar","Reunir os 4 módulos")])
+        else:
+            view=rail(target(f"pick/{i}","transistor" if bit else "valvula",f"Módulo {i+1}","Transistor" if bit else "Válvula") for i,bit in enumerate(s["modules"]))
+        guide=f'Módulos atualizados: {n}/4. Espaço: {12-2*n}/12 · Consumo: {16-3*n}/16 (escala ilustrativa).'
+    elif room==4:
+        icons=["chip","ram","teclado","monitor"]
+        held=s["hand"]
+        installed=''.join(f'<span data-slot="{pos}" class="socket {"filled" if part in s["parts"] else ""}">{sprite(icons[part]) if part in s["parts"] else "◇"}<small>{SLOTS[part]}</small></span>' for pos,part in enumerate(SLOT_ORDER))
+        view='<div class="sockets">'+installed+'</div>'
+        if len(s["parts"])==4:
+            view+=rail([target("pick/0","terminal","Ligar micro","Acionar a fonte")])
+        elif held is None:
+            view+=rail(target(f"pick/{i}",icon,PARTS[i],"Instalado" if i in s["parts"] else "Prateleira") for i,icon in enumerate(icons))
+        else:
+            view+=rail(target(f"pick/{pos}","terminal",SLOTS[part],"Encaixe") for pos,part in enumerate(SLOT_ORDER))
+        guide="Escolha uma peça e depois seu encaixe, ou arraste a peça até ele." if held is None else f'Em mãos: {PARTS[held]}. Procure o encaixe correspondente.'
+    elif room==6:
+        view=pipe_board(s)
+        guide="Cada toque gira um cabo 90°. Siga a linha acesa desde o PC de origem. Quando alcançar o PC de destino, teste a conexão."
+    elif room==7:
+        n=s["tested"]
+        title,prompt,_,_=CHECKS[n]
+        chips="".join(f'<button class="chip part{i}" data-act="pick/{i}">{label}</button>' for i,label in enumerate(PHONE))
+        logs="".join(f'<li>✓ {check[0]}</li>' for check in CHECKS[:n])
+        view=(f'<div class="bench"><div class="handset">{chips}</div><section><small>DIAGNÓSTICO {n+1} / {len(CHECKS)}</small>'
+              f'<h2>{title}</h2><p>{prompt}</p><ul>{logs}</ul></section></div>')
+        guide="Toque na peça dentro do aparelho para executar o teste indicado."
+    else:
+        votes=s["votes"]
+        if len(votes)==len(BALLOTS):
+            view='<div class="ballotscreen"><b>Conferência do boletim</b><p>Fichas do ensaio: 99 · Tear, 98 · Chip e um voto em branco.</p></div>'
+            view+=rail(target(f"pick/{i}","pacote",label) for i,label in enumerate(choices(room,s)))
+            guide="Selecione o boletim que corresponde aos três registros."
+        else:
+            digits=s["digits"]
+            item={"99":"Tear","98":"Chip"}.get(digits,"")
+            portrait = f'<img class="portrait" src="/assets/web/rosto-{digits}.svg" alt="Retrato de {item}">' if item else ""
+            if s.get("blank"):
+                item = "Voto em branco"
+            labels=choices(room,s)
+            keys="".join(f'<button class="urnkey key{i}" data-act="pick/{i}">{labels[i]}</button>'
+                         for i in (*range(10),12,10,11))
+            view=(f'<div class="urn"><section class="ballotscreen"><small>VISOR · ENSAIO {len(votes)+1}/3</small>'
+                  f'<strong>{"" if s.get("blank") else digits.ljust(2,"_")}</strong>{portrait}<b>{item or "Aguardando conferência"}</b></section>'
+                  f'<div class="keypad">{keys}</div></div>')
+            guide=("Ficha de teste: "+("99 · Tear", "98 · Chip")[len(votes)]+". Digite, confira e confirme." if len(votes)<2 else "Terceira ficha: pressione Branco, confira o visor e confirme.")
+    return f'<div class="lcd room{room}">{view}</div><p class="readout">{guide}</p>'
