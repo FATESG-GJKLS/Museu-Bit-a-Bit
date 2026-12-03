@@ -3,15 +3,20 @@ from html import escape
 
 WEIGHTS = (128, 64, 32, 16, 8, 4, 2, 1)
 TARGETS = (45, 137, 203)
-MESSAGES = ("TESTE DE ENTRADA 1972", "DADOS RECEBIDOS", "SAIDA CONFIRMADA")
-KEYS = tuple("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") + ("SPACE", "BACKSPACE", "ENTER")
-KEY_LABELS = {"SPACE": "Espaço", "BACKSPACE": "Apagar", "ENTER": "Confirmar linha"}
+
+# Patinho Feio (1972): fita perfurada carregada na memória de ferrite (programa 5 + 3).
+TAPE = (
+    ("SOMAR 3", (1, 0, 1, 1), "Soma 3 ao acumulador"),
+    ("GRAVAR 03", (1, 1, 0, 0), "Grava o acumulador no endereço 03"),
+    ("CARREGAR 5", (0, 1, 0, 1), "Coloca 5 no acumulador"),
+)
+PROGRAM_ORDER = (2, 0, 1)
 
 
 def initial(kind):
     if kind == 8:
         return dict(bits=[0]*8, stage=0)
-    return dict(line=0, typed="", printed=[])
+    return dict(mem=[], pc=0, acc=0, out=None)
 
 
 def value(bits):
@@ -25,7 +30,10 @@ def bits_for(number):
 def choices(kind, state):
     if kind == 8:
         return [f"Chave {i+1}" for i in range(8)] + ["Confirmar registrador"]
-    return [KEY_LABELS.get(key, key) for key in KEYS]
+    if len(state["mem"]) < len(PROGRAM_ORDER):
+        slot = len(state["mem"])
+        return [f"Carregar {label} no endereço {slot:02}" for label, _, _ in TAPE]
+    return [f'Executar passo (PC {state["pc"]:02})']
 
 
 def play(kind, state, index):
@@ -46,31 +54,36 @@ def play(kind, state, index):
             return False, "Agora corrija o registrador: três bits estão incorretos.", False
         state["bits"] = [0]*8
         return False, "Último desafio: calcule a soma e ajuste as chaves sem os pesos visíveis.", False
-    line = state["line"]
-    if line >= len(MESSAGES):
-        return True, "Teletipo concluído.", False
-    key = KEYS[index]
-    target = MESSAGES[line]
-    if key == "BACKSPACE":
-        state["typed"] = state["typed"][:-1]
-        return False, "Correção feita. Continue digitando.", False
-    if key == "ENTER":
-        if state["typed"] != target:
-            return False, "A linha ainda não corresponde à mensagem. Use Apagar para corrigir.", True
-        state["printed"].append(state["typed"])
-        state["typed"] = ""
-        state["line"] += 1
-        if state["line"] == len(MESSAGES):
-            return True, "Três mensagens conferidas e impressas no papel!", False
-        return False, "Linha impressa. Digite a próxima mensagem.", False
-    if len(state["typed"]) >= len(target):
-        return False, "A linha está cheia. Confirme ou apague para corrigir.", True
-    state["typed"] += " " if key == "SPACE" else key
-    if not target.startswith(state["typed"]):
-        return False, "Caractere incorreto. Use Apagar para corrigir a linha.", True
-    if state["typed"] == target:
-        return False, "Mensagem completa! Confirme a linha para imprimir.", False
-    return False, "Caractere recebido pelo teletipo.", False
+
+    mem = state["mem"]
+    if len(mem) < len(PROGRAM_ORDER):
+        slot = len(mem)
+        if index in mem:
+            return False, "Esta fita já foi carregada na memória de ferrite. Escolha outra instrução.", True
+        if index != PROGRAM_ORDER[slot]:
+            if slot == 0:
+                return False, "Para calcular 5 + 3, comece carregando o valor inicial 5 no endereço 00.", True
+            return False, "O endereço 00 já tem 5. Antes de gravar o resultado, carregue a soma de 3 no endereço 01.", True
+        mem.append(index)
+        label = TAPE[index][0]
+        if len(mem) == len(PROGRAM_ORDER):
+            return False, f"{label} gravado no endereço {slot:02}. Memória pronta! Execute o programa passo a passo.", False
+        return False, f"{label} gravado no endereço {slot:02} da memória de ferrite.", False
+
+    pc = state["pc"]
+    if pc >= len(PROGRAM_ORDER):
+        return True, "Programa concluído na memória de ferrite.", False
+    if pc == 0:
+        state["acc"] = 5
+        state["pc"] = 1
+        return False, "PC 00 executado: 5 carregado no acumulador (ACC = 5).", False
+    if pc == 1:
+        state["acc"] = 8
+        state["pc"] = 2
+        return False, "PC 01 executado: 5 + 3 = 8 no acumulador (ACC = 8).", False
+    state["out"] = 8
+    state["pc"] = 3
+    return True, "PC 02 executado: resultado 8 gravado no endereço 03 da memória de ferrite!", False
 
 
 def guide(kind, state):
@@ -78,7 +91,17 @@ def guide(kind, state):
         return ("Cada chave vale uma potência de dois. Acione as chaves até atingir o objetivo.",
                 "Três chaves estão incorretas. Compare o valor atual com o objetivo e corrija.",
                 "Calcule 93 + 110 e represente o resultado. Os pesos das chaves estão ocultos.")[min(state["stage"], 2)]
-    return "Digite a mensagem usando o teclado físico ou os botões. Apagar corrige a última letra; Confirmar linha imprime a mensagem."
+    slot = len(state["mem"])
+    if slot < len(PROGRAM_ORDER):
+        return (f"Etapa de carga ({slot}/3): escolha qual trecho da fita perfurada vai para o endereço {slot:02} "
+                "para montar o programa 5 + 3.")
+    return (f'Etapa de execução ({state["pc"]}/3): acione o painel para executar a instrução '
+            f'apontada por PC {state["pc"]:02}.')
+
+
+def holes_markup(bits):
+    dots = "".join(f'<i class="{"on" if b else ""}"></i>' for b in bits)
+    return f'<span class="pf-holes" aria-hidden="true">{dots}</span>'
 
 
 def board(kind, state, done=False):
@@ -104,21 +127,66 @@ def board(kind, state, done=False):
                 f'<div class="br-display"><small>REGISTRADOR DE SAÍDA</small><div><span>Objetivo<strong>{goal}</strong></span>'
                 f'<span>Valor atual<strong>{value(state["bits"])}</strong></span></div></div>'
                 f'<div class="br-bits">{"".join(switches)}</div>{submit}</section>')
-    line = state["line"]
-    printed = "".join(f'<div>› {escape(message)}</div>' for message in state["printed"])
-    if done or line >= len(MESSAGES):
-        return (f'<section class="teletype"><div class="br-heading"><b>PATINHO FEIO — POLI USP</b><span>3/3 linhas</span></div>'
-                f'<div class="br-paper"><b>REGISTRO IMPRESSO</b>{printed}</div></section>')
-    target = MESSAGES[line]
-    typed = state["typed"]
-    pending = "".join(f'<span class="{"br-wrong" if char != target[i] else ""}">{escape(char)}</span>'
-                      for i, char in enumerate(typed))
-    keyboard = []
-    for key in "1234567890QWERTYUIOPASDFGHJKLZXCVBNM":
-        keyboard.append(f'<button data-act="pick/{KEYS.index(key)}" data-key="{key}">{key}</button>')
-    for key in ("SPACE", "BACKSPACE", "ENTER"):
-        keyboard.append(f'<button class="br-special" data-act="pick/{KEYS.index(key)}" data-key="{key}">{KEY_LABELS[key]}</button>')
-    return (f'<section class="teletype" data-typing><div class="br-heading"><b>PATINHO FEIO — POLI USP</b><span>Linha {line+1}/3</span></div>'
-            f'<div class="br-display"><small>MENSAGEM A TRANSMITIR</small><strong class="br-message">{escape(target)}</strong></div>'
-            f'<div class="br-paper"><b>REGISTRO IMPRESSO</b>{printed}<div class="br-pending">› {pending}<span aria-hidden="true">_</span></div></div>'
-            f'<div class="br-keyboard">{"".join(keyboard)}</div></section>')
+
+    mem = list(PROGRAM_ORDER) if done else state["mem"]
+    pc = 3 if done else state["pc"]
+    acc = 8 if done else state["acc"]
+    out = 8 if done else state["out"]
+    loading = not done and len(mem) < len(PROGRAM_ORDER)
+
+    cells = []
+    for addr in range(3):
+        if addr < len(mem):
+            op, bits, _ = TAPE[mem[addr]]
+            cell_cls = "pf-cell loaded"
+            if not loading and not done and pc == addr:
+                cell_cls += " active"
+            cells.append(
+                f'<div class="{cell_cls}"><small>END {addr:02}</small>'
+                f'<b>{escape(op)}</b>{holes_markup(bits)}</div>'
+            )
+        else:
+            cell_cls = "pf-cell next" if loading and addr == len(mem) else "pf-cell"
+            cells.append(f'<div class="{cell_cls}"><small>END {addr:02}</small><b>— vazio —</b></div>')
+
+    data_cls = "pf-cell data saved" if out is not None else "pf-cell data"
+    data_val = f"{out:02}" if out is not None else "00"
+    cells.append(f'<div class="{data_cls}"><small>END 03 · DADO</small><b>{data_val}</b><span>Resultado</span></div>')
+
+    pc_label = "FIM" if pc >= 3 else f"{pc:02}"
+    heading = "Programa concluído" if done else (f"Carregar fita {len(mem)}/3" if loading else f"Executar {pc}/3")
+
+    controls = ""
+    if not done:
+        if loading:
+            slot = len(mem)
+            tapes = []
+            for i, (op, bits, desc) in enumerate(TAPE):
+                used = i in mem
+                cls = "pf-tape used" if used else "pf-tape"
+                status = "Carregada" if used else f"Gravar em END {slot:02}"
+                aria = f"{op}: {desc}. {status}."
+                tapes.append(
+                    f'<button class="{cls}" data-act="pick/{i}" aria-label="{escape(aria, quote=True)}">'
+                    f'{holes_markup(bits)}<b>{escape(op)}</b><small>{escape(desc)}</small></button>'
+                )
+            controls = (
+                f'<div class="pf-tray"><small>LEITORA DE FITA PERFURADA · PRÓXIMO ENDEREÇO: END {slot:02}</small>'
+                f'<div class="pf-tapes">{"".join(tapes)}</div></div>'
+            )
+        else:
+            op = TAPE[mem[pc]][0]
+            controls = (
+                f'<button class="br-confirm" data-act="pick/0">'
+                f'Executar passo (PC {pc:02} · {escape(op)})</button>'
+            )
+
+    return (
+        f'<section class="br-console pf-panel"><div class="br-heading"><b>PATINHO FEIO — POLI USP</b>'
+        f'<span>{heading}</span></div>'
+        f'<div class="br-display"><small>REGISTRADORES DO PAINEL</small><div>'
+        f'<span>Contador (PC)<strong>{pc_label}</strong></span>'
+        f'<span>Acumulador (ACC)<strong>{acc}</strong></span></div></div>'
+        f'<div class="pf-mem" aria-label="Memória de núcleos de ferrite">{"".join(cells)}</div>'
+        f'{controls}</section>'
+    )

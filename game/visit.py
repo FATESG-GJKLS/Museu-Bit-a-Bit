@@ -44,6 +44,18 @@ def migrate(v):
         v["room"] = ROOM_ORDER.index(v["room"])+1
         if v["page"] == "map":
             v["focus"] = f'room/{v["room"]-1}' 
+    if len(v["states"]) == 9 and "votes" in v["states"][6] and "turns" in v["states"][7]:
+        v["states"][6], v["states"][7] = v["states"][7], v["states"][6]
+        swap = {7: 8, 8: 7}
+        for key in ("finished", "stamps"):
+            v[key] = sorted(swap.get(i, i) for i in v[key])
+        v["room"] = swap.get(v["room"], v["room"])
+        if v["page"] == "map":
+            v["focus"] = f'room/{v["room"]-1}'
+    if len(v["states"]) == 9 and "mem" not in v["states"][4]:
+        v["states"][4] = initial(9)
+        if 5 in v["finished"] and 5 not in v["stamps"]:
+            v["finished"].remove(5)
     if v["page"]=="guide" and "guide_from" not in v:
         v.update(page="intro",hint="")
     if v["page"]=="passport" or not unlocked(v,v["room"]):
@@ -127,5 +139,6 @@ def action(v,cmd):
         if room<3: v["states"][room-1]=model.export()
         v.update(hint=msg,focus=f"pick/{next_choice}")
         if done:
-            v["finished"].append(room)
+            if room not in v["finished"]:
+                v["finished"].append(room)
             v.update(page="result",focus="learn")

@@ -20,7 +20,7 @@ h1 {
   letter-spacing:-.06em;
   text-transform:uppercase
 }
-button,.work,.hint,.card,dl,.photo {
+button,.work,.hint,dl,.photo {
   border-radius:2px
 }
 .heroart {
@@ -65,12 +65,12 @@ button,.work,.hint,.card,dl,.photo {
 }
 .corridor {
   position:relative;
-  min-width:690px;
-  height:205px;
+  width:max-content;
+  min-width:100%;
   display:grid;
-  grid-template-columns:repeat(6,1fr);
-  align-items:start;
-  padding:8px 6px;
+  grid-template-columns:repeat(9,minmax(122px,1fr));
+  align-items:stretch;
+  padding:14px 12px 54px;
   background:repeating-linear-gradient(0deg,transparent 0 18px,#91a65f60 18px 20px),#dce7a5;
   border-bottom:28px solid #91a65f
 }
@@ -80,35 +80,38 @@ button,.work,.hint,.card,dl,.photo {
   left:0;
   right:0;
   bottom:0;
-  height:26px;
+  height:44px;
   background:repeating-linear-gradient(110deg,transparent 0 30px,#415d3980 31px 32px),#91a65f;
   border-top:4px double #415d39;
   z-index:-1
 }
 .corridor .station {
-  padding:3px;
+  padding:8px 6px;
   background:none;
   display:grid;
   grid-template-columns:1fr;
+  grid-template-rows:auto 44px 52px auto 2.5em;
+  align-items:center;
   justify-items:center;
+  gap:5px;
   text-align:center;
   border:0
 }
 .corridor .station .spr {
-  width:56px;
-  height:56px
+  width:50px;
+  height:50px
 }
 .corridor .station b {
-  order:-1;
   background:#173125;
   color:#dce7a5;
-  padding:0 8px
+  padding:2px 8px;
+  font-size:.74rem;
+  white-space:nowrap
 }
 .corridor .station small {
-  max-width:14ch
-}
-.station.earned b:after {
-  content:" ✓"
+  max-width:14ch;
+  align-self:start;
+  line-height:1.2
 }
 .runner {
   position:absolute;
@@ -122,7 +125,7 @@ button,.work,.hint,.card,dl,.photo {
   width:32px;
   height:32px
 }
-.maptip,.readout {
+.readout {
   font-family:monospace;
   font-weight:700;
   margin:.65rem 0
@@ -158,10 +161,10 @@ button,.work,.hint,.card,dl,.photo {
   min-width:70px;
   flex:1
 }
-.station small,.netnode small,.socket small {
+.station small,.socket small {
   font:700 .77rem/1.15 monospace
 }
-.station.chosen,.netnode.chosen,.punch.chosen,.corridor .chosen {
+.station.chosen,.punch.chosen,.corridor .chosen {
   outline:3px dashed #173125;
   outline-offset:-4px;
   background:#bdd18c
@@ -217,22 +220,6 @@ button,.work,.hint,.card,dl,.photo {
 .socket.filled small:before {
   content:'✓ '
 }
-.lab,.sample {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:.6rem
-}
-.lab {
-  margin-bottom:.75rem
-}
-.sample {
-  border:3px double #415d39;
-  flex-direction:column;
-  padding:.4rem 1rem;
-  background:#dce7a5;
-  gap:0
-}
 .loomfield {
   display:flex;
   align-items:center;
@@ -278,61 +265,10 @@ button,.work,.hint,.card,dl,.photo {
 .thread.woven {
   border:3px double #173125
 }
-.network {
-  position:relative;
-  height:225px
-}
-.network svg {
-  position:absolute;
-  width:100%;
-  height:100%;
-  inset:0
-}
-.network line {
-  stroke:#91a65f;
-  stroke-width:1.5;
-  vector-effect:non-scaling-stroke
-}
-.network line.route {
-  stroke:#173125;
-  stroke-width:3
-}
-.netnode {
-  position:absolute;
-  transform:translate(-50%,-50%);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  background:#dce7a5;
-  color:#173125;
-  text-align:center;
-  padding:2px;
-  line-height:1
-}
-.netnode .spr {
-  width:30px;
-  height:30px
-}
-.netnode:is(button) {
-  border:2px dashed #415d39
-}
 .readout {
   border:3px double var(--edge);
   padding:.55rem;
   background:var(--card)
-}
-footer #use b {
-  display:inline-grid;
-  place-items:center;
-  border-radius:100%;
-  background:#e3eac9;
-  color:#173125;
-  width:1.6em;
-  height:1.6em
-}
-footer {
-  border-top:4px double var(--paper)
 }
 .contrast .lcd,.contrast .walkmap {
   filter:contrast(1.55)
@@ -357,9 +293,6 @@ footer {
   }
   .stationrow .station {
     min-width:68px
-  }
-  .network {
-    height:200px
   }
   .work {
     padding:.35rem
@@ -404,23 +337,4 @@ footer {
 }
 .room4 .station[draggable=true]:active {
   cursor:grabbing
-}
-.seal {
-  align-self:center;
-  border:4px double #173125;
-  border-radius:50%;
-  background:#dce7a5;
-  padding:6px;
-  margin:.4rem auto
-}
-.card .seal .spr {
-  display:block;
-  width:48px;
-  height:48px;
-  margin:0
-}
-.seal.empty {
-  filter:grayscale(.85);
-  opacity:.55;
-  border-style:dashed
 }

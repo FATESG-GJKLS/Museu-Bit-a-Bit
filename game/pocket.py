@@ -14,20 +14,45 @@ def target(cmd,icon,label,detail="",extra=""):
 
 def room_map(v):
     from .exhibits import ROOMS
+    total = len(ROOMS)
+    stamped = len(v["stamps"])
+    next_room = next((i for i in range(1, total + 1) if i not in v["stamps"]), None)
     doors = []
     seals = []
     for number, room in enumerate(ROOMS, 1):
         earned = number in v["stamps"]
+        is_open = unlocked(v, number)
+        is_next = number == next_room
         status = "Conquistado" if earned else "A conquistar"
-        access = "Revisitar" if earned else "Aberta" if unlocked(v,number) else "Trancada"
-        doors.append(target(f"room/{number-1}", "porta", f"{number:02} · {access}", room.game,
-                            "open" if unlocked(v,number) else "locked"))
-        seals.append(f'<li class="badgeitem {"earned" if earned else "empty"}"><img src="{illustration(number)}" alt=""><span>{room.game}<small>{status}</small></span></li>')
-    return (f'<div class="maplayout"><aside><h2>Passaporte</h2><ul class="seallist">{"".join(seals)}</ul></aside>'
-            f'<section class="mapmain"><div class="walkmap"><div class="corridor">{"".join(doors)}</div>'
-            f'<div class="runner">{sprite("visitante")}</div></div>'
-            '<p class="maptip">← → escolher porta · A ou espaço para entrar</p>'
-            '<p>Carimbe o selo de cada sala para abrir a próxima.</p></section></div>')
+        badge = "✓ Feita" if earned else "Próxima" if is_next else "Aberta" if is_open else "Trancada"
+        state_cls = "earned" if earned else ("open nextroom" if is_next else ("open" if is_open else "locked"))
+        aria = f"Sala {number:02}, {room.era}, {room.game}: {'Concluída' if earned else badge}"
+        doors.append(
+            f'<button class="station {state_cls}" data-act="room/{number-1}" aria-label="{escape(aria, quote=True)}">'
+            f'<span class="door-year">{escape(room.era)}</span>'
+            f'<span class="door-frame" aria-hidden="true"><img src="{illustration(number)}" alt="" draggable="false"></span>'
+            f'{sprite("porta")}<b>{number:02} · {badge}</b><small>{escape(room.game)}</small></button>'
+        )
+        seals.append(
+            f'<li class="badgeitem {"earned" if earned else "empty"}">'
+            f'<img src="{illustration(number)}" alt="">'
+            f'<span>{escape(room.game)}<small>{escape(room.era)} · {status}</small></span></li>'
+        )
+    if next_room is not None:
+        upcoming = ROOMS[next_room - 1]
+        summary = f'<span>Próxima parada: <strong>{next_room:02} · {escape(upcoming.game)} ({escape(upcoming.era)})</strong></span>'
+    else:
+        summary = f'<span><strong>Visita completa!</strong> Todos os {total} selos estão no seu passaporte.</span>'
+    return (
+        f'<div class="maplayout"><aside><h2>Passaporte</h2><ul class="seallist">{"".join(seals)}</ul></aside>'
+        f'<section class="mapmain">'
+        f'<div class="corridor-bar">{summary}<progress class="corridor-progress" value="{stamped}" max="{total}">{stamped}/{total}</progress></div>'
+        f'<div class="walkmap"><div class="corridor">{"".join(doors)}</div>'
+        f'<div class="runner">{sprite("visitante")}</div></div>'
+        '<div class="corridor-footer">'
+        '<span class="corridor-legend"><i class="dot earned"></i>Concluída <i class="dot next"></i>Próxima <i class="dot locked"></i>Trancada</span>'
+        '<p>Carimbe o selo de cada sala para abrir a próxima.</p></div></section></div>'
+    )
 
 def rail(buttons):
     return '<div class="stationrow">'+''.join(buttons)+'</div>'

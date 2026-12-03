@@ -1,8 +1,7 @@
-"""Monta o runtime offline com os dois arquivos oficiais já baixados.
+"""Monta o runtime offline com o Python embarcado oficial já baixado.
 
 Uso: python tools/build_windows_bundle.py CAMINHO_DOS_DOWNLOADS
-Precisa de python-3.12.10-embed-amd64.zip e
-pygame-2.6.1-cp312-cp312-win_amd64.whl nessa pasta.
+Precisa de python-3.12.10-embed-amd64.zip nessa pasta.
 Não usa pip, não modifica o Python instalado e não faz downloads.
 """
 import hashlib
@@ -19,12 +18,6 @@ SOURCES = (
         "sha256": "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3",
         "url": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
         "source_code": "https://www.python.org/ftp/python/3.12.10/Python-3.12.10.tgz",
-    },
-    {
-        "filename": "pygame-2.6.1-cp312-cp312-win_amd64.whl",
-        "sha256": "3a9e7396be0d9633831c3f8d5d82dd63ba373ad65599628294b7a4f8a5a01a65",
-        "url": "https://files.pythonhosted.org/packages/5f/90/7d766d54bb95939725e9a9361f9c06b0cfbe3fe100aa35400f0a461a278a/pygame-2.6.1-cp312-cp312-win_amd64.whl",
-        "source_code": "https://pypi.org/project/pygame/2.6.1/#files",
     },
 )
 

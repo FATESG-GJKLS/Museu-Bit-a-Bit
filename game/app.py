@@ -12,7 +12,7 @@ from .graphics import (UI, Art, W, H, BG, PANEL, PANEL_LIGHT, INK, MUTED,
 STATIONS = (150, 360, 570, 780, 990, 1174)
 INTRO = {
     1: {
-        "era": "SALA 01  /  ATÉ 1950",
+        "era": "SALA 01  /  1804",
         "title": "Tear de Cartões",
         "subtitle": "Engrenagens e cartões perfurados",
         "goal": "Reproduza o losango do modelo no cartão. Cada furo é uma instrução para o tear.",
@@ -24,7 +24,7 @@ INTRO = {
         "note": "Sem pressa: qualquer furo pode ser corrigido. O cartão fica salvo ao sair.",
     },
     2: {
-        "era": "SALA 02  /  ATÉ 1950",
+        "era": "SALA 02  /  1945",
         "title": "Operador do ENIAC",
         "subtitle": "A era das válvulas",
         "goal": "Prepare a máquina e conecte seus painéis para imprimir uma pequena tabela de cálculo.",
@@ -331,7 +331,8 @@ class App:
             accent = GOLD if index == 0 else TEAL
             selected = self.selection == index
             u.box((x, y, width, 366), PANEL, accent if selected else EDGE, 16, 3 if selected else 1)
-            u.text(f"0{index+1}   /   ATÉ 1950", x+23, y+20, 18, accent, True)
+            year = "1804" if index == 0 else "1945"
+            u.text(f"0{index+1}   /   {year}", x+23, y+20, 18, accent, True)
             u.box((x+22, y+59, width-44, 173), DARK, None, 8)
             if index == 0:
                 self.art.draw(self.canvas, "loom", x+89, y+61, 1.4)

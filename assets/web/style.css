@@ -40,22 +40,15 @@ body {
   margin:0;
   line-height:1.5
 }
-header,footer {
+header {
   background:var(--dark);
   color:var(--light);
   display:flex;
   align-items:center;
+  justify-content:space-between;
   gap:.65rem;
   padding:.85rem max(4vw,calc((100vw - 1060px)/2));
-}
-header {
-  justify-content:space-between;
   font-size:1.1rem
-}
-header small {
-  font: .75rem monospace;
-  text-transform:uppercase;
-  letter-spacing:.12em
 }
 .mark {
   color:#eac28e;
@@ -83,7 +76,7 @@ h3 {
 p {
   max-width:73ch
 }
-.tag,dt,.card b {
+.tag,dt {
   font:.84rem/1.5 monospace;
   font-weight:bold;
   color:var(--accent)
@@ -125,7 +118,7 @@ button:focus-visible,a:focus-visible,.chosen {
 .primary {
   padding:.8rem 1.35rem
 }
-.choices,nav,.inventory,.panels,.looms,.compare,.intro,.animal {
+.choices,nav,.inventory,.looms,.compare,.intro {
   display:flex;
   gap:.8rem;
   align-items:center;
@@ -160,39 +153,9 @@ nav button {
 .heroart img {
   width:30%
 }
-.pixel,.panel img {
+.pixel {
   image-rendering:pixelated;
   object-fit:contain
-}
-.cards {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:.8rem
-}
-.card {
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  background:var(--card);
-  border:1px solid var(--edge);
-  padding:1rem;
-  border-radius:6px;
-  min-width:0
-}
-.card img {
-  width:100%;
-  height:78px;
-  align-self:center;
-  margin:6px 0 15px
-}
-.card strong {
-  font-size:1.17rem
-}
-.card small {
-  font-weight:400
-}
-.card b {
-  margin-top:.8rem
 }
 .intro img {
   width:115px
@@ -244,25 +207,7 @@ nav button {
   background:var(--soft);
   color:var(--ink)
 }
-.panels {
-  align-items:stretch
-}
-.panel {
-  display:flex;
-  flex:1;
-  min-width:104px;
-  flex-direction:column;
-  align-items:center;
-  justify-content:start;
-  text-align:center
-}
-.panel img {
-  height:64px
-}
-.panel small {
-  font-size:.75rem
-}
-.compare section,.animal {
+.compare section {
   padding:1rem;
   background:var(--soft);
   border-radius:6px
@@ -277,7 +222,7 @@ meter {
 .work .choices {
   margin-top:.8rem
 }
-.computer,.webpage {
+.computer {
   max-width:440px;
   padding:1rem;
   background:var(--dark);
@@ -294,23 +239,10 @@ meter {
   padding:0;
   list-style:none
 }
-.webpage div {
-  padding:.25rem;
-  border-top:1px solid var(--edge)
-}
-.webpage img {
-  height:40px
-}
-.animal span {
-  font-size:3.8rem
-}
 .photo img {
   display:block;
   max-width:100%;
   max-height:190px
-}
-.photo:has(img.failed) img {
-  display:none
 }
 a {
   color:var(--accent)
@@ -329,18 +261,6 @@ th,td {
   text-align:left;
   padding:.35rem 1rem;
   border-bottom:1px solid var(--edge)
-}
-footer {
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  z-index:2;
-  box-shadow:0 -2px 0 var(--edge)
-}
-footer button {
-  min-width:44px;
-  text-align:center
 }
 #use {
   border-color:#efca91
@@ -367,9 +287,6 @@ html:not(.quiet) button {
   transition:background-color .35s
 }
 @media(max-width:650px) {
-  .cards {
-    grid-template-columns:repeat(2,minmax(0,1fr))
-  }
   .hero {
     grid-template-columns:1fr
   }
@@ -380,13 +297,7 @@ html:not(.quiet) button {
   .heroart img {
     max-height:80px
   }
-  .card {
-    padding:.65rem
-  }
-  .card img {
-    height:60px
-  }
-  header small,kbd {
+  kbd {
     display:none
   }
   .grid6>* {
@@ -398,19 +309,11 @@ html:not(.quiet) button {
   dd {
     margin-left:0
   }
-  footer {
-    padding:.5rem
-  }
   .looms {
     gap:1rem
   }
   .intro img {
     width:80px
-  }
-}
-@media(max-width:360px) {
-  .cards {
-    grid-template-columns:1fr
   }
 }
 .rack {
@@ -440,21 +343,4 @@ html:not(.quiet) button {
   color:#14231d;
   padding:2px 5px;
   border-inline:3px dashed #819889
-}
-.panel:has(small):focus-visible {
-  outline-offset:3px
-}
-.panel.target {
-  border:3px double var(--ink)
-}
-.panel.chosen::before {
-  content:"";
-  height:32px;
-  width:23px;
-  background:url(/assets/sprites/operator_0.png) center / contain no-repeat;
-  image-rendering:pixelated
-}
-.panel:not(.chosen)::before {
-  content:"";
-  height:32px
 }

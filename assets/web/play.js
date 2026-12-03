@@ -38,13 +38,40 @@ function choose(position, focus = true, snap = true) {
   }
 }
 
-function narrate() {
+function narrate(changed = true) {
   if (!hasVoice) return;
 
   speechSynthesis.cancel();
   if (!speechOn) return;
 
-  const voice = new SpeechSynthesisUtterance(exhibit.innerText);
+  let text = exhibit.innerText;
+  if (page === "game") {
+    const parts = [];
+    if (changed) {
+      const title = exhibit.querySelector("h1")?.innerText;
+      const mission = exhibit.querySelector(":scope > p:not(.hint)")?.innerText;
+      const readout = exhibit.querySelector(".readout")?.innerText;
+      if (title) parts.push(title);
+      if (mission) parts.push(mission);
+      if (readout) parts.push(readout);
+    }
+    const hint = exhibit.querySelector(".hint")?.innerText;
+    if (hint) parts.push(hint);
+    const benchText = [...exhibit.querySelectorAll(".bench section h2, .bench section p")]
+      .map(el => el.innerText.trim())
+      .filter(Boolean)
+      .join(". ");
+    if (benchText) parts.push(benchText);
+    if (!parts.length) {
+      const readout = exhibit.querySelector(".readout")?.innerText;
+      if (readout) parts.push(readout);
+    }
+    text = parts.join(". ");
+  }
+
+  if (!text.trim()) return;
+
+  const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "pt-BR";
   voice.rate = 0.95;
   voice.onerror = event => {
@@ -129,7 +156,7 @@ async function visit(command) {
     if (command) items[index]?.focus({ preventScroll: true });
 
     notice.textContent = "";
-    narrate();
+    narrate(changed);
     return true;
   } catch {
     notice.textContent =
@@ -233,25 +260,8 @@ document.querySelector("#prev").onclick = () => move(-1);
 document.querySelector("#next").onclick = () => move(1);
 document.querySelector("#use").onclick = use;
 
-let typingQueue = Promise.resolve();
-
 window.addEventListener("keydown", event => {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
-  // Teclado físico exclusivo do teletipo. As outras salas mantêm seus atalhos.
-  if (exhibit.querySelector(".teletype[data-typing]") &&
-      !event.target.closest("header button")) {
-    const key = event.key === " " ? "SPACE" : event.key.toUpperCase();
-    const target = [...exhibit.querySelectorAll(".teletype [data-key]")]
-      .find(button => button.dataset.key === key);
-    if (target) {
-      event.preventDefault();
-      const command = target.dataset.act;
-      typingQueue = typingQueue.then(() => {
-        if (exhibit.querySelector(".teletype[data-typing]")) return visit(command);
-      });
-      return;
-    }
-  }
 
   if (
     ["ArrowUp", "ArrowDown"].includes(event.key) &&

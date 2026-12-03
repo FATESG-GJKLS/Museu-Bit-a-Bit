@@ -4,9 +4,9 @@ from hashlib import md5
 from html import escape
 from urllib.parse import quote
 
-from .exhibits import CHECKS, HISTORY, PARTS, ROOMS, choices, illustration, room_kind
+from .exhibits import CHECKS, HISTORY, PARTS, ROOMS, illustration, room_kind
 from . import brazilian
-from .model import Eniac, PANEL_NAMES, PATTERN, TABLE
+from .model import PATTERN, TABLE
 from .pocket import field, room_map, sprite
 
 
@@ -32,19 +32,22 @@ def photo(file_name, caption, room_number):
             f"<figcaption>{caption}</figcaption></figure>"
         )
 
-    file_name = file_name.replace(" ", "_")
-    digest = md5(file_name.encode()).hexdigest()
-    path = quote(file_name)
-    src = (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/"
-        f"{digest[0]}/{digest[:2]}/{path}/330px-{path}"
-    )
-
-    if file_name in ("Jacquard.loom.cards.jpg", "Two_women_operating_ENIAC.gif"):
+    if file_name.startswith(("http://", "https://", "/assets/")):
+        src = file_name
+    else:
+        file_name = file_name.replace(" ", "_")
+        digest = md5(file_name.encode()).hexdigest()
+        path = quote(file_name)
         src = (
-            "https://upload.wikimedia.org/wikipedia/commons/"
-            f"{digest[0]}/{digest[:2]}/{path}"
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/"
+            f"{digest[0]}/{digest[:2]}/{path}/330px-{path}"
         )
+
+        if file_name in ("Jacquard.loom.cards.jpg", "Two_women_operating_ENIAC.gif"):
+            src = (
+                "https://upload.wikimedia.org/wikipedia/commons/"
+                f"{digest[0]}/{digest[:2]}/{path}"
+            )
 
     return (
         f'<figure class="photo"><img src="{src}" '
@@ -53,19 +56,14 @@ def photo(file_name, caption, room_number):
     )
 
 
-def board(room_number, state, done):
-    def pick(index, label, content=None, css_class=""):
-        return button(f"pick/{index}", label, content, css_class)
-
+def result_board(room_number, state):
     if room_number in (8, 9):
-        return brazilian.board(room_number, state, done)
+        return brazilian.board(room_number, state, True)
 
     if room_number == 1:
 
-        def grid(is_model):
+        def grid(rows):
             cells = []
-            rows = PATTERN if is_model else state["cells"]
-
             for row_index, row in enumerate(rows):
                 for column_index, value in enumerate(row):
                     symbol = "●" if value else "·"
@@ -74,16 +72,10 @@ def board(room_number, state, done):
                         f"Linha {row_index + 1}, coluna {column_index + 1}: "
                         + ("furada" if value else "fechada")
                     )
-
-                    if is_model or done:
-                        cells.append(
-                            f'<span class="{css_class}" aria-label="{label}">'
-                            f"{symbol}</span>"
-                        )
-                    else:
-                        choice_index = row_index * 6 + column_index
-                        cells.append(pick(choice_index, label, symbol, css_class))
-
+                    cells.append(
+                        f'<span class="{css_class}" aria-label="{label}">'
+                        f"{symbol}</span>"
+                    )
             return '<div class="grid6">' + "".join(cells) + "</div>"
 
         woven_rows = sum(
@@ -94,58 +86,20 @@ def board(room_number, state, done):
         return (
             f"<b>{woven_rows} / 5 linhas tecidas</b>"
             '<div class="looms"><section><h3>Modelo</h3>'
-            f"{grid(True)}</section><section><h3>Seu cartão</h3>"
-            f"{grid(False)}</section></div>"
+            f"{grid(PATTERN)}</section><section><h3>Seu cartão</h3>"
+            f'{grid(state["cells"])}</section></div>'
             "<p>● furo aberto &nbsp; · posição fechada</p>"
         )
 
     if room_number == 2:
-        eniac = Eniac.restore(state)
-
-        if done:
-            rows = "".join(
-                f"<tr><td>{input_value}</td><td>{result}</td></tr>"
-                for input_value, result in TABLE
-            )
-            return (
-                "<h3>Saída da impressora</h3>"
-                "<table><tr><th>Entrada</th><th>Resultado</th></tr>"
-                f"{rows}</table>"
-            )
-
-        panels = []
-        for index, name in enumerate(PANEL_NAMES):
-            content = (
-                '<img src="/assets/sprites/eniac_panel.png" alt="">'
-                f"<strong>{index + 1} · {name.title()}</strong>"
-            )
-
-            if index == 0:
-                content += (
-                    f'<small>Válvula {"acesa" if eniac.step else "apagada"}</small>'
-                )
-            if index == 1:
-                content += f"<small>Chave em {eniac.knob}</small>"
-            if index == 2 and eniac.step >= 3:
-                content += "<small>Cabo A saiu</small>"
-            if index == 3 and eniac.step >= 4:
-                content += "<small>Cabo A ligado</small>"
-            if index == 4 and eniac.step >= 6:
-                content += "<small>Cabo B ligado</small>"
-            if index == eniac.task[0]:
-                content += "<small>Próximo passo</small>"
-            if index == eniac.station:
-                content += "<small>Você está aqui</small>"
-
-            css_class = "panel target" if index == eniac.task[0] else "panel"
-            panels.append(pick(index, name, content, css_class))
-
+        rows = "".join(
+            f"<tr><td>{input_value}</td><td>{result}</td></tr>"
+            for input_value, result in TABLE
+        )
         return (
-            tag(f"Etapa {eniac.step + 1} de 7 · Chave em {eniac.knob}")
-            + f"<h3>{eniac.task[1]}</h3><p>Betty · {eniac.task[2]}</p>"
-            + '<div class="panels">'
-            + "".join(panels)
-            + "</div>"
+            "<h3>Saída da impressora</h3>"
+            "<table><tr><th>Entrada</th><th>Resultado</th></tr>"
+            f"{rows}</table>"
         )
 
     if room_number == 3:
@@ -182,14 +136,15 @@ def board(room_number, state, done):
             + meter("Espaço", size, 12)
             + meter("Energia", energy, 16)
         )
-        display = (
+        return (
             '<div class="compare"><section><h3>Antes · 4 válvulas</h3>'
             f"{initial}</section><section>"
             f'<h3>Agora · {"1 chip" if state["chip"] else str(module_count) + " transistores"}</h3>'
             f"{current}</section></div>"
             "<p>Escala ilustrativa de tamanho e consumo.</p>"
         )
-    elif room_number == 4:
+
+    if room_number == 4:
         lines = "".join(
             f'<li>{"✓" if index in state["parts"] else "○"} {part}</li>'
             for index, part in enumerate(PARTS)
@@ -197,58 +152,36 @@ def board(room_number, state, done):
         screen = (
             "BEM-VINDO AO MICRO!" if state["on"] else "AGUARDANDO ENERGIA"
         )
-        display = (
+        return (
             f'<div class="computer"><samp>{screen}</samp></div>'
             f'<ul class="inventory">{lines}</ul>'
         )
 
-        if not done:
-            heading = (
-                "Chave de energia"
-                if len(state["parts"]) == 4
-                else (
-                    "Escolha o encaixe"
-                    if state["hand"] is not None
-                    else "Prateleira de peças"
-                )
-            )
-            display += f"<h3>{heading}</h3>"
-    elif room_number == 6:
-        display = (
+    if room_number == 6:
+        return (
             '<section class="shipment"><h3>Arquivo entregue</h3>'
             "<p>PC de origem → Roteador → Servidor → PC de destino</p></section>"
         )
-    elif room_number == 7:
+
+    if room_number == 7:
         logs = "".join(
             f"<li>{check[3]}</li>" for check in CHECKS[: state["tested"]]
         )
-        display = (
+        return (
             '<section class="shipment"><h3>Laudo do smartphone</h3>'
             f"<ul>{logs}</ul></section>"
         )
-    else:
-        blank = (
-            "<br>Branco · 1 registro"
-            if "branco" in state["votes"]
-            else ""
-        )
-        display = (
-            '<div class="ballotscreen"><h3>Boletim do ensaio</h3>'
-            f"<p>Tear · 1 registro<br>Chip · 1 registro{blank}</p>"
-            f'<b>Total conferido: {len(state["votes"])}</b></div>'
-        )
 
-    if done:
-        return display
-
-    buttons = []
-    for index, name in enumerate(choices(room_number, state)):
-        if room_number == 3 and not all(state["modules"]):
-            component = "transistor" if state["modules"][index] else "válvula"
-            name += " · " + component
-        buttons.append(pick(index, name))
-
-    return display + '<div class="choices">' + "".join(buttons) + "</div>"
+    blank = (
+        "<br>Branco · 1 registro"
+        if "branco" in state["votes"]
+        else ""
+    )
+    return (
+        '<div class="ballotscreen"><h3>Boletim do ensaio</h3>'
+        f"<p>Tear · 1 registro<br>Chip · 1 registro{blank}</p>"
+        f'<b>Total conferido: {len(state["votes"])}</b></div>'
+    )
 
 
 def render(visit):
@@ -260,17 +193,46 @@ def render(visit):
     title = f"{badge}<h1>{room.game}</h1>"
 
     if page == "home":
+        total = len(ROOMS)
+        if stamp_count == 0:
+            cta = "Entrar no museu →"
+            progress_note = "Entrada gratuita · 9 salas interativas"
+        elif stamp_count < total:
+            cta = "Continuar visita →"
+            progress_note = f"Visita em andamento · {stamp_count}/{total} selos"
+        else:
+            cta = "Revisitar o museu →"
+            progress_note = f"Visita completa · {total}/{total} selos ✓"
+
+        years = "".join(
+            f'<li class="{"done" if i in visit["stamps"] else ""}">'
+            f'<b>{escape(item.era)}</b><span>{escape(item.game)}</span></li>'
+            for i, item in enumerate(ROOMS, 1)
+        )
         body = (
-            '<div class="hero"><div>'
-            + tag("Exposição permanente · História da computação")
+            '<div class="hero"><div class="herocopy">'
+            + tag("Museu Digital · História da computação")
             + "<h1>Museu<br>Bit a Bit<span>.</span></h1>"
-            "<p>Do tear de cartões ao smartphone, descubra o que muda "
+            '<p class="herolead">Do tear de cartões ao smartphone, descubra na prática o que muda '
             "quando o hardware muda.</p>"
-            + button("map", "Entrar no museu →", css_class="primary")
-            + '</div><div class="heroart">'
+            '<div class="herocta">'
+            + button("map", cta, css_class="primary")
+            + f'<span class="herostatus">{progress_note}</span>'
+            "</div>"
+            '</div><figure class="heroart">'
             '<img class="title-scene" src="/assets/web/galeria.webp" '
             'alt="Galeria com tear, painéis de válvulas, micro de mesa e urna eletrônica.">'
-            "</div></div>"
+            "<figcaption>Acervo interativo · 1804–2007</figcaption>"
+            "</figure></div>"
+            '<section class="herofeatures" aria-label="Destaques da visita">'
+            '<article><strong>09 salas jogáveis</strong>'
+            "<p>Opere o tear, ligue cabos no ENIAC, programe o Zezinho e o Patinho Feio, monte um micro e explore redes e sensores.</p></article>"
+            '<article><strong>No seu ritmo</strong>'
+            "<p>Sem cronômetro ou derrota: cada erro vira uma dica para descobrir como cada máquina funciona.</p></article>"
+            '<article><strong>Passaporte vivo</strong>'
+            "<p>A cada selo carimbado, a ficha histórica abre a próxima sala e o visual do museu evolui de era em era.</p></article>"
+            "</section>"
+            f'<ol class="herotimeline" aria-label="Linha do tempo das nove salas">{years}</ol>'
         )
     elif page == "guide":
         heading, importance, brazil = HISTORY[room_number - 1]
@@ -321,7 +283,7 @@ def render(visit):
             "<h1>Reiniciar a visita?</h1>"
             "<p>Você perderá os selos, o progresso das nove salas e "
             "as preferências deste navegador.</p>"
-            + "<div style='margin-bottom: 20px; display: flex; gap: 2rem;'>"
+            + '<div class="actionrow">'
             + button("cancel", "Manter minha visita")
             + button("erase", "Apagar e recomeçar")
             + "</div>"
@@ -343,7 +305,7 @@ def render(visit):
         done = page == "result"
         state = visit["states"][room_number - 1]
         kind = room_kind(room_number)
-        stage = board(kind, state, True) if done else field(kind, state)
+        stage = result_board(kind, state) if done else field(kind, state)
         body = title + f"<p>{room.mission}</p><div class=\"work\">{stage}</div>"
 
         if done:
@@ -374,7 +336,7 @@ def render(visit):
         )
 
     if page in ("intro", "game"):
-        body += "<div style='margin-bottom: 20px; display: flex; gap: 2rem;'>"
+        body += '<div class="actionrow">'
         body += button(
             "talk",
             "Conversar com a guia",

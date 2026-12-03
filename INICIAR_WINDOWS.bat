@@ -6,7 +6,6 @@ set "PYGAME_HIDE_SUPPORT_PROMPT=1"
 
 if not exist "runtime\win64\python.exe" goto incomplete_package
 if not exist "runtime\win64\python312.dll" goto incomplete_package
-if not exist "runtime\win64\pygame\__init__.py" goto incomplete_package
 
 "runtime\win64\python.exe" -B main.py
 set "GAME_STATUS=%ERRORLEVEL%"

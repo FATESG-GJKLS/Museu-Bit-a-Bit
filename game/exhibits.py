@@ -1,4 +1,4 @@
-"""Catálogo e regras das quatro salas que completam a exposição."""
+"""Catálogo e regras das nove salas da exposição."""
 from dataclasses import dataclass
 from . import network
 from . import brazilian
@@ -18,56 +18,54 @@ class Room:
     caption: str
 
 ROOMS = [
-    Room("Até 1950", "Engrenagens e cartões", "Tear de Cartões",
+    Room("1804", "Engrenagens e cartões", "Tear de Cartões",
          "Perfure o cartão para tecer a estampa do modelo.",
          "Cada furo comanda um fio. Lidas em sequência, as linhas do cartão transformam instruções em tecido.",
          (("1642","Pascal cria uma calculadora de engrenagens."),("1804","O tear de Jacquard usa cartões para controlar os fios."),("1843","Ada Lovelace publica um algoritmo para a Máquina Analítica de Babbage.")),
          "Jacquard.loom.cards.jpg","Cartões de um tear Jacquard no museu de Manchester."),
-    Room("Até 1950","A era das válvulas","Operador do ENIAC",
+    Room("1945","A era das válvulas","Operador do ENIAC",
          "Prepare os painéis e imprima uma tabela numérica, como na programação das primeiras tabelas de tiro.",
          "Para mudar o cálculo, as programadoras precisavam alterar cabos e chaves. A saída desta simulação segue a regra 2 × entrada + 1.",
-         (("1945","O ENIAC fica pronto com cerca de 18 mil válvulas."),("1946","Seis matemáticas participam da programação do ENIAC, apresentado ao público."),("1947","Uma equipe do Bell Labs demonstra o transistor.")),
+         (("1945","O ENIAC fica pronto com cerca de 18 mil válvulas."),("1946","Seis matemáticas participam da programação do ENIAC, apresentado ao público.")),
          "Two women operating ENIAC.gif","Betty Jennings e Frances Bilas nos painéis do ENIAC."),
-    Room("1951–1970","Transistores e chips","Encolhe-Máquina",
+    Room("1947","Transistores e chips","Encolhe-Máquina",
          "Substitua quatro módulos de válvulas por transistores e reúna os quatro em um chip.",
          "O transistor ocupa menos espaço que a válvula. O circuito integrado reúne muitos componentes na mesma pastilha.",
-         (("1951","O UNIVAC I começa a ser usado nos Estados Unidos."),("1958–1959","Kilby e Noyce desenvolvem versões do circuito integrado."),("1964","A família IBM System/360 oferece computadores compatíveis.")),
+         (("1947","Uma equipe do Bell Labs demonstra o transistor."),("1951","O UNIVAC I começa a ser usado nos Estados Unidos."),("1958–1959","Kilby e Noyce desenvolvem versões do circuito integrado."),("1964","A família IBM System/360 oferece computadores compatíveis.")),
          "A replica of the first working transistor.jpg","Réplica do primeiro transistor de contato pontual."),
     Room("1961","O computador didático brasileiro","Painel binário do Zezinho",
          "Acione as oito chaves, corrija o registrador e represente o resultado de uma soma.",
          "Cada bit tem peso posicional. Chaves e lâmpadas ajudam a visualizar como um número é representado em binário.",
          (("1961","Estudantes do ITA constroem o computador didático Zezinho."),),
-         "", "Painel inspirado no Zezinho; representação didática."),
-    Room("1972","O computador nacional","Operador de teletipo",
-         "Digite três mensagens no teletipo do Patinho Feio e confirme cada linha impressa.",
-         "O teclado recebe dados e o teletipo imprime a saída em papel.",
-         (("1972","O Patinho Feio é apresentado na Escola Politécnica da USP."),),
-         "", "Teletipo e papel contínuo; representação didática."),
-    Room("1971–1990","O computador pessoal","Monte seu Micro",
+         "Instituto Tecnológico de Aeronáutica (ITA) main street.JPG", "Instituto Tecnológico de Aeronáutica (ITA), em São José dos Campos, onde o Zezinho foi construído em 1961."),
+    Room("1972","O computador nacional","Memória do Patinho Feio",
+         "Carregue três instruções da fita perfurada na memória de ferrite e execute o programa 5 + 3 passo a passo.",
+         "Em um computador de programa armazenado, instruções e dados ficam na memória e são executados em sequência.",
+         (("1972","O Patinho Feio é apresentado na Escola Politécnica da USP, com memória de ferrite de 4 KB."),),
+         "Antonio Hélio Guerra Vieira e o Computador Patinho Feio.jpg", "O professor Antonio Hélio Guerra Vieira ao lado do Patinho Feio na Poli-USP (1972)."),
+    Room("1977","O computador pessoal","Monte seu Micro",
          "Encontre quatro peças na prateleira, escolha seus encaixes e ligue o micro.",
          "O processador executa instruções. A memória guarda dados em uso. Teclado e monitor permitem conversar com a máquina.",
          (("1971","O microprocessador Intel 4004 reúne a CPU em um chip."),("1977","Micros como o Apple II chegam às casas e escolas."),("1981","A IBM lança o PC que inspira uma família de compatíveis.")),
          "IBM PC 5150 (1).jpg","Um IBM PC 5150 em exposição."),
-    Room("A partir de 1996","O terminal de votação brasileiro","Urna do Museu",
+    Room("1990","Os equipamentos da rede","Rota dos roteadores",
+         "Gire os cabos para ligar o PC de origem ao roteador, depois ao servidor e ao PC de destino.",
+         "Cada enlace liga dois equipamentos. No cruzamento, o roteador escolhe por qual conexão o pacote segue.",
+         (("1969","A ARPANET conecta seus primeiros computadores."),("1990","Tim Berners-Lee coloca no ar o primeiro servidor Web em uma estação NeXT."),("1992","O backbone da RNP interliga instituições brasileiras.")),
+         "First Web Server.jpg","Estação NeXT que serviu as primeiras páginas da Web."),
+    Room("1996","O terminal de votação brasileiro","Urna do Museu",
          "Teste teclado, visor e memória com duas peças fictícias do acervo e um voto em branco. Depois confira o boletim.",
          "O teclado recebe a entrada, o visor permite conferi-la e a memória conserva o registro confirmado.",
          (("1996","A urna eletrônica estreia em parte dos municípios brasileiros."),("2000","A votação eletrônica alcança todo o eleitorado.")),
          "Urna Eletrônica Brasileira.jpg","Urna eletrônica brasileira com visor e teclado."),
-    Room("Anos 2000","Os equipamentos da rede","Rota dos roteadores",
-         "Gire os cabos para ligar o PC de origem ao roteador, depois ao servidor e ao PC de destino.",
-         "Cada enlace liga dois equipamentos. No cruzamento, o roteador escolhe por qual conexão o pacote segue.",
-         (("1969","A ARPANET conecta seus primeiros computadores."),("1992","O backbone da RNP interliga instituições brasileiras.")),
-         "First Web Server.jpg","Estação NeXT que serviu as primeiras páginas da Web."),
-    Room("2010–Presente","O computador de bolso","Por dentro do Smartphone",
+    Room("2007","O computador de bolso","Por dentro do Smartphone",
          "Inspecione o aparelho aberto e encontre o componente que responde a cada teste.",
          "Sensores transformam luz e movimento em dados. A bateria alimenta o conjunto e o armazenamento conserva os arquivos.",
          (("2007","A Apple apresenta o iPhone, reunindo telefone, acesso à internet e música em um smartphone."),("Captura","A câmera converte a luz em sinais elétricos."),("Gravação","A memória flash mantém a foto mesmo com o aparelho desligado.")),
-         "", "Vista esquemática de um smartphone aberto."),
-
-
+         "IPhone First Generation.jpg", "Primeira geração do iPhone (2007), marco dos smartphones modernos."),
 ]
 # Identificadores estáveis para preservar as regras e os estilos originais.
-ROOM_ORDER = (1, 2, 3, 8, 9, 4, 5, 6, 7)
+ROOM_ORDER = (1, 2, 3, 8, 9, 4, 6, 5, 7)
 
 def room_kind(room):
     return ROOM_ORDER[room - 1]
@@ -88,10 +86,10 @@ HISTORY = (
     ("Calcular com eletrônica", "Válvulas comutavam sinais muito mais depressa que peças mecânicas. Preparar os painéis ainda dava trabalho, mas a máquina podia repetir o cálculo com muitas entradas.", "O mesmo ganho de escala teve valor no Brasil. Ao processar dados do censo de 1960 com um computador de grande porte, o IBGE pôde mecanizar operações sobre uma população inteira."),
     ("Do armário à pastilha", "Transistores dispensavam os filamentos quentes das válvulas. Integrar componentes e ligações em um chip reduziu espaço e conexões externas.", "Em 1961, alunos do ITA construíram o Zezinho como projeto didático. Montar circuitos transistorizados permitia estudar o funcionamento da máquina componente por componente."),
     ("Representar números com chaves", "Cada posição de um registrador binário vale uma potência de dois. Uma lâmpada ligada representa 1 e uma apagada representa 0. A oficina usa oito bits como modelo didático, não como reprodução exata da máquina.", "O Zezinho foi construído no ITA em 1961 como projeto didático de computação."),
-    ("Conversar com a máquina", "Um teletipo combina teclado e impressão em papel. Digitar uma mensagem fornece dados de entrada; o registro impresso permite conferir a saída.", "O Patinho Feio, apresentado na Poli-USP em 1972, ajudou a formar projetistas brasileiros. Esta oficina simula o teletipo, sem emular o computador original."),
-    ("O computador chega à mesa", "Com o microprocessador, uma CPU coube em um chip. Um micro de mesa custava menos e podia ficar com uma pessoa, que digitava e via o resultado na hora. Grandes máquinas continuavam vantajosas em capacidade e atendimento simultâneo.", "O Patinho Feio da Poli-USP, apresentado em 1972, ajudou a formar projetistas brasileiros. Na década seguinte, micros nacionais como o TK90X levaram teclado e processamento para dentro de casa."),
-    ("Uma máquina para uma tarefa", "Reunir teclado, visor, processamento e memória no mesmo terminal permite conferir a escolha antes de gravá-la e obter os totais da seção sem contar cada cédula à mão.", "Na estreia de 1996, somente parte do eleitorado brasileiro usou o terminal. A expansão até 2000 levou o mesmo procedimento de digitar, conferir e confirmar a todo o país."),
+    ("Programa na memória", "No Patinho Feio, programas entravam por chaves no painel frontal e fita de papel perfurada, ficando guardados em uma memória de núcleos de ferrite. O contador de programa (PC) apontava cada instrução, e o acumulador (ACC) realizava as operações. Esta oficina usa três instruções didáticas.", "Apresentado na Poli-USP em 1972, o Patinho Feio foi o primeiro computador projetado e construído no Brasil, ajudando a formar uma geração de engenheiros."),
+    ("O computador chega à mesa", "Com o microprocessador, uma CPU coube em um chip. Um micro de mesa custava menos e podia ficar com uma pessoa, que digitava e via o resultado na hora. Grandes máquinas continuavam vantajosas em capacidade e atendimento simultâneo.", "Na década de 1980, micros nacionais como o TK90X e modelos compatíveis com o padrão MSX levaram teclado, vídeo e processamento para dentro de casas e escolas brasileiras."),
     ("Compartilhar equipamentos à distância", "Um computador isolado dependia do transporte de mídias. Placas de rede, enlaces e roteadores permitiram acessar um servidor distante e compartilhar sua capacidade.", "A partir de 1992, o backbone da RNP conectou instituições brasileiras por enlaces entre pontos de presença. Na oficina, o primeiro PC envia um arquivo ao servidor pelo roteador. O servidor entrega uma cópia ao PC de destino."),
+    ("Uma máquina para uma tarefa", "Reunir teclado, visor, processamento e memória no mesmo terminal permite conferir a escolha antes de gravá-la e obter os totais da seção sem contar cada cédula à mão.", "Na estreia de 1996, somente parte do eleitorado brasileiro usou o terminal. A expansão até 2000 levou o mesmo procedimento de digitar, conferir e confirmar a todo o país."),
     ("Um laboratório no bolso", "O mesmo aparelho pode fotografar, perceber movimento e guardar o resultado. O processador coordena peças especializadas que compartilham espaço e energia.", "Pense em uma visita a um museu brasileiro: mesmo sem sinal de rede, a câmera pode registrar uma peça e a memória flash guardar a foto para uma atividade na escola."),
 
 )
@@ -99,7 +97,7 @@ HISTORY = (
 def illustration(room):
     kind = room_kind(room)
     if kind == 8: return "/assets/web/zezinho.svg"
-    if kind == 9: return "/assets/web/teletipo.svg"
+    if kind == 9: return "/assets/web/patinho.svg"
     return "/assets/web/handset.svg" if kind == 7 else f"/assets/web/room{kind}.png"
 
 def initial(room):

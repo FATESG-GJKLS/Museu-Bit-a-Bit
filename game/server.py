@@ -60,7 +60,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if (
             self.path != "/visit"
-            or self.headers.get("Content-Type") != "application/json"
+            or self.headers.get_content_type() != "application/json"
         ):
             return self.send_error(400)
 
@@ -123,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
             ),
             len(visit["states"]),
         )
-        payload["era"] = ("mono", "mono", "dmg", "dmg", "color", "color", "urna", "rede", "mobile")[
+        payload["era"] = ("mono", "mono", "dmg", "dmg", "color", "color", "rede", "urna", "mobile")[
             era - 1
         ]
         payload["html"] = render(visit)
