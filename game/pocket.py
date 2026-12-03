@@ -41,12 +41,14 @@ def room_map(v):
     if next_room is not None:
         upcoming = ROOMS[next_room - 1]
         summary = f'<span>Próxima parada: <strong>{next_room:02} · {escape(upcoming.game)} ({escape(upcoming.era)})</strong></span>'
+        extra_btn = ""
     else:
         summary = f'<span><strong>Visita completa!</strong> Todos os {total} selos estão no seu passaporte.</span>'
+        extra_btn = '<button class="corridor-complete-btn" data-act="complete">Ver passaporte completo</button>'
     return (
         f'<div class="maplayout"><aside><h2>Passaporte</h2><ul class="seallist">{"".join(seals)}</ul></aside>'
         f'<section class="mapmain">'
-        f'<div class="corridor-bar">{summary}<progress class="corridor-progress" value="{stamped}" max="{total}">{stamped}/{total}</progress></div>'
+        f'<div class="corridor-bar">{summary}<div class="corridor-bar-right">{extra_btn}<progress class="corridor-progress" value="{stamped}" max="{total}">{stamped}/{total}</progress></div></div>'
         f'<div class="walkmap"><div class="corridor">{"".join(doors)}</div>'
         f'<div class="runner">{sprite("visitante")}</div></div>'
         '<div class="corridor-footer">'

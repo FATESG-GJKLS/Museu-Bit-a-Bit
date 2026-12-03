@@ -278,6 +278,51 @@ def render(visit):
             + button("reset", "Reiniciar toda a visita")
             + "</div>"
         )
+    elif page == "complete":
+        total = len(ROOMS)
+        stamps_html = "".join(
+            f'<article class="passport-stamp">'
+            f'<div class="stamp-head"><span>Sala {i:02}</span><b>{escape(item.era)}</b></div>'
+            f'<div class="stamp-art"><img src="{illustration(i)}" alt=""></div>'
+            f'<h3>{escape(item.game)}</h3>'
+            f'<p>{escape(item.title)}</p>'
+            f'<span class="stamp-seal">✓ Selo carimbado</span>'
+            f"</article>"
+            for i, item in enumerate(ROOMS, 1)
+        )
+        milestones = (
+            "Cartão perfurado",
+            "Válvula",
+            "Transistor e chip",
+            "Painel binário",
+            "Memória de ferrite",
+            "Micro pessoal",
+            "Rede e roteadores",
+            "Urna eletrônica",
+            "Smartphone",
+        )
+        journey = "".join(f"<li>{step}</li>" for step in milestones)
+        body = (
+            '<section class="celebrate-hero">'
+            + tag(f"Visita concluída · {total}/{total} selos conquistados")
+            + "<h1>Passaporte Completo<span>!</span></h1>"
+            f'<div class="dialog celebrate-dialog">{sprite("guia")}<section>'
+            "<h2>Parabéns pela jornada!</h2>"
+            "<p>Você percorreu mais de dois séculos da história do hardware, "
+            "do tear de cartões de 1804 ao smartphone de 2007, e carimbou "
+            "todas as nove salas do Museu Bit a Bit.</p>"
+            f'<ol class="journey-strip" aria-label="Evolução do hardware percorrida">{journey}</ol>'
+            "</section></div>"
+            "</section>"
+            '<section class="passport-full" aria-label="Passaporte completo">'
+            "<h2>Seu Passaporte do Museu</h2>"
+            f'<div class="passport-grid">{stamps_html}</div>'
+            "</section>"
+            '<div class="actionrow celebrate-actions">'
+            + button("map", "Voltar ao corredor", css_class="primary")
+            + button("reset", "Reiniciar visita")
+            + "</div>"
+        )
     elif page == "reset":
         body = (
             "<h1>Reiniciar a visita?</h1>"

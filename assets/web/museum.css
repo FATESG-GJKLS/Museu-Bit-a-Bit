@@ -1113,6 +1113,166 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 @media(max-width:600px){.pf-mem{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-tapes{grid-template-columns:1fr}}
 @media(max-width:480px){.br-bit small{font-size:.65em}.br-bits{gap:3px}.br-console .br-bit{padding:.25rem 0}}
 
+/* Tela de celebração e Passaporte Completo. */
+.corridor-bar-right {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap
+}
+.corridor-complete-btn {
+  min-height:34px;
+  padding:.35rem .75rem;
+  font-size:.82rem;
+  background:#0a6e4e;
+  color:#fff;
+  border-color:#08573d
+}
+.corridor-complete-btn:hover {
+  background:#0d825c;
+  color:#fff
+}
+.celebrate-hero {
+  margin-bottom:1.4rem
+}
+.celebrate-dialog {
+  border:2px solid #0a6e4e;
+  border-left:6px solid #0a6e4e;
+  border-radius:12px;
+  background:linear-gradient(135deg,#f7fdf9,#edf8f2);
+  color:#17352c
+}
+.celebrate-dialog h2 {
+  margin:0 0 .35rem;
+  font-size:1.2rem;
+  color:#0a6e4e
+}
+.journey-strip {
+  list-style:none;
+  margin:.75rem 0 0;
+  padding:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px
+}
+.journey-strip li {
+  font:700 .75rem/1.2 monospace;
+  padding:4px 8px;
+  border-radius:99px;
+  background:#fff;
+  border:1px solid #8ebea8;
+  color:#144938
+}
+.passport-full h2 {
+  font-size:1.2rem;
+  margin:0 0 .75rem
+}
+.passport-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px
+}
+.passport-stamp {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:6px;
+  padding:14px 12px;
+  border:2px solid #b5c6be;
+  border-radius:12px;
+  background:var(--card);
+  box-shadow:0 4px 12px #19274410
+}
+.stamp-head {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font:700 .76rem/1 monospace
+}
+.stamp-head span {
+  color:#506072;
+  text-transform:uppercase
+}
+.stamp-head b {
+  padding:3px 8px;
+  border-radius:99px;
+  background:#0a6e4e;
+  color:#fff
+}
+.stamp-art {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:78px;
+  height:60px;
+  padding:6px;
+  margin:4px 0;
+  overflow:hidden;
+  border:2px dashed #0a6e4e;
+  border-radius:10px;
+  background:#f5fbf8
+}
+.stamp-art img {
+  display:block;
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain
+}
+.passport-stamp h3 {
+  margin:0;
+  font-size:1rem
+}
+.passport-stamp p {
+  margin:0;
+  font-size:.82rem;
+  color:#4c5c6e;
+  line-height:1.3
+}
+.stamp-seal {
+  margin-top:auto;
+  font:700 .72rem/1 monospace;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  padding:4px 9px;
+  border-radius:99px;
+  border:2px double #0a6e4e;
+  background:#dff3ea;
+  color:#08573d
+}
+.celebrate-actions {
+  margin-top:1.5rem;
+  gap:1rem
+}
+@keyframes stamp-pop {
+  from {
+    opacity:0;
+    transform:translateY(8px) scale(.98)
+  }
+  to {
+    opacity:1;
+    transform:none
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.quiet) .passport-stamp {
+    animation:stamp-pop .32s ease-out both
+  }
+}
+@media(max-width:780px) {
+  .passport-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+}
+@media(max-width:480px) {
+  .passport-grid {
+    grid-template-columns:1fr
+  }
+}
+
 /* Alto contraste sempre prevalece sobre os temas de era. */
 :root.contrast body {
   background:var(--paper);
@@ -1128,11 +1288,19 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .door-frame,:root.contrast .herofeatures article,:root.contrast .herotimeline,:root.contrast .herotimeline li,:root.contrast .heroart,:root.contrast .herostatus {
+:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .door-frame,:root.contrast .herofeatures article,:root.contrast .herotimeline,:root.contrast .herotimeline li,:root.contrast .heroart,:root.contrast .herostatus,:root.contrast .celebrate-dialog,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal {
   background:#fff;
   color:#000;
   border-color:#000;
   box-shadow:none
+}
+:root.contrast .celebrate-dialog h2,:root.contrast .passport-stamp p,:root.contrast .stamp-head span {
+  color:#000
+}
+:root.contrast .stamp-head b,:root.contrast .corridor-complete-btn {
+  background:#000;
+  color:#fff;
+  border-color:#000
 }
 :root.contrast .corridor .station.nextroom {
   background:#fff;

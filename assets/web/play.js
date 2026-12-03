@@ -142,7 +142,7 @@ async function visit(command) {
       exhibit.querySelector(".accessbox .choices").append(voice);
     }
 
-    gear.hidden = !["home", "map", "intro", "learn"].includes(page);
+    gear.hidden = !["home", "map", "intro", "learn", "complete"].includes(page);
     items = [...exhibit.querySelectorAll("button:not(:disabled),a[href]")];
     index = 0;
 

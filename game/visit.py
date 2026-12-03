@@ -58,10 +58,10 @@ def migrate(v):
             v["finished"].remove(5)
     if v["page"]=="guide" and "guide_from" not in v:
         v.update(page="intro",hint="")
-    if v["page"]=="passport" or not unlocked(v,v["room"]):
+    if v["page"]=="passport" or (v["page"]=="complete" and len(v["stamps"])<len(ROOMS)) or not unlocked(v,v["room"]):
         v.update(page="map",room=next((i for i in range(1,len(ROOMS)+1) if i not in v["stamps"]),len(ROOMS)),hint="")
         v["focus"] = f'room/{v["room"]-1}' 
-    if v["page"]=="settings" and v.get("source") not in ("home","map","intro","learn"):
+    if v["page"]=="settings" and v.get("source") not in ("home","map","intro","learn","complete"):
         v["source"]="map"
     v.pop("notes",None)
 
@@ -79,12 +79,17 @@ def action(v,cmd):
         v.update(page=v["guide_from"],hint="",focus="talk")
     elif key=="map":
         v.update(page="map",hint="",focus=f"room/{room-1}")
-    elif key=="settings" and page in ("home","map","intro","learn"):
+    elif key=="complete" and len(v["stamps"])==len(ROOMS):
+        v.update(page="complete",hint="",focus="map")
+    elif key=="settings" and page in ("home","map","intro","learn","complete"):
         v.update(page="settings",source=page,hint="")
-    elif key=="reset" and page=="settings":
-        v.update(page="reset",focus="cancel")
+    elif key=="reset" and page in ("settings","complete"):
+        v.update(page="reset",reset_from=page,focus="cancel",hint="")
     elif key=="cancel" and page=="reset":
-        v.update(page="settings",focus="reset")
+        back=v.get("reset_from","settings")
+        if back=="complete" and len(v["stamps"])<len(ROOMS):
+            back="map"
+        v.update(page=back,focus="reset")
     elif key=="erase" and page=="reset":
         v.clear()
         v.update(new_visit())
@@ -112,9 +117,11 @@ def action(v,cmd):
         v.update(page="learn",hint="")
     elif page=="learn" and key=="stamp":
         if room not in v["stamps"]: v["stamps"].append(room)
-        v.update(page="map",focus=f"room/{min(room,len(ROOMS)-1)}",hint=(
-            "Visita completa! Os nove selos estão no seu passaporte." if len(v["stamps"])==len(ROOMS)
-            else f"Selo da sala {room:02} conquistado. A porta {room+1:02} está aberta."))
+        if len(v["stamps"])==len(ROOMS):
+            v.update(page="complete",focus="map",hint="")
+        else:
+            v.update(page="map",focus=f"room/{min(room,len(ROOMS)-1)}",
+                     hint=f"Selo da sala {room:02} conquistado. A porta {room+1:02} está aberta.")
     elif page=="game" and key=="pick":
         if room==1 and 0<=idx<30:
             model=Loom.restore(state)
