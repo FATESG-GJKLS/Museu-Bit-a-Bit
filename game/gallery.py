@@ -314,12 +314,33 @@ def render(visit):
             f'<ol class="journey-strip" aria-label="Evolução do hardware percorrida">{journey}</ol>'
             "</section></div>"
             "</section>"
-            '<section class="passport-full" aria-label="Passaporte completo">'
+            '<section class="certificate-sheet" aria-label="Certificado de visita">'
+            '<div class="cert-header">'
+            '<span class="cert-kicker">▦ Museu Bit a Bit · Museu Digital</span>'
+            "<h2>Certificado de Visita</h2>"
+            "<p>Certificamos que</p>"
+            '<strong id="cert-name-display" class="cert-recipient">Visitante do Museu</strong>'
+            "<p>concluiu as nove oficinas interativas da exposição "
+            "<strong>História da Computação (1804–2007)</strong>, "
+            "carimbando todos os selos do passaporte.</p>"
+            "</div>"
+            '<div class="passport-full" aria-label="Passaporte completo">'
             "<h2>Seu Passaporte do Museu</h2>"
             f'<div class="passport-grid">{stamps_html}</div>'
+            "</div>"
+            '<div class="cert-footer">'
+            '<span id="cert-date"></span>'
+            "<span>Museu Bit a Bit · História da Computação</span>"
+            "</div>"
             "</section>"
+            '<div class="cert-controls">'
+            '<label for="visitor-name">Nome no certificado (opcional)</label>'
+            '<input id="visitor-name" class="cert-input" type="text" maxlength="60" '
+            'placeholder="Digite seu nome para imprimir ou salvar em PDF">'
+            "</div>"
             '<div class="actionrow celebrate-actions">'
             + button("map", "Voltar ao corredor", css_class="primary")
+            + '<button type="button" data-print="true" class="printbtn">Imprimir / Salvar certificado</button>'
             + button("reset", "Reiniciar visita")
             + "</div>"
         )

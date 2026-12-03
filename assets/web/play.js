@@ -107,10 +107,42 @@ async function visit(command) {
       speechOn = false;
       try {
         localStorage.removeItem("museu-voz");
+        localStorage.removeItem("museu-nome");
       } catch {}
     }
 
     exhibit.innerHTML = data.html;
+
+    if (page === "complete") {
+      const input = exhibit.querySelector("#visitor-name");
+      const display = exhibit.querySelector("#cert-name-display");
+      const dateEl = exhibit.querySelector("#cert-date");
+      if (dateEl) {
+        dateEl.textContent =
+          "Emitido em " +
+          new Intl.DateTimeFormat("pt-BR", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          }).format(new Date());
+      }
+      if (input && display) {
+        let savedName = "";
+        try {
+          savedName = localStorage.getItem("museu-nome") || "";
+        } catch {}
+        input.value = savedName;
+        display.textContent = savedName.trim() || "Visitante do Museu";
+        input.addEventListener("input", () => {
+          const clean = input.value.trim();
+          display.textContent = clean || "Visitante do Museu";
+          try {
+            if (clean) localStorage.setItem("museu-nome", input.value);
+            else localStorage.removeItem("museu-nome");
+          } catch {}
+        });
+      }
+    }
 
     for (const station of exhibit.querySelectorAll(".room4 .station")) {
       station.draggable =
@@ -230,7 +262,9 @@ exhibit.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
 
-  if (button.dataset.voice) {
+  if (button.dataset.print) {
+    window.print();
+  } else if (button.dataset.voice) {
     speechOn = !speechOn;
 
     try {
@@ -262,6 +296,7 @@ document.querySelector("#use").onclick = use;
 
 window.addEventListener("keydown", event => {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.target.matches("input, textarea")) return;
 
   if (
     ["ArrowUp", "ArrowDown"].includes(event.key) &&
