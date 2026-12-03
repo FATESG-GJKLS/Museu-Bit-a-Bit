@@ -4,7 +4,8 @@ from hashlib import md5
 from html import escape
 from urllib.parse import quote
 
-from .exhibits import CHECKS, HISTORY, PARTS, ROOMS, choices, illustration
+from .exhibits import CHECKS, HISTORY, PARTS, ROOMS, choices, illustration, room_kind
+from . import brazilian
 from .model import Eniac, PANEL_NAMES, PATTERN, TABLE
 from .pocket import field, room_map, sprite
 
@@ -55,6 +56,9 @@ def photo(file_name, caption, room_number):
 def board(room_number, state, done):
     def pick(index, label, content=None, css_class=""):
         return button(f"pick/{index}", label, content, css_class)
+
+    if room_number in (8, 9):
+        return brazilian.board(room_number, state, done)
 
     if room_number == 1:
 
@@ -315,7 +319,7 @@ def render(visit):
     elif page == "reset":
         body = (
             "<h1>Reiniciar a visita?</h1>"
-            "<p>Você perderá os selos, o progresso das sete salas e "
+            "<p>Você perderá os selos, o progresso das nove salas e "
             "as preferências deste navegador.</p>"
             + "<div style='margin-bottom: 20px; display: flex; gap: 2rem;'>"
             + button("cancel", "Manter minha visita")
@@ -338,7 +342,8 @@ def render(visit):
     elif page in ("result", "game"):
         done = page == "result"
         state = visit["states"][room_number - 1]
-        stage = board(room_number, state, True) if done else field(room_number, state)
+        kind = room_kind(room_number)
+        stage = board(kind, state, True) if done else field(kind, state)
         body = title + f"<p>{room.mission}</p><div class=\"work\">{stage}</div>"
 
         if done:

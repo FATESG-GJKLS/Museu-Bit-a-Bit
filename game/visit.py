@@ -1,11 +1,11 @@
 """Uma visita independente por navegador. As ações alteram apenas o estado em Python."""
-from .exhibits import ROOMS, Mistake, initial, choices, play
+from .exhibits import ROOMS, ROOM_ORDER, room_kind, Mistake, initial, choices, play
 from .model import Eniac, Loom, PATTERN, TASKS
 
 def fresh(room):
     if room==1: return Loom().export()
     if room==2: return Eniac().export()
-    return initial(room)
+    return initial(room_kind(room))
 
 def new_visit(legacy=None):
     legacy=legacy or {}
@@ -24,22 +24,31 @@ def migrate(v):
     if len(v["states"]) == 6:
         old_ballot = v["states"][5]
         had_ballot = "votes" in old_ballot
-        ballot = fresh(5)
+        ballot = initial(5)
         if had_ballot:
             ballot["votes"] = ["99", "98"][:len(old_ballot["votes"])]
-        network = fresh(6)
-        v["states"][4:] = [ballot, network, fresh(7)]
+        network = initial(6)
+        v["states"][4:] = [ballot, network, initial(7)]
         for key in ("finished", "stamps"):
             old = v[key]
             v[key] = sorted([i for i in old if i < 5] + ([5] if had_ballot and 6 in old else []) + ([6] if 5 in old else []))
         if v["room"] >= 5:
             v.update(room=5,page="map",focus="room/4",hint="")
-    if "turns" not in v["states"][5]:
-        v["states"][5] = fresh(6)
+    if len(v["states"]) == 7:
+        if "turns" not in v["states"][5]:
+            v["states"][5] = initial(6)
+        old_states = v["states"]
+        v["states"] = [old_states[k-1] if k <= 7 else initial(k) for k in ROOM_ORDER]
+        for key in ("finished", "stamps"):
+            v[key] = sorted(ROOM_ORDER.index(i)+1 for i in v[key] if i in range(1, 8))
+        v["room"] = ROOM_ORDER.index(v["room"])+1
+        if v["page"] == "map":
+            v["focus"] = f'room/{v["room"]-1}' 
     if v["page"]=="guide" and "guide_from" not in v:
         v.update(page="intro",hint="")
     if v["page"]=="passport" or not unlocked(v,v["room"]):
         v.update(page="map",room=next((i for i in range(1,len(ROOMS)+1) if i not in v["stamps"]),len(ROOMS)),hint="")
+        v["focus"] = f'room/{v["room"]-1}' 
     if v["page"]=="settings" and v.get("source") not in ("home","map","intro","learn"):
         v["source"]="map"
     v.pop("notes",None)
@@ -92,7 +101,7 @@ def action(v,cmd):
     elif page=="learn" and key=="stamp":
         if room not in v["stamps"]: v["stamps"].append(room)
         v.update(page="map",focus=f"room/{min(room,len(ROOMS)-1)}",hint=(
-            "Visita completa! Os sete selos estão no seu passaporte." if room==len(ROOMS)
+            "Visita completa! Os nove selos estão no seu passaporte." if len(v["stamps"])==len(ROOMS)
             else f"Selo da sala {room:02} conquistado. A porta {room+1:02} está aberta."))
     elif page=="game" and key=="pick":
         if room==1 and 0<=idx<30:
@@ -109,10 +118,11 @@ def action(v,cmd):
             v["mistake"]=outcome=="hint"
             done=model.complete
             next_choice=idx
-        elif room>=3 and 0<=idx<len(choices(room,state)):
-            done,msg=play(room,state,idx)
+        elif room>=3 and 0<=idx<len(choices(room_kind(room),state)):
+            kind = room_kind(room)
+            done,msg=play(kind,state,idx)
             v["mistake"]=isinstance(msg,Mistake)
-            next_choice=0 if done else min(idx,len(choices(room,state))-1)
+            next_choice=0 if done else min(idx,len(choices(kind,state))-1)
         else: return
         if room<3: v["states"][room-1]=model.export()
         v.update(hint=msg,focus=f"pick/{next_choice}")

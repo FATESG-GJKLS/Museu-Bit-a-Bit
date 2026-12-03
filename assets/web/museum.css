@@ -470,8 +470,8 @@ button {
 }
 /* A direção de arte acompanha o primeiro selo ainda aberto. */
 .corridor {
-  grid-template-columns:repeat(7,minmax(104px,1fr));
-  min-width:760px
+  grid-template-columns:repeat(9,minmax(104px,1fr));
+  min-width:980px
 }
 html:not([data-era]) body,[data-era=mono] body {
   filter:grayscale(1)
@@ -922,3 +922,36 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   flex-wrap:wrap;
   margin-top:1.5rem
 }
+
+/* Oficinas brasileiras: seletores exclusivos das duas novas bancadas. */
+.br-console,.teletype{background:#303934;color:#f0f3e9;border:2px solid #758575;border-radius:9px;padding:clamp(.55rem,2vw,1rem);max-width:760px;margin:auto}
+.br-heading{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.65rem}
+.br-heading span{font-size:.85em}
+.br-display{background:#15291e;color:#b9f2a0;border:1px solid #5c755e;border-radius:5px;padding:.65rem}
+.br-display>div{display:flex;justify-content:space-between;gap:.5rem;margin-top:.4rem}
+.br-display>div>span:last-child{text-align:right}
+.br-display strong{display:block;font-family:monospace;font-size:1.5em;color:inherit}
+.br-bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,1vw,12px);margin:.9rem 0}
+.br-console .br-bit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;background:#26322c;color:#f3f4ee;border:1px solid #708071;border-radius:5px;min-width:0;padding:.4rem .1rem;box-shadow:none;font-size:.9em}
+.br-bit small{font-size:.8em;white-space:nowrap}
+.br-lamp{width:clamp(15px,3vw,34px);aspect-ratio:1;border-radius:50%;border:2px solid #778675;background:#283a2e}
+.br-lamp.on{background:#a9ec70;border-color:#e1ffc0;box-shadow:0 0 7px #a9ec7080}
+.br-switch{position:relative;display:block;width:clamp(18px,4vw,42px);height:clamp(35px,7vw,72px);border:2px solid #8c9b8e;border-radius:6px;background:#202a25}
+.br-switch i{position:absolute;left:13%;right:13%;bottom:8%;height:36%;background:#bfc7bd;border-radius:3px}
+.br-switch.on i{bottom:56%}
+.br-console .br-confirm{width:100%;background:#e3e9df;color:#203429;border:1px solid #8f9f92;border-radius:6px}
+.br-paper{margin:.65rem 0;background:#f2e8ce;color:#292d26;border:1px solid #aa9b79;padding:.7rem;font-family:monospace;min-height:5rem;overflow-wrap:anywhere}
+.br-paper b{display:block;border-bottom:1px dashed #8f846e;margin-bottom:.35rem;font-size:.82em}
+.br-paper div{white-space:pre-wrap;line-height:1.5}
+.br-pending{color:#203d2d}
+.br-wrong{color:#921d1d;text-decoration:underline;font-weight:bold}
+.br-message{overflow-wrap:anywhere}
+.br-keyboard{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.teletype .br-keyboard button{background:#ddd8c8;color:#202924;border:1px solid #8e9180;border-radius:4px;min-width:0;min-height:2.3rem;padding:.3rem .1rem;box-shadow:none;font-weight:bold}
+.teletype .br-keyboard .br-special{grid-column:span 3;font-size:.85em;overflow-wrap:anywhere}
+.teletype .br-keyboard [data-key=SPACE]{grid-column:span 4}
+.br-console button:hover,.br-console button.chosen,.br-console button:focus-visible,.teletype button:hover,.teletype button.chosen,.teletype button:focus-visible{outline:3px solid #f4bd68;outline-offset:1px}
+.contrast .br-console,.contrast .teletype{background:#000;color:#fff;border-color:#fff}
+.contrast .br-display,.contrast .br-paper,.contrast .br-console .br-bit,.contrast .teletype .br-keyboard button{background:#fff;color:#000;border-color:#000}
+.contrast .br-console button.chosen,.contrast .teletype button.chosen,.contrast .br-console button:focus-visible,.contrast .teletype button:focus-visible{outline:3px solid #ff8000}
+@media(max-width:480px){.br-bit small{font-size:.65em}.br-bits{gap:3px}.br-console .br-bit{padding:.25rem 0}.teletype .br-keyboard button{min-height:2.5rem}}

@@ -3,7 +3,7 @@ from html import escape
 from .exhibits import illustration, PARTS, SLOTS, SLOT_ORDER, BALLOTS, CHECKS, PHONE, choices
 from .model import PATTERN, PANEL_NAMES, Eniac
 from .visit import unlocked
-from . import network
+from . import network, brazilian
 
 def sprite(key,alt=""):
     return f'<img class="spr" src="/assets/pocket/{key}.png" alt="{alt}" draggable="false">'
@@ -59,6 +59,8 @@ def pipe_board(state):
             + f'<button class="testlink" data-act="pick/{len(turns)}">Testar conexão</button>')
 
 def field(room,s):
+    if room in (8, 9):
+        return f'<div class="lcd room{room}">{brazilian.board(room, s)}</div><p class="readout">{brazilian.guide(room, s)}</p>'
     if room==1:
         rows=[]
         targets=[]

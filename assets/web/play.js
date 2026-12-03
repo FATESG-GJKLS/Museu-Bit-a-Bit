@@ -233,8 +233,25 @@ document.querySelector("#prev").onclick = () => move(-1);
 document.querySelector("#next").onclick = () => move(1);
 document.querySelector("#use").onclick = use;
 
+let typingQueue = Promise.resolve();
+
 window.addEventListener("keydown", event => {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
+  // Teclado físico exclusivo do teletipo. As outras salas mantêm seus atalhos.
+  if (exhibit.querySelector(".teletype[data-typing]") &&
+      !event.target.closest("header button")) {
+    const key = event.key === " " ? "SPACE" : event.key.toUpperCase();
+    const target = [...exhibit.querySelectorAll(".teletype [data-key]")]
+      .find(button => button.dataset.key === key);
+    if (target) {
+      event.preventDefault();
+      const command = target.dataset.act;
+      typingQueue = typingQueue.then(() => {
+        if (exhibit.querySelector(".teletype[data-typing]")) return visit(command);
+      });
+      return;
+    }
+  }
 
   if (
     ["ArrowUp", "ArrowDown"].includes(event.key) &&

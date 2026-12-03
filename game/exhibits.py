@@ -1,6 +1,7 @@
 """Catálogo e regras das quatro salas que completam a exposição."""
 from dataclasses import dataclass
 from . import network
+from . import brazilian
 
 class Mistake(str):
     """Dica de recuperação para uma tentativa incorreta."""
@@ -32,6 +33,16 @@ ROOMS = [
          "O transistor ocupa menos espaço que a válvula. O circuito integrado reúne muitos componentes na mesma pastilha.",
          (("1951","O UNIVAC I começa a ser usado nos Estados Unidos."),("1958–1959","Kilby e Noyce desenvolvem versões do circuito integrado."),("1964","A família IBM System/360 oferece computadores compatíveis.")),
          "A replica of the first working transistor.jpg","Réplica do primeiro transistor de contato pontual."),
+    Room("1961","O computador didático brasileiro","Painel binário do Zezinho",
+         "Acione as oito chaves, corrija o registrador e represente o resultado de uma soma.",
+         "Cada bit tem peso posicional. Chaves e lâmpadas ajudam a visualizar como um número é representado em binário.",
+         (("1961","Estudantes do ITA constroem o computador didático Zezinho."),),
+         "", "Painel inspirado no Zezinho; representação didática."),
+    Room("1972","O computador nacional","Operador de teletipo",
+         "Digite três mensagens no teletipo do Patinho Feio e confirme cada linha impressa.",
+         "O teclado recebe dados e o teletipo imprime a saída em papel.",
+         (("1972","O Patinho Feio é apresentado na Escola Politécnica da USP."),),
+         "", "Teletipo e papel contínuo; representação didática."),
     Room("1971–1990","O computador pessoal","Monte seu Micro",
          "Encontre quatro peças na prateleira, escolha seus encaixes e ligue o micro.",
          "O processador executa instruções. A memória guarda dados em uso. Teclado e monitor permitem conversar com a máquina.",
@@ -55,6 +66,12 @@ ROOMS = [
 
 
 ]
+# Identificadores estáveis para preservar as regras e os estilos originais.
+ROOM_ORDER = (1, 2, 3, 8, 9, 4, 5, 6, 7)
+
+def room_kind(room):
+    return ROOM_ORDER[room - 1]
+
 PARTS = ["Processador","Memória","Teclado","Monitor"]
 SLOTS = ["Soquete da CPU","Banco de RAM","Entrada de teclado","Saída de vídeo"]
 SLOT_ORDER = (2, 3, 1, 0)
@@ -70,6 +87,8 @@ HISTORY = (
     ("Sem remontar o tear", "Uma nova sequência de cartões produzia outra estampa no mesmo mecanismo. Isso tornava um desenho complexo repetível.", "No censo brasileiro de 1920, separadoras e tabuladoras liam registros perfurados para contar pessoas. No tear, o furo comandava um fio; no censo, representava um dado. Décadas depois, o IBGE usou o UNIVAC 1105 na apuração do censo de 1960."),
     ("Calcular com eletrônica", "Válvulas comutavam sinais muito mais depressa que peças mecânicas. Preparar os painéis ainda dava trabalho, mas a máquina podia repetir o cálculo com muitas entradas.", "O mesmo ganho de escala teve valor no Brasil. Ao processar dados do censo de 1960 com um computador de grande porte, o IBGE pôde mecanizar operações sobre uma população inteira."),
     ("Do armário à pastilha", "Transistores dispensavam os filamentos quentes das válvulas. Integrar componentes e ligações em um chip reduziu espaço e conexões externas.", "Em 1961, alunos do ITA construíram o Zezinho como projeto didático. Montar circuitos transistorizados permitia estudar o funcionamento da máquina componente por componente."),
+    ("Representar números com chaves", "Cada posição de um registrador binário vale uma potência de dois. Uma lâmpada ligada representa 1 e uma apagada representa 0. A oficina usa oito bits como modelo didático, não como reprodução exata da máquina.", "O Zezinho foi construído no ITA em 1961 como projeto didático de computação."),
+    ("Conversar com a máquina", "Um teletipo combina teclado e impressão em papel. Digitar uma mensagem fornece dados de entrada; o registro impresso permite conferir a saída.", "O Patinho Feio, apresentado na Poli-USP em 1972, ajudou a formar projetistas brasileiros. Esta oficina simula o teletipo, sem emular o computador original."),
     ("O computador chega à mesa", "Com o microprocessador, uma CPU coube em um chip. Um micro de mesa custava menos e podia ficar com uma pessoa, que digitava e via o resultado na hora. Grandes máquinas continuavam vantajosas em capacidade e atendimento simultâneo.", "O Patinho Feio da Poli-USP, apresentado em 1972, ajudou a formar projetistas brasileiros. Na década seguinte, micros nacionais como o TK90X levaram teclado e processamento para dentro de casa."),
     ("Uma máquina para uma tarefa", "Reunir teclado, visor, processamento e memória no mesmo terminal permite conferir a escolha antes de gravá-la e obter os totais da seção sem contar cada cédula à mão.", "Na estreia de 1996, somente parte do eleitorado brasileiro usou o terminal. A expansão até 2000 levou o mesmo procedimento de digitar, conferir e confirmar a todo o país."),
     ("Compartilhar equipamentos à distância", "Um computador isolado dependia do transporte de mídias. Placas de rede, enlaces e roteadores permitiram acessar um servidor distante e compartilhar sua capacidade.", "A partir de 1992, o backbone da RNP conectou instituições brasileiras por enlaces entre pontos de presença. Na oficina, o primeiro PC envia um arquivo ao servidor pelo roteador. O servidor entrega uma cópia ao PC de destino."),
@@ -78,13 +97,18 @@ HISTORY = (
 )
 
 def illustration(room):
-    return "/assets/web/handset.svg" if room == 7 else f"/assets/web/room{room}.png"
+    kind = room_kind(room)
+    if kind == 8: return "/assets/web/zezinho.svg"
+    if kind == 9: return "/assets/web/teletipo.svg"
+    return "/assets/web/handset.svg" if kind == 7 else f"/assets/web/room{kind}.png"
 
 def initial(room):
+    if room in (8, 9): return brazilian.initial(room)
     return {3:dict(modules=[0]*4,chip=False),4:dict(parts=[],hand=None,on=False),
             5:dict(digits="",votes=[]),6:dict(turns=list(network.START)),7:dict(tested=0)}[room]
 
 def choices(room,s):
+    if room in (8, 9): return brazilian.choices(room, s)
     if room==3:
         return ["Integrar em um chip"] if all(s["modules"]) else ["Módulo "+str(i+1) for i in range(4)]
     if room==4:
@@ -98,6 +122,9 @@ def choices(room,s):
 
 
 def play(room,s,index):
+    if room in (8, 9):
+        done, message, wrong = brazilian.play(room, s, index)
+        return done, Mistake(message) if wrong else message
     if room==3:
         if all(s["modules"]):
             s["chip"]=True
