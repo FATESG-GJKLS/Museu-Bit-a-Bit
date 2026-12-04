@@ -24,9 +24,9 @@ def room_map(v):
         is_open = unlocked(v, number)
         is_next = number == next_room
         status = "Conquistado" if earned else "A conquistar"
-        badge = "✓ Feita" if earned else "Próxima" if is_next else "Aberta" if is_open else "Trancada"
+        badge = "✓ Feita" if earned else "▶ Próxima" if is_next else "Aberta" if is_open else "Trancada"
         state_cls = "earned" if earned else ("open nextroom" if is_next else ("open" if is_open else "locked"))
-        aria = f"Sala {number:02}, {room.era}, {room.game}: {'Concluída' if earned else badge}"
+        aria = f"Sala {number:02}, {room.era}, {room.game}: {'Concluída' if earned else ('Próxima' if is_next else badge)}"
         doors.append(
             f'<button class="station {state_cls}" data-act="room/{number-1}" aria-label="{escape(aria, quote=True)}">'
             f'<span class="door-year">{escape(room.era)}</span>'

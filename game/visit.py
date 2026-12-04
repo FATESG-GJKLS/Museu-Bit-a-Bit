@@ -126,8 +126,7 @@ def action(v,cmd):
         if len(v["stamps"])==len(ROOMS):
             v.update(page="complete",focus="map",hint="")
         else:
-            v.update(page="map",focus=f"room/{min(room,len(ROOMS)-1)}",
-                     hint=f"Selo da sala {room:02} conquistado. A porta {room+1:02} está aberta.")
+            v.update(page="map",focus=f"room/{min(room,len(ROOMS)-1)}",hint="")
     elif page=="game" and key=="pick":
         if room==1 and 0<=idx<30:
             model=Loom.restore(state)

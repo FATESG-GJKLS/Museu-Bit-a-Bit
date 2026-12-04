@@ -26,11 +26,66 @@ header {
   color:var(--light)
 }
 .brand {
-  font-size:1.12rem;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
   white-space:nowrap
 }
-.mark {
-  color:#ffbd72
+.brand-logo {
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border-radius:7px;
+  background:#ffffff14;
+  border:2px solid #f6bd79;
+  box-shadow:2px 2px 0 #00000055
+}
+.brand-logo svg {
+  display:block;
+  width:24px;
+  height:24px
+}
+.brand-text {
+  display:flex;
+  flex-direction:column;
+  line-height:1
+}
+.brand-text small {
+  font:700 .62rem/1 monospace;
+  letter-spacing:.22em;
+  color:#f6bd79;
+  text-transform:uppercase
+}
+.brand-text b {
+  font:900 1.18rem/1.08 monospace;
+  letter-spacing:.04em;
+  color:#fff;
+  text-shadow:2px 2px 0 #0b1324
+}
+.map-banner {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 14px;
+  padding:8px 18px;
+  border:2px solid var(--dark);
+  border-bottom:4px solid var(--accent);
+  border-radius:10px;
+  background:var(--card);
+  box-shadow:3px 3px 0 #00000018
+}
+.map-banner h1 {
+  margin:0;
+  font:900 clamp(1.35rem,2.6vw,2rem)/1.05 monospace;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--ink)
+}
+.map-banner-mark {
+  font:700 .95rem/1 monospace;
+  color:var(--accent);
+  letter-spacing:2px
 }
 .toolbar {
   grid-column:3;
@@ -90,8 +145,11 @@ h1,.hero h1 {
 [data-page=home] header {
   border-bottom-color:#c9c9c9
 }
-[data-page=home] .mark {
-  color:#e8e8e8
+[data-page=home] .brand-logo {
+  border-color:#d8d8d8
+}
+[data-page=home] .brand-text small {
+  color:#d8d8d8
 }
 [data-page=home] .toolbar #use {
   background:#f1f1f1;
@@ -643,7 +701,22 @@ button {
     grid-column:2
   }
   .brand {
-    font-size:.9rem
+    gap:6px
+  }
+  .brand-logo {
+    width:28px;
+    height:28px
+  }
+  .brand-logo svg {
+    width:20px;
+    height:20px
+  }
+  .brand-text b {
+    font-size:.95rem
+  }
+  .map-banner {
+    padding:6px 12px;
+    gap:8px
   }
   #selection {
     position:absolute;
@@ -718,7 +791,7 @@ button {
   }
 }
 @media(max-width:360px) {
-  .brand .mark {
+  .brand-logo {
     display:none
   }
   .toolbar button {
@@ -734,7 +807,7 @@ button {
 }
 /* A direção de arte acompanha o primeiro selo ainda aberto (salas 1 e 2 ficam 100% em P&B). */
 .corridor {
-  grid-template-columns:repeat(10,minmax(118px,1fr));
+  grid-template-columns:repeat(10,minmax(126px,1fr));
   width:max-content;
   min-width:100%
 }
@@ -1771,13 +1844,13 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .ai-chip,:root.contrast .ai-stat,:root.contrast .ai-core,:root.contrast .ai-tray,:root.contrast .ai-task,:root.contrast .ai-drop-btn,:root.contrast .ai-chiplet,:root.contrast .ai-summary {
+:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .map-banner,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .ai-chip,:root.contrast .ai-stat,:root.contrast .ai-core,:root.contrast .ai-tray,:root.contrast .ai-task,:root.contrast .ai-drop-btn,:root.contrast .ai-chiplet,:root.contrast .ai-summary {
   background:#fff;
   color:#000;
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .celebrate-dialog h2,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .ai-head span,:root.contrast .ai-stat span,:root.contrast .ai-stat strong,:root.contrast .ai-tray-label,:root.contrast .ai-task strong,:root.contrast .ai-task small {
+:root.contrast .celebrate-dialog h2,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .map-banner h1,:root.contrast .map-banner-mark,:root.contrast .ai-head span,:root.contrast .ai-stat span,:root.contrast .ai-stat strong,:root.contrast .ai-tray-label,:root.contrast .ai-task strong,:root.contrast .ai-task small {
   color:#000
 }
 :root.contrast .stamp-head b,:root.contrast .corridor-complete-btn,:root.contrast .printbtn,:root.contrast .micro-power {

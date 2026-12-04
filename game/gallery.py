@@ -235,7 +235,14 @@ def render(visit):
             )
         )
     elif page == "map":
-        body = "<h1>Corredor das invenções</h1>" + room_map(visit)
+        body = (
+            '<div class="map-banner">'
+            '<span class="map-banner-mark" aria-hidden="true">▪▪</span>'
+            "<h1>Corredor das invenções</h1>"
+            '<span class="map-banner-mark" aria-hidden="true">▪▪</span>'
+            "</div>"
+            + room_map(visit)
+        )
     elif page == "settings":
         body = (
             tag("Preferências da visita")
