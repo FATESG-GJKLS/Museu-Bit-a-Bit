@@ -13,7 +13,7 @@ const hallway = {
     }
     this.lastMap = map;
     this.lastX = x;
-    runner.style.left = x - 16 + "px";
+    runner.style.left = x - (runner.offsetWidth || 48) / 2 + "px";
 
     if (x < map.scrollLeft + 50 || x > map.scrollLeft + map.clientWidth - 50) {
       map.scrollLeft = x - map.clientWidth / 2;

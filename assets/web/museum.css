@@ -548,10 +548,13 @@ button {
   background:#5c6876
 }
 .walkmap .runner {
-  bottom:16px
+  bottom:10px;
+  width:50px
 }
 .runner .spr {
   display:block;
+  width:50px;
+  height:50px;
   transition:transform .12s ease-out
 }
 .runner.facing-left .spr {
