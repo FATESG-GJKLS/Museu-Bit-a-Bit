@@ -2,6 +2,7 @@
 const hallway = {
   lastMap: null,
   lastX: null,
+  walkTimer: null,
   snap(door) {
     const map = door?.closest(".walkmap");
     if (!map) return;
@@ -10,6 +11,11 @@ const hallway = {
     const x = door.offsetLeft + door.offsetWidth / 2;
     if (this.lastMap === map && this.lastX !== null && Math.abs(x - this.lastX) > 2) {
       runner.classList.toggle("facing-left", x < this.lastX);
+      runner.classList.remove("walking");
+      void runner.offsetWidth;
+      runner.classList.add("walking");
+      clearTimeout(this.walkTimer);
+      this.walkTimer = setTimeout(() => runner.classList.remove("walking"), 260);
     }
     this.lastMap = map;
     this.lastX = x;
@@ -18,6 +24,105 @@ const hallway = {
     if (x < map.scrollLeft + 50 || x > map.scrollLeft + map.clientWidth - 50) {
       map.scrollLeft = x - map.clientWidth / 2;
     }
+  },
+};
+
+// Visitante na bancada do ENIAC: caminha entre os painéis olhando na direção do passo.
+const eniacWalker = {
+  lastX: null,
+  lastY: null,
+  facingLeft: false,
+  walkTimer: null,
+  hopTimer: null,
+  reset() {
+    this.lastX = null;
+    this.lastY = null;
+    this.facingLeft = false;
+    clearTimeout(this.walkTimer);
+    clearTimeout(this.hopTimer);
+  },
+  coords(board, panel) {
+    const runner = board.querySelector(".eniac-runner");
+    if (!runner) return null;
+    const bRect = board.getBoundingClientRect();
+    const pRect = panel.getBoundingClientRect();
+    const rw = runner.offsetWidth || 46;
+    const x = pRect.left - bRect.left + pRect.width / 2 - rw / 2;
+    const y = pRect.bottom - bRect.top + 4;
+    return { runner, x, y };
+  },
+  snap(panel, { instant = false } = {}) {
+    const board = panel?.closest(".patchbay");
+    if (!board) return;
+    const pos = this.coords(board, panel);
+    if (!pos) return;
+    const { runner, x, y } = pos;
+
+    const dx = this.lastX === null ? 0 : x - this.lastX;
+    const dy = this.lastY === null ? 0 : y - this.lastY;
+    if (Math.abs(dx) > 2) {
+      this.facingLeft = dx < 0;
+    }
+    runner.classList.toggle("facing-left", this.facingLeft);
+
+    if (instant || this.lastX === null) {
+      runner.classList.add("no-slide");
+      runner.style.left = x + "px";
+      runner.style.top = y + "px";
+      void runner.offsetWidth;
+      runner.classList.remove("no-slide");
+    } else {
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        runner.classList.remove("walking");
+        void runner.offsetWidth;
+        runner.classList.add("walking");
+        clearTimeout(this.walkTimer);
+        this.walkTimer = setTimeout(() => runner.classList.remove("walking"), 280);
+      }
+      runner.style.left = x + "px";
+      runner.style.top = y + "px";
+    }
+    this.lastX = x;
+    this.lastY = y;
+  },
+  restore(panel) {
+    const board = panel?.closest(".patchbay");
+    if (!board) {
+      this.reset();
+      return;
+    }
+    const pos = this.coords(board, panel);
+    if (!pos) return;
+    const { runner } = pos;
+    if (this.lastX !== null && this.lastY !== null) {
+      runner.classList.add("no-slide");
+      runner.classList.toggle("facing-left", this.facingLeft);
+      runner.style.left = this.lastX + "px";
+      runner.style.top = this.lastY + "px";
+      void runner.offsetWidth;
+      runner.classList.remove("no-slide");
+      this.snap(panel, { instant: false });
+    } else {
+      this.snap(panel, { instant: true });
+    }
+  },
+  hop() {
+    const runner = document.querySelector(".patchbay .eniac-runner");
+    if (!runner) return;
+    runner.classList.remove("acting", "oops");
+    void runner.offsetWidth;
+    runner.classList.add("acting");
+    clearTimeout(this.hopTimer);
+    this.hopTimer = setTimeout(() => runner.classList.remove("acting"), 360);
+  },
+  shake() {
+    const runner = document.querySelector(".patchbay .eniac-runner");
+    if (!runner) return;
+    runner.classList.remove("acting", "oops");
+    void runner.offsetWidth;
+    runner.classList.add("oops");
+    clearTimeout(this.hopTimer);
+    this.hopTimer = setTimeout(() => runner.classList.remove("oops"), 380);
   },
 };
 
@@ -39,9 +144,9 @@ function drawCables() {
 
   const paths = [];
 
-  for (const [start, end, held, letter, color] of [
-    [2, 3, 3, "A", "#b94e12"],
-    [3, 4, 5, "B", "#006c91"],
+  for (const [start, end, held, letter, color, glow] of [
+    [2, 3, 3, "A", "#b94e12", "#ffd29d"],
+    [3, 4, 5, "B", "#006c91", "#9fe8ff"],
   ]) {
     if (step < held) continue;
 
@@ -50,45 +155,25 @@ function drawCables() {
     let [tx, ty] = socket(loose ? (chosen < 0 ? start : chosen) : end);
 
     if (loose) {
-      tx += 9;
-      ty += 14;
+      tx += eniacWalker.facingLeft ? -10 : 10;
+      ty += 18;
     }
 
-    const bend = Math.max(y, ty) + 22;
+    const bend = Math.max(y, ty) + (loose ? 18 : 24);
+    const d = `M${x} ${y} C${x} ${bend} ${tx} ${bend} ${tx} ${ty}`;
+    const cls = `cable-group cable-${letter.toLowerCase()} ${loose ? "loose" : "connected"}`;
+    const flow = loose
+      ? ""
+      : `<path class="cable-flow" d="${d}" stroke="${glow}"/>`;
+
     paths.push(
-      '<g stroke="' +
-        color +
-        '" stroke-width="3.5" fill="none"><path d="M' +
-        x +
-        " " +
-        y +
-        " C" +
-        x +
-        " " +
-        bend +
-        " " +
-        tx +
-        " " +
-        bend +
-        " " +
-        tx +
-        " " +
-        ty +
-        '"/><circle cx="' +
-        x +
-        '" cy="' +
-        y +
-        '" r="3"/><circle cx="' +
-        tx +
-        '" cy="' +
-        ty +
-        '" r="3"/></g><text x="' +
-        (x + tx) / 2 +
-        '" y="' +
-        (bend + 5) +
-        '">' +
-        letter +
-        "</text>",
+      `<g class="${cls}">` +
+        `<path class="cable-wire" d="${d}" stroke="${color}"/>` +
+        flow +
+        `<circle class="cable-pin" cx="${x}" cy="${y}" r="3.5" fill="${color}"/>` +
+        `<circle class="cable-pin cable-tip" cx="${tx}" cy="${ty}" r="3.5" fill="${color}"/>` +
+        `<text x="${(x + tx) / 2}" y="${bend + 5}">${letter}</text>` +
+        "</g>",
     );
   }
 
@@ -98,4 +183,5 @@ function drawCables() {
 window.addEventListener("resize", () => {
   drawCables();
   hallway.snap(document.querySelector(".corridor .chosen"));
+  eniacWalker.snap(document.querySelector(".patchbay .chosen"), { instant: true });
 });

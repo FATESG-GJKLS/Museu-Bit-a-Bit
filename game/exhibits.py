@@ -30,8 +30,8 @@ ROOMS = [
          (("1945","O ENIAC fica pronto com cerca de 18 mil válvulas."),("1946","Seis matemáticas participam da programação do ENIAC, apresentado ao público.")),
          "Two women operating ENIAC.gif","Betty Jennings e Frances Bilas nos painéis do ENIAC."),
     Room("1947","Transistores e chips","Encolhe-Máquina",
-         "Troque as quatro válvulas por transistores e integre em um chip.",
-         "O transistor ocupa menos espaço que a válvula. O circuito integrado reúne muitos componentes na mesma pastilha.",
+         "Troque as válvulas mais quentes por transistores, grave as trilhas no silício e integre em um chip.",
+         "O transistor ocupa menos espaço e esquenta bem menos que a válvula. O circuito integrado grava componentes e trilhas na mesma pastilha.",
          (("1947","Uma equipe do Bell Labs demonstra o transistor."),("1951","O UNIVAC I começa a ser usado nos Estados Unidos."),("1958–1959","Kilby e Noyce desenvolvem versões do circuito integrado."),("1964","A família IBM System/360 oferece computadores compatíveis.")),
          "A replica of the first working transistor.jpg","Réplica do primeiro transistor de contato pontual."),
     Room("1961","O computador didático brasileiro","Painel binário do Zezinho",
@@ -76,6 +76,14 @@ ROOM_ORDER = (1, 2, 3, 8, 9, 4, 6, 5, 7, 10)
 def room_kind(room):
     return ROOM_ORDER[room - 1]
 
+TUBE_TEMPS = (72, 96, 64, 88)
+WAFER_BLOCKS = (
+    ("chave", "Chave", "Transistor comuta 0 e 1"),
+    ("saida", "Saída", "Entrega o sinal processado"),
+    ("energia", "Energia", "Alimenta o circuito"),
+    ("entrada", "Entrada", "Recebe o sinal elétrico"),
+)
+WAFER_ORDER = (2, 3, 0, 1)
 PARTS = ["Processador","Memória","Teclado","Monitor"]
 SLOTS = ["Soquete da CPU","Banco de RAM","Entrada de teclado","Saída de vídeo"]
 SLOT_ORDER = (2, 3, 1, 0)
@@ -102,27 +110,39 @@ HISTORY = (
 )
 
 def illustration(room):
-    kind = room_kind(room)
-    return "/assets/web/handset.svg" if kind == 7 else f"/assets/web/room{kind}.png"
+    return f"/assets/web/room{room_kind(room)}.png?v=2"
 
 def initial(room):
     if room in (8, 9): return brazilian.initial(room)
     if room == 10: return robot.initial()
-    return {3:dict(modules=[0]*4,chip=False),4:dict(parts=[],hand=None,on=False),
+    return {3:dict(modules=[0]*4,etched=[],chip=False),4:dict(parts=[],hand=None,on=False),
             5:dict(digits="",votes=[]),6:dict(turns=list(network.START)),7:dict(tested=0)}[room]
 
 def choices(room,s):
     if room in (8, 9): return brazilian.choices(room, s)
     if room == 10: return robot.choices(s)
     if room==3:
-        return ["Integrar em um chip"] if all(s["modules"]) else ["Módulo "+str(i+1) for i in range(4)]
+        if not all(s["modules"]):
+            return [
+                f"Transistor {i+1}" if bit else f"Válvula {i+1} ({TUBE_TEMPS[i]}°C)"
+                for i, bit in enumerate(s["modules"])
+            ]
+        etched = s.get("etched", [])
+        if len(etched) < len(WAFER_ORDER):
+            return [f"Gravar {name}" for _, name, _ in WAFER_BLOCKS]
+        return ["Integrar em 1 chip"]
     if room==4:
         if len(s["parts"])==4: return ["Ligar o micro"]
         return PARTS + [SLOTS[i] for i in SLOT_ORDER]
     if room==6: return [f"Girar cabo {cell+1}" for cell in network.CABLES] + ["Testar conexão"]
     if room==7: return PHONE
     if len(s["votes"]) == len(BALLOTS):
-        return ["Dois de Tear e um em branco", "Um de Tear, um de Chip e um em branco"]
+        return [
+            "Dois de Tear e um em branco",
+            "Um de Tear e dois de Chip",
+            "Um de Tear, um de Chip e um em branco",
+            "Dois de Chip e um em branco",
+        ]
     return list("1234567890") + ["Corrige", "Confirma", "Branco"]
 
 
@@ -134,12 +154,43 @@ def play(room,s,index):
         done, message, wrong = robot.play(s, index)
         return done, Mistake(message) if wrong else message
     if room==3:
-        if all(s["modules"]):
-            s["chip"]=True
-            return True,"Os quatro módulos cabem agora em um único circuito integrado."
-        if s["modules"][index]: return False,Mistake("Este módulo já usa transistor. Escolha um que ainda tenha válvula.")
-        s["modules"][index]=1
-        return False,"Troca feita. Compare as duas máquinas e o indicador de consumo."
+        etched = s.setdefault("etched", [])
+        if not all(s["modules"]):
+            if s["modules"][index]:
+                return False, Mistake("Este módulo já usa transistor. Troque a válvula mais quente.")
+            hottest = max(
+                (i for i, bit in enumerate(s["modules"]) if not bit),
+                key=lambda i: TUBE_TEMPS[i],
+            )
+            if index != hottest:
+                return False, Mistake(
+                    f"A válvula {hottest+1} está mais quente ({TUBE_TEMPS[hottest]}°C)! "
+                    "Troque sempre a mais quente primeiro para evitar superaquecimento."
+                )
+            s["modules"][index] = 1
+            if all(s["modules"]):
+                return False, "Todas as válvulas viraram transistores! Agora grave as trilhas na pastilha de silício."
+            return False, f"Válvula de {TUBE_TEMPS[index]}°C trocada por transistor! O calor caiu; procure a próxima mais quente."
+        if len(etched) < len(WAFER_ORDER):
+            if index in etched:
+                return False, Mistake("Este bloco já foi gravado no silício. Escolha o próximo do fluxo.")
+            step = len(etched)
+            expected = WAFER_ORDER[step]
+            if index != expected:
+                hints = (
+                    "Comece pela Energia para alimentar o circuito na pastilha.",
+                    "Com energia pronta, o circuito precisa receber dados: grave Entrada.",
+                    "Depois da entrada, o transistor processa o sinal: grave Chave.",
+                    "Por fim, leve o resultado para fora: grave Saída.",
+                )
+                return False, Mistake(hints[step])
+            etched.append(index)
+            _, name, desc = WAFER_BLOCKS[index]
+            if len(etched) == len(WAFER_ORDER):
+                return False, "Trilhas gravadas no silício! Agora clique em Integrar em 1 chip."
+            return False, f"Bloco {name} gravado na pastilha ({desc.lower()})."
+        s["chip"] = True
+        return True, "Os quatro módulos e suas trilhas cabem agora em um único circuito integrado!"
     if room==4:
         if len(s["parts"])==4:
             s["on"]=True
@@ -180,9 +231,9 @@ def play(room,s,index):
         return s["tested"] == len(CHECKS), result
     votes = s["votes"]
     if len(votes) == len(BALLOTS):
-        if index == 1:
+        if index == 2:
             return True, "Boletim conferido: um Tear, um Chip e um voto em branco."
-        return False, Mistake("Confira as três fichas: Tear, Chip e branco.")
+        return False, Mistake("Confira as três fichas votadas: 99 (Tear), 98 (Chip) e um voto em branco.")
     if index == 10:
         s.update(digits="", blank=False)
         return False, "Visor limpo. Escolha novamente."
@@ -200,4 +251,6 @@ def play(room,s,index):
         return False, Mistake(f"Esta ficha pede {expected}. Use Corrige para refazer a escolha.")
     votes.append(choice)
     s.update(digits="", blank=False)
+    if len(votes) == len(BALLOTS):
+        return False, ""
     return False, "Registro gravado na memória da urna."

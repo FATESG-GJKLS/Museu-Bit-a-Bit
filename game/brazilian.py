@@ -6,9 +6,9 @@ TARGETS = (45, 137, 203)
 
 # Patinho Feio (1972): fita perfurada carregada na memória de ferrite (programa 5 + 3).
 TAPE = (
-    ("SOMAR 3", (1, 0, 1, 1), "Soma 3 ao acumulador"),
-    ("GRAVAR 03", (1, 1, 0, 0), "Grava o acumulador no endereço 03"),
-    ("CARREGAR 5", (0, 1, 0, 1), "Coloca 5 no acumulador"),
+    ("Somar +3", (1, 0, 1, 1), "Soma 3"),
+    ("Guardar", (1, 1, 0, 0), "Salva na saída"),
+    ("Colocar 5", (0, 1, 0, 1), "Começa com 5"),
 )
 PROGRAM_ORDER = (2, 0, 1)
 
@@ -27,9 +27,9 @@ def choices(kind, state):
     if kind == 8:
         return [f"Chave {i+1}" for i in range(8)] + ["Confirmar registrador"]
     if len(state["mem"]) < len(PROGRAM_ORDER):
-        slot = len(state["mem"])
-        return [f"Carregar {label} no endereço {slot:02}" for label, _, _ in TAPE]
-    return [f'Executar passo (PC {state["pc"]:02})']
+        slot = len(state["mem"]) + 1
+        return [f"Carregar {label} na posição {slot}" for label, _, _ in TAPE]
+    return [f'Executar posição {state["pc"] + 1}']
 
 
 def play(kind, state, index):
@@ -54,16 +54,16 @@ def play(kind, state, index):
     if len(mem) < len(PROGRAM_ORDER):
         slot = len(mem)
         if index in mem:
-            return False, "Esta fita já foi carregada na memória de ferrite. Escolha outra instrução.", True
+            return False, "Esta fita já foi colocada na memória. Escolha outra instrução.", True
         if index != PROGRAM_ORDER[slot]:
             if slot == 0:
-                return False, "Para calcular 5 + 3, comece carregando o valor inicial 5 no endereço 00.", True
-            return False, "O endereço 00 já tem 5. Antes de gravar o resultado, carregue a soma de 3 no endereço 01.", True
+                return False, "Para calcular 5 + 3, comece colocando o número inicial (Colocar 5) na Posição 1.", True
+            return False, "A Posição 1 já tem 5. Antes de guardar o resultado, coloque Somar +3 na Posição 2.", True
         mem.append(index)
         label = TAPE[index][0]
         if len(mem) == len(PROGRAM_ORDER):
-            return False, f"{label} gravado no endereço {slot:02}. Memória pronta! Execute o programa passo a passo.", False
-        return False, f"{label} gravado no endereço {slot:02} da memória de ferrite.", False
+            return False, f'"{label}" guardado na Posição 3. Memória pronta! Agora execute passo a passo.', False
+        return False, f'"{label}" guardado na Posição {slot + 1} da memória. Escolha a fita da Posição {slot + 2}.', False
 
     pc = state["pc"]
     if pc >= len(PROGRAM_ORDER):
@@ -71,14 +71,14 @@ def play(kind, state, index):
     if pc == 0:
         state["acc"] = 5
         state["pc"] = 1
-        return False, "PC 00 executado: 5 carregado no acumulador (ACC = 5).", False
+        return False, "Posição 1 executada: o número 5 entrou na conta atual (5).", False
     if pc == 1:
         state["acc"] = 8
         state["pc"] = 2
-        return False, "PC 01 executado: 5 + 3 = 8 no acumulador (ACC = 8).", False
+        return False, "Posição 2 executada: somamos +3 à conta atual (5 + 3 = 8).", False
     state["out"] = 8
     state["pc"] = 3
-    return True, "PC 02 executado: resultado 8 gravado no endereço 03 da memória de ferrite!", False
+    return True, "Posição 3 executada: o resultado 8 foi salvo na saída da memória!", False
 
 
 def guide(kind, state):
@@ -88,8 +88,8 @@ def guide(kind, state):
                 "Calcule 93 + 110 e ajuste as chaves sem os pesos visíveis.")[min(state["stage"], 2)]
     slot = len(state["mem"])
     if slot < len(PROGRAM_ORDER):
-        return f"Escolha a fita para o endereço {slot:02} (programa: 5 + 3)."
-    return f'Execute o passo PC {state["pc"]:02}.'
+        return f"Escolha qual fita perfurada vai na Posição {slot + 1} para montar o cálculo 5 + 3."
+    return f'Clique no botão abaixo para executar a Posição {state["pc"] + 1} do programa.'
 
 
 def holes_markup(bits):
@@ -129,57 +129,79 @@ def board(kind, state, done=False):
 
     cells = []
     for addr in range(3):
+        pos_num = addr + 1
         if addr < len(mem):
             op, bits, _ = TAPE[mem[addr]]
             cell_cls = "pf-cell loaded"
+            marker = ""
             if not loading and not done and pc == addr:
                 cell_cls += " active"
+                marker = "▶ "
+            elif not loading and (done or pc > addr):
+                cell_cls += " executed"
             cells.append(
-                f'<div class="{cell_cls}"><small>{addr:02}</small>'
+                f'<div class="{cell_cls}"><small>{marker}Pos. {pos_num}</small>'
                 f'<b>{escape(op)}</b>{holes_markup(bits)}</div>'
             )
         else:
-            cell_cls = "pf-cell next" if loading and addr == len(mem) else "pf-cell"
-            cells.append(f'<div class="{cell_cls}"><small>{addr:02}</small><b>---</b></div>')
+            is_next = loading and addr == len(mem)
+            cell_cls = "pf-cell next" if is_next else "pf-cell"
+            cells.append(f'<div class="{cell_cls}"><small>Pos. {pos_num}</small><b>···</b></div>')
 
     data_cls = "pf-cell data saved" if out is not None else "pf-cell data"
-    data_val = f"{out:02}" if out is not None else "00"
-    cells.append(f'<div class="{data_cls}"><small>03 · SAÍDA</small><b>{data_val}</b></div>')
+    data_val = str(out) if out is not None else "—"
+    cells.append(
+        f'<div class="{data_cls}"><small>Saída</small>'
+        f'<strong>{data_val}</strong></div>'
+    )
 
-    pc_label = "FIM" if pc >= 3 else f"{pc:02}"
-    heading = "Pronto" if done else (f"Fita {len(mem)}/3" if loading else f"Passo {pc}/3")
+    step_label = "Fim" if done or pc >= 3 else ("—" if loading else f"{pc + 1}/3")
+    phase_badge = "Pronto" if done else (f"Fitas {len(mem)}/3" if loading else f"Passo {pc}/3")
 
     controls = ""
     if not done:
         if loading:
-            slot = len(mem)
+            slot = len(mem) + 1
             tapes = []
             for i, (op, bits, desc) in enumerate(TAPE):
                 used = i in mem
                 cls = "pf-tape used" if used else "pf-tape"
-                status = "Carregada" if used else f"Gravar em {slot:02}"
+                status = "Na memória" if used else f"Colocar na posição {slot}"
                 aria = f"{op}: {desc}. {status}."
                 tapes.append(
                     f'<button class="{cls}" data-act="pick/{i}" aria-label="{escape(aria, quote=True)}">'
-                    f'{holes_markup(bits)}<b>{escape(op)}</b></button>'
+                    f'{holes_markup(bits)}<b>{escape(op)}</b><small>{escape(desc)}</small></button>'
                 )
             controls = (
-                f'<div class="pf-tray"><small>FITA → END {slot:02}</small>'
+                f'<div class="pf-tray">'
+                f'<div class="pf-slot-bar" aria-hidden="true"><span></span></div>'
+                f'<span class="pf-tray-label">Fita → Pos. {slot}</span>'
                 f'<div class="pf-tapes">{"".join(tapes)}</div></div>'
             )
-        else:
-            op = TAPE[mem[pc]][0]
+        elif pc < len(PROGRAM_ORDER):
+            next_op = TAPE[mem[pc]][0]
             controls = (
-                f'<button class="br-confirm" data-act="pick/0">'
-                f'▶ Executar PC {pc:02}</button>'
+                f'<button class="pf-run-btn" data-act="pick/0">'
+                f'▶ Executar Pos. {pc + 1} · {escape(next_op)}</button>'
             )
 
     return (
-        f'<section class="br-console pf-panel"><div class="br-heading"><b>PATINHO FEIO</b>'
-        f'<span>{heading}</span></div>'
-        f'<div class="br-display"><div>'
-        f'<span>PC<strong>{pc_label}</strong></span>'
-        f'<span>ACC<strong>{acc}</strong></span></div></div>'
+        '<section class="pf-console">'
+        '<div class="pf-header">'
+        '<div class="pf-brand">'
+        '<span class="pf-leds" aria-hidden="true"><i class="on"></i><i class="amber"></i><i></i></span>'
+        '<b>PATINHO FEIO</b></div>'
+        '<div class="pf-header-right">'
+        '<span class="pf-vents" aria-hidden="true"></span>'
+        f'<span class="pf-phase">{phase_badge}</span></div></div>'
+        '<div class="pf-faceplate">'
+        '<div class="pf-registers">'
+        '<div class="pf-reg"><small>Meta</small><strong>5 + 3</strong></div>'
+        f'<div class="pf-reg acc"><small>Conta</small><strong>{acc}</strong></div>'
+        f'<div class="pf-reg"><small>Passo</small><strong>{step_label}</strong></div>'
+        "</div></div>"
         f'<div class="pf-mem" aria-label="Memória de núcleos de ferrite">{"".join(cells)}</div>'
-        f'{controls}</section>'
+        f'{controls}'
+        '<div class="pf-feet" aria-hidden="true"><i></i><i></i></div>'
+        "</section>"
     )

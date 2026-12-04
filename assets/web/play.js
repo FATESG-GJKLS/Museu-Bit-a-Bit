@@ -23,7 +23,10 @@ function choose(position, focus = true, snap = true) {
   const item = items[index];
   item.classList.add("chosen");
 
-  if (snap) hallway.snap(item);
+  if (snap) {
+    hallway.snap(item);
+    eniacWalker.snap(item);
+  }
   drawCables();
 
   selected.textContent = item.getAttribute("aria-label") || item.textContent;
@@ -83,8 +86,183 @@ function narrate(changed = true) {
   speechSynthesis.speak(voice);
 }
 
-async function visit(command) {
+const reducedMotion = () =>
+  document.documentElement.classList.contains("quiet") ||
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function triggerClass(el, cls, duration = 700) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), duration);
+}
+
+function animateEniacAction(prev, board, command) {
+  if (!prev || !board || reducedMotion()) return;
+  const newStep = Number(board.dataset.step);
+  const newKnob = Number(board.dataset.knob);
+  const panelIdx = Number(command.split("/")[1]);
+  const panelEl = board.querySelector(`.eniac-panel[data-panel="${panelIdx}"]`);
+  const isMistake = Boolean(exhibit.querySelector(".hint.mistake"));
+
+  if (isMistake) {
+    triggerClass(panelEl, "anim-shake", 420);
+    eniacWalker.shake();
+    if (prev.step === 3 && newStep === 2) {
+      triggerClass(board.querySelector('.eniac-panel[data-panel="2"]'), "anim-recoil", 520);
+    } else if (prev.step === 5 && newStep === 4) {
+      triggerClass(board.querySelector('.eniac-panel[data-panel="3"]'), "anim-recoil", 520);
+    }
+    return;
+  }
+
+  eniacWalker.hop();
+
+  if (prev.step === 0 && newStep === 1) {
+    triggerClass(board.querySelector('.eniac-panel[data-panel="0"]'), "anim-tube-swap", 780);
+    triggerClass(board, "anim-power-surge", 820);
+  } else if (newKnob !== prev.knob) {
+    const p1 = board.querySelector('.eniac-panel[data-panel="1"]');
+    const wheel = p1?.querySelector(".knob-wheel");
+    if (wheel) {
+      const fromDeg = prev.knob * 90;
+      const toDeg = newKnob < prev.knob ? 360 : newKnob * 90;
+      wheel.animate(
+        [{ transform: `rotate(${fromDeg}deg)` }, { transform: `rotate(${toDeg}deg)` }],
+        { duration: 240, easing: "ease-out" },
+      );
+    }
+    if (newKnob === 3) {
+      triggerClass(p1, "anim-knob-done", 600);
+    }
+  } else if (prev.step === 2 && newStep === 3) {
+    triggerClass(board.querySelector('.eniac-panel[data-panel="2"]'), "anim-plug-grab", 540);
+    triggerClass(board.querySelector(".cable-a"), "anim-cable-new", 520);
+  } else if (prev.step === 3 && newStep === 4) {
+    triggerClass(board.querySelector('.eniac-panel[data-panel="3"]'), "anim-plug-snap", 620);
+    triggerClass(board.querySelector(".cable-a"), "anim-cable-snap", 620);
+  } else if (prev.step === 4 && newStep === 5) {
+    triggerClass(board.querySelector('.eniac-panel[data-panel="3"]'), "anim-plug-grab", 540);
+    triggerClass(board.querySelector(".cable-b"), "anim-cable-new", 520);
+  } else if (prev.step === 5 && newStep === 6) {
+    triggerClass(board.querySelector('.eniac-panel[data-panel="4"]'), "anim-plug-snap", 620);
+    triggerClass(board.querySelector(".cable-b"), "anim-cable-snap", 620);
+  }
+}
+
+async function runEniac(button) {
+  const board = button.closest(".patchbay");
+  if (!board || reducedMotion()) {
+    await visit(button.dataset.act);
+    return;
+  }
+
+  busy = true;
+  try {
+    const pos = items.indexOf(button);
+    if (pos >= 0 && pos !== index) {
+      choose(pos, false, true);
+      await pause(240);
+    } else {
+      eniacWalker.snap(button);
+    }
+
+    eniacWalker.hop();
+    board.classList.add("executing", "exec-surge-a");
+    await pause(280);
+
+    board.classList.add("exec-calc");
+    await pause(340);
+
+    board.classList.add("exec-surge-b");
+    await pause(280);
+
+    board.classList.add("exec-print");
+    await pause(1560);
+  } finally {
+    board.classList.remove("executing", "exec-surge-a", "exec-calc", "exec-surge-b", "exec-print");
+    busy = false;
+  }
+
+  await visit(button.dataset.act);
+}
+
+async function runShrinkFuse(button) {
+  const lab = button.closest(".shrink-lab");
+  if (!lab || reducedMotion()) {
+    await visit(button.dataset.act);
+    return;
+  }
+
+  busy = true;
+  try {
+    lab.classList.add("fusing");
+    await pause(440);
+
+    lab.classList.add("fused");
+    const updates = [
+      ["espaço", "1/12", "8%"],
+      ["energia", "1/16", "6%"],
+      ["calor", "28°C", "28%"],
+    ];
+    for (const [key, label, width] of updates) {
+      const m = lab.querySelector(`.sh-meter[data-meter="${key}"]`);
+      if (!m) continue;
+      const b = m.querySelector("b");
+      const bar = m.querySelector(".sh-bar i");
+      if (b) b.textContent = label;
+      if (bar) bar.style.width = width;
+    }
+    await pause(950);
+  } finally {
+    lab.classList.remove("fusing", "fused");
+    busy = false;
+  }
+
+  await visit(button.dataset.act);
+}
+
+function animateShrinkAction(prev, lab, command) {
+  if (!prev || !lab || reducedMotion()) return;
+  const newSwapped = Number(lab.dataset.swapped);
+  const idx = Number(command.split("/")[1]);
+  const isMistake = Boolean(exhibit.querySelector(".hint.mistake"));
+
+  if (isMistake) {
+    const target =
+      lab.querySelector(`.sh-bay[data-bay="${idx}"]`) ||
+      lab.querySelector(`.wf-block[data-block="${idx}"]`);
+    triggerClass(target, "anim-shake", 360);
+    return;
+  }
+
+  if (newSwapped > prev.swapped) {
+    triggerClass(lab.querySelector(`.sh-bay[data-bay="${idx}"]`), "anim-swap", 360);
+  }
+}
+
+async function visit(command, { silent = false } = {}) {
   if (busy) return;
+
+  const oldPatchbay = exhibit.querySelector(".patchbay");
+  const prevEniac =
+    oldPatchbay && command.startsWith("pick/")
+      ? {
+          step: Number(oldPatchbay.dataset.step),
+          knob: Number(oldPatchbay.dataset.knob),
+        }
+      : null;
+
+  const oldShrink = exhibit.querySelector(".shrink-lab");
+  const prevShrink =
+    oldShrink && command.startsWith("pick/")
+      ? {
+          stage: Number(oldShrink.dataset.stage),
+          swapped: Number(oldShrink.dataset.swapped),
+          etched: Number(oldShrink.dataset.etched),
+        }
+      : null;
 
   busy = true;
   exhibit.setAttribute("aria-busy", "true");
@@ -151,7 +329,12 @@ async function visit(command) {
 
     if (command.startsWith("pick/") && !data.quiet) {
       const stage = exhibit.querySelector(".lcd");
-      if (stage && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (
+        stage &&
+        !stage.classList.contains("room2") &&
+        !stage.classList.contains("room3") &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
         stage.animate(
           [{ transform: "translateY(2px)" }, { transform: "none" }],
           { duration: 220 },
@@ -179,12 +362,24 @@ async function visit(command) {
       target = items.findIndex(item => item.dataset.act === "stamp");
     }
 
-    choose(Math.max(0, target), false);
+    const hasPatchbay = Boolean(exhibit.querySelector(".patchbay"));
+    choose(Math.max(0, target), false, !hasPatchbay);
+    if (hasPatchbay) {
+      eniacWalker.restore(items[index]);
+      drawCables();
+      animateEniacAction(prevEniac, exhibit.querySelector(".patchbay"), command);
+    } else {
+      eniacWalker.reset();
+    }
+    const newShrink = exhibit.querySelector(".shrink-lab");
+    if (newShrink && prevShrink) {
+      animateShrinkAction(prevShrink, newShrink, command);
+    }
     if (changed) window.scrollTo(0, 0);
     if (command) items[index]?.focus({ preventScroll: true });
 
     notice.textContent = "";
-    narrate(changed);
+    if (!silent) narrate(changed);
     return true;
   } catch {
     notice.textContent =
@@ -209,7 +404,7 @@ async function dropOnTarget(partCmd, targetEl) {
   if (!partCmd || !targetEl || busy) return;
   const targetCmd = targetEl.dataset.act;
   if (!targetCmd) return;
-  if (await visit(partCmd)) {
+  if (await visit(partCmd, { silent: true })) {
     await visit(targetCmd);
   }
 }
@@ -331,9 +526,14 @@ exhibit.addEventListener(
       const fallback = img.dataset.fallback;
       delete img.dataset.fallback;
       img.src = fallback;
-      img.alt = "Ilustração do equipamento";
-      img.nextElementSibling.textContent =
-        "Ilustração do equipamento · fotografia indisponível";
+      const captionEl = img.nextElementSibling;
+      const original = captionEl?.textContent?.trim();
+      if (!img.alt) img.alt = "Ilustração do equipamento";
+      if (captionEl) {
+        captionEl.textContent = original
+          ? `${original} (ilustração local)`
+          : "Ilustração do equipamento · fotografia indisponível";
+      }
     }
   },
   true,
@@ -369,7 +569,11 @@ async function runRobot(button) {
     return;
   }
 
-  if (!plan.queue?.length) {
+  if (
+    !plan.queue?.length ||
+    document.documentElement.classList.contains("quiet") ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
     await visit(button.dataset.act);
     return;
   }
@@ -528,7 +732,15 @@ exhibit.addEventListener("click", event => {
     narrate();
   } else if (button.matches(".rb-run") && !busy) {
     runRobot(button);
-  } else {
+  } else if (button.matches(".shrink-fuse-btn") && !busy) {
+    runShrinkFuse(button);
+  } else if (
+    button.matches('.eniac-panel[data-panel="4"]') &&
+    button.closest('.patchbay[data-step="6"]') &&
+    !busy
+  ) {
+    runEniac(button);
+  } else if (button.dataset.act !== undefined) {
     visit(button.dataset.act);
   }
 });
@@ -579,34 +791,60 @@ window.addEventListener("keydown", event => {
 });
 
 let held = [false, false, false];
+let scanning = false;
+
+function hasGamepad() {
+  try {
+    return Array.from(navigator.getGamepads?.() || []).some(Boolean);
+  } catch {
+    return false;
+  }
+}
 
 function scan() {
   try {
     const pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
 
-    if (pad) {
-      const down = [
-        pad.buttons[14]?.pressed || pad.axes[0] < -0.65,
-        pad.buttons[15]?.pressed || pad.axes[0] > 0.65,
-        pad.buttons[0]?.pressed,
-      ];
-
-      down.forEach((on, i) => {
-        if (on && !held[i]) {
-          i === 2 ? use() : move(i === 0 ? -1 : 1);
-        }
-      });
-
-      held = down;
-    } else {
+    if (!pad) {
       held = [false, false, false];
+      scanning = false;
+      return;
     }
+
+    const down = [
+      pad.buttons[14]?.pressed || pad.axes[0] < -0.65,
+      pad.buttons[15]?.pressed || pad.axes[0] > 0.65,
+      pad.buttons[0]?.pressed,
+    ];
+
+    down.forEach((on, i) => {
+      if (on && !held[i]) {
+        i === 2 ? use() : move(i === 0 ? -1 : 1);
+      }
+    });
+
+    held = down;
   } catch {
+    scanning = false;
     return;
   }
 
   requestAnimationFrame(scan);
 }
 
+function startScan() {
+  if (scanning || !hasGamepad()) return;
+  scanning = true;
+  requestAnimationFrame(scan);
+}
+
+window.addEventListener("gamepadconnected", startScan);
+window.addEventListener("gamepaddisconnected", () => {
+  if (!hasGamepad()) {
+    held = [false, false, false];
+    scanning = false;
+  }
+});
+
 visit("");
-scan();
+startScan();

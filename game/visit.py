@@ -14,7 +14,7 @@ def new_visit(legacy=None):
     return dict(page="home",room=1,states=[g.export() for g in saves]+[fresh(i) for i in range(3,len(ROOMS)+1)],
                 stamps=[i for i,g in enumerate(saves,1) if g.complete or isinstance(stamps,list) and i in stamps],
                 finished=[i for i,g in enumerate(saves,1) if g.complete],
-                large=legacy.get("large_text") is True,contrast=False,quiet=True,
+                large=legacy.get("large_text") is True,contrast=False,quiet=False,
                 hint="",focus="map",source="home")
 
 def unlocked(v, room):

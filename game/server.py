@@ -43,10 +43,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/":
+        path = self.path.split("?", 1)[0]
+        if path == "/":
             asset_path = ASSETS / "web" / "index.html"
-        elif self.path.startswith("/assets/"):
-            asset_path = (ASSETS / self.path[8:]).resolve()
+        elif path.startswith("/assets/"):
+            asset_path = (ASSETS / path[8:]).resolve()
             if ASSETS not in asset_path.parents or not asset_path.is_file():
                 return self.send_error(404)
         else:
@@ -123,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
             ),
             len(visit["states"]),
         )
-        payload["era"] = ("mono", "mono", "dmg", "dmg", "color", "color", "rede", "urna", "mobile", "quantum")[
+        payload["era"] = ("mono", "mono", "dmg", "dmg", "color", "color", "rede", "urna", "mobile", "robot")[
             era - 1
         ]
         payload["html"] = render(visit)

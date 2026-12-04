@@ -205,12 +205,34 @@ def board(state, done=False):
     grid_html = f'<div class="rb-grid" role="group" aria-label="Tabuleiro 4 por 4">{"".join(cells)}</div>'
 
     if done:
+        medals = "".join(
+            f'<span class="rb-medal">✓ {idx}. {lvl_item["title"]}</span>'
+            for idx, lvl_item in enumerate(LEVELS, 1)
+        )
         return (
-            f'<section class="rb-stage"><div class="rb-head"><b>ROTA DO ROBÔ</b>'
-            f'<span>{heading}</span></div>{grid_html}</section>'
-            '<section class="shipment rb-result-msg"><h3>Rota concluída</h3>'
-            "<p>O robô desviou dos obstáculos e alcançou a base de recarga nas três pistas.</p>"
-            "</section>"
+            '<section class="rb-stage rb-done-stage">'
+            f'<div class="rb-head"><b>ROTA DO ROBÔ</b><span>{heading}</span></div>'
+            '<div class="rb-result-layout">'
+            f"{grid_html}"
+            '<div class="rb-victory">'
+            '<div class="rb-scene">'
+            '<div class="rb-bubbles">'
+            '<span class="rb-bubble visitor">Mandou bem!</span>'
+            '<span class="rb-bubble bot">BIP-BOP! 100%</span>'
+            "</div>"
+            '<div class="rb-actors">'
+            '<img class="pixel rb-actor-visitor" src="/assets/pocket/visitante.png?v=3" alt="Visitante comemorando com o robô">'
+            '<span class="rb-spark" aria-hidden="true">★</span>'
+            '<img class="pixel rb-actor-bot" src="/assets/web/room10.png" alt="Robô recarregado na base">'
+            "</div>"
+            '<div class="rb-floor" aria-hidden="true"></div>'
+            "</div>"
+            '<div class="rb-charge-box">'
+            '<div class="rb-charge-top"><span>BASE DE RECARGA</span><b>100%</b></div>'
+            '<div class="rb-charge-bar"><i></i></div>'
+            "</div>"
+            f'<div class="rb-medals">{medals}</div>'
+            "</div></div></section>"
         )
 
     queue = state["queue"]

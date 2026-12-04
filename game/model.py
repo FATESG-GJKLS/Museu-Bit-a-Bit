@@ -26,8 +26,6 @@ class Loom:
         return all(self.woven)
 
     def interact(self):
-        if self.cursor == ROWS * COLS:
-            return "back", "Seu cartão fica guardado. Volte quando quiser."
         row, col = divmod(self.cursor, COLS)
         if self.woven[row]:
             return "hint", "Esta linha já foi tecida. Siga para uma linha sem o selo OK."
@@ -58,7 +56,7 @@ class Loom:
             return cls()
         cells = [row[:] for row in cells]
         cursor = data.get("cursor", 0)
-        if type(cursor) is not int or not 0 <= cursor <= ROWS * COLS:
+        if type(cursor) is not int or not 0 <= cursor < ROWS * COLS:
             cursor = 0
         return cls(cells, [tuple(row) == target for row, target in zip(cells, PATTERN)], cursor)
 
@@ -98,8 +96,6 @@ class Eniac:
         return TASKS[min(self.step, len(TASKS) - 1)]
 
     def interact(self):
-        if self.station == 5:
-            return "back", "A máquina espera por você. Seu trabalho está guardado."
         if self.complete:
             return "complete", "Tabela pronta: 3, 5, 7 e 9. Programa executado!"
         expected, title, guide = self.task
@@ -116,8 +112,8 @@ class Eniac:
         old_step = self.step
         self.step += 1
         messages = (
-            "Válvula nova! Agora temos energia para executar as instruções.",
-            "Chave em 3: configuração pronta. Vamos levar os dados ao cálculo.",
+            "Válvula nova! Agora vá ao painel 2 · CONTROLE e ajuste a chave para 3.",
+            "Chave em 3: configuração pronta. Vá ao painel 3 · ENTRADA e pegue o cabo A.",
             "Cabo A em mãos. O destino é o painel 4 · CÁLCULO.",
             "Cabo A conectado. Dados chegaram ao cálculo. Pegue o cabo B neste painel.",
             "Cabo B em mãos. O destino é o painel 5 · SAÍDA.",
@@ -131,7 +127,7 @@ class Eniac:
         if not isinstance(data, dict):
             return cls()
         station, step, knob = (data.get(k, 0) for k in ("station", "step", "knob"))
-        if (type(station) is not int or not 0 <= station <= 5 or
+        if (type(station) is not int or not 0 <= station < 5 or
                 type(step) is not int or not 0 <= step <= len(TASKS) or
                 type(knob) is not int or not 0 <= knob <= 3):
             return cls()

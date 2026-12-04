@@ -94,13 +94,27 @@ def result_board(room_number, state):
 
     if room_number == 2:
         rows = "".join(
-            f"<tr><td>{input_value}</td><td>{result}</td></tr>"
+            f"<tr><td>{input_value}</td>"
+            f'<td class="eniac-formula">2 × {input_value} + 1</td>'
+            f'<td><span class="eniac-out-val">{result}</span></td></tr>'
             for input_value, result in TABLE
         )
         return (
-            "<h3>Saída da impressora</h3>"
-            "<table><tr><th>Entrada</th><th>Resultado</th></tr>"
-            f"{rows}</table>"
+            '<section class="eniac-report">'
+            '<div class="eniac-report-head">'
+            '<div class="eniac-report-title"><i class="eniac-r-led" aria-hidden="true"></i>'
+            '<b>ENIAC · SAÍDA DA IMPRESSORA</b></div>'
+            '<div class="eniac-report-tags">'
+            "<span>✓ Válvula</span><span>✓ Chave 3</span><span>✓ Cabos A + B</span>"
+            "</div></div>"
+            '<div class="eniac-printer-feed">'
+            '<div class="eniac-feed-slot" aria-hidden="true"></div>'
+            '<div class="eniac-sheet">'
+            '<div class="eniac-sheet-meta">TABELA DE CÁLCULO · REGRA: 2 × ENTRADA + 1</div>'
+            "<table><thead><tr><th>Entrada</th><th>Cálculo</th><th>Saída</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>"
+            '<div class="eniac-sheet-foot">FIM DA IMPRESSÃO · 4 LINHAS PROCESSADAS</div>'
+            "</div></div></section>"
         )
 
     if room_number == 3:
@@ -145,42 +159,131 @@ def result_board(room_number, state):
         )
 
     if room_number == 4:
-        lines = "".join(
-            f'<li>{"✓" if index in state["parts"] else "○"} {part}</li>'
+        icons = ("chip", "ram", "teclado", "monitor")
+        cards = "".join(
+            f'<li class="micro-res-card{" ok" if index in state["parts"] else ""}">'
+            f'{sprite(icons[index])}<div><b>{part}</b>'
+            f'<small>{"✓ Conectado" if index in state["parts"] else "Pendente"}</small></div></li>'
             for index, part in enumerate(PARTS)
         )
-        screen = (
-            "BEM-VINDO AO MICRO!" if state["on"] else "AGUARDANDO ENERGIA"
+        boot_lines = (
+            "MICRO BIT-77 · PRONTO\n"
+            "CPU ........ OK\n"
+            "MEMÓRIA .... OK\n"
+            "TECLADO .... OK\n"
+            "\n"
+            "&gt; BEM-VINDO AO MICRO!"
+            if state["on"]
+            else "AGUARDANDO ENERGIA..."
         )
+        led_cls = " on" if state["on"] else ""
         return (
-            f'<div class="computer"><samp>{screen}</samp></div>'
-            f'<ul class="inventory">{lines}</ul>'
+            '<section class="micro-result">'
+            '<div class="micro-rig">'
+            '<div class="micro-monitor">'
+            '<div class="micro-bezel">'
+            f'<div class="micro-crt"><pre>{boot_lines}<span class="micro-cursor" aria-hidden="true">_</span></pre></div>'
+            "</div>"
+            f'<div class="micro-chin"><span class="micro-brand">BIT-77</span>'
+            f'<i class="micro-led{led_cls}" aria-hidden="true"></i></div>'
+            "</div>"
+            '<div class="micro-desk">'
+            '<span class="micro-vents" aria-hidden="true"></span>'
+            '<span class="micro-floppy" aria-hidden="true"><i></i></span>'
+            "</div></div>"
+            f'<ul class="micro-res-list">{cards}</ul>'
+            "</section>"
         )
 
     if room_number == 6:
+        nodes = (
+            ("pc", "PC origem", "Enviou"),
+            ("router", "Roteador", "Encaminhou"),
+            ("server", "Servidor", "Armazenou"),
+            ("pc", "PC destino", "Recebeu ✓"),
+        )
+        route_items = []
+        for idx, (icon, name, status) in enumerate(nodes):
+            if idx > 0:
+                route_items.append('<span class="net-link" aria-hidden="true"><i></i></span>')
+            final_cls = " final" if idx == len(nodes) - 1 else ""
+            route_items.append(
+                f'<div class="net-node{final_cls}">'
+                f'<img src="/assets/web/net-{icon}.svg" alt="">'
+                f'<b>{name}</b><small>{status}</small></div>'
+            )
         return (
-            '<section class="shipment"><h3>Arquivo entregue</h3>'
-            "<p>PC de origem → Roteador → Servidor → PC de destino</p></section>"
+            '<section class="net-result">'
+            '<div class="net-res-head">'
+            '<div class="net-res-title"><i class="net-res-led" aria-hidden="true"></i>'
+            '<b>ARQUIVO ENTREGUE PELA REDE</b></div>'
+            '<span class="net-res-badge">✓ Conexão ativa</span></div>'
+            f'<div class="net-route" aria-label="Percurso: PC origem, Roteador, Servidor, PC destino">{"".join(route_items)}</div>'
+            '<div class="net-receipt">'
+            '<div><small>Arquivo</small><b>museu_1990.txt</b></div>'
+            '<div><small>Saltos</small><b>3 enlaces</b></div>'
+            '<div><small>Status</small><b>Entrega OK ✓</b></div>'
+            "</div></section>"
         )
 
     if room_number == 7:
-        logs = "".join(
-            f"<li>{check[3]}</li>" for check in CHECKS[: state["tested"]]
+        titles = ("Bateria", "Câmera", "Acelerômetro", "Memória flash")
+        cards = "".join(
+            f'<li class="phone-res-item">'
+            f'<div class="phone-res-top"><b>{titles[idx]}</b><span>✓ OK</span></div>'
+            f"<small>{check[3]}</small></li>"
+            for idx, check in enumerate(CHECKS[: state["tested"]])
         )
         return (
-            '<section class="shipment"><h3>Laudo do smartphone</h3>'
-            f"<ul>{logs}</ul></section>"
+            '<section class="phone-result">'
+            '<div class="phone-mockup">'
+            '<div class="phone-topbar"><span>MUSEU</span><span>90° · 100%</span></div>'
+            '<div class="phone-screen-body">'
+            '<div class="phone-photo-frame">'
+            '<img src="/assets/web/galeria.webp" alt="Foto salva da galeria do museu">'
+            '<span class="phone-photo-tag">foto_museu.jpg · Salva ✓</span>'
+            "</div></div>"
+            '<div class="phone-home-btn" aria-hidden="true"></div>'
+            "</div>"
+            '<div class="phone-res-panel">'
+            '<div class="phone-res-head"><b>SMARTPHONE · 2007</b><span>4/4 testes OK</span></div>'
+            f'<ul class="phone-res-list">{cards}</ul>'
+            "</div></section>"
         )
 
-    blank = (
-        "<br>Branco · 1 registro"
-        if "branco" in state["votes"]
+    has_blank = "branco" in state["votes"]
+    blank_row = (
+        '<li class="urn-res-row blank">'
+        '<span class="urn-blank-ico" aria-hidden="true">—</span>'
+        '<div class="urn-res-info"><b>Voto em branco</b><small>Registro sem candidato</small></div>'
+        '<strong class="urn-res-count">1 voto</strong></li>'
+        if has_blank
         else ""
     )
     return (
-        '<div class="ballotscreen"><h3>Boletim do ensaio</h3>'
-        f"<p>Tear · 1 registro<br>Chip · 1 registro{blank}</p>"
-        f'<b>Total conferido: {len(state["votes"])}</b></div>'
+        '<section class="urn-result">'
+        '<div class="urn-res-head">'
+        '<div class="urn-res-title"><i class="urn-res-led" aria-hidden="true"></i>'
+        '<b>URNA DO MUSEU · 1996</b></div>'
+        '<span class="urn-res-badge">✓ Boletim conferido</span></div>'
+        '<div class="urn-printer-slot" aria-hidden="true"></div>'
+        '<div class="urn-receipt">'
+        '<div class="urn-rec-top"><b>BOLETIM DE URNA · ENSAIO</b><span>SEÇÃO 08 · MUSEU BIT A BIT</span></div>'
+        '<ul class="urn-res-rows">'
+        '<li class="urn-res-row">'
+        '<img class="portrait" src="/assets/web/rosto-99.svg" alt="">'
+        '<div class="urn-res-info"><b>99 · Tear</b><small>Cartão perfurado</small></div>'
+        '<strong class="urn-res-count">1 voto</strong></li>'
+        '<li class="urn-res-row">'
+        '<img class="portrait" src="/assets/web/rosto-98.svg" alt="">'
+        '<div class="urn-res-info"><b>98 · Chip</b><small>Circuito integrado</small></div>'
+        '<strong class="urn-res-count">1 voto</strong></li>'
+        f"{blank_row}"
+        "</ul>"
+        '<div class="urn-rec-total">'
+        f'<span>Total apurado</span><strong>{len(state["votes"])} votos</strong></div>'
+        '<div class="urn-rec-seal">✓ MEMÓRIA CONFERIDA COM SUCESSO</div>'
+        "</div></section>"
     )
 
 
@@ -373,11 +476,12 @@ def render(visit):
         done = page == "result"
         state = visit["states"][room_number - 1]
         kind = room_kind(room_number)
-        stage = result_board(kind, state) if done else field(kind, state)
-        body = title + f"<p>{room.mission}</p><div class=\"work\">{stage}</div>"
-
         if done:
-            body += button("learn", "Concluir", css_class="primary")
+            stage = result_board(kind, state)
+            body = title + f'<div class="work">{stage}</div>' + button("learn", "Concluir", css_class="primary")
+        else:
+            stage = field(kind, state, show_guide=not visit["hint"])
+            body = title + f'<div class="work">{stage}</div>'
     else:
         heading, importance, brazil = HISTORY[room_number - 1]
         timeline = "".join(

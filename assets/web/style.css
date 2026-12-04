@@ -113,7 +113,7 @@ button:focus-visible,a:focus-visible,.chosen {
 .primary {
   padding:.8rem 1.35rem
 }
-.choices,nav,.inventory,.looms,.compare,.intro {
+.choices,nav,.looms,.compare,.intro {
   display:flex;
   gap:.8rem;
   align-items:center;
@@ -195,23 +195,6 @@ meter {
 }
 .work .choices {
   margin-top:.8rem
-}
-.computer {
-  max-width:440px;
-  padding:1rem;
-  background:var(--dark);
-  color:var(--light);
-  border-radius:5px
-}
-.computer samp {
-  display:block;
-  border:1px solid #9ccf98;
-  padding:1rem;
-  color:#c5ffb0
-}
-.inventory {
-  padding:0;
-  list-style:none
 }
 .photo img {
   display:block;

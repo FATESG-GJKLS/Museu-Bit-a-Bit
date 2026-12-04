@@ -293,15 +293,6 @@ button,.work,.hint,dl,.photo {
 .room2 .station {
   position:relative
 }
-.room2 .station.chosen:before {
-  content:"";
-  position:absolute;
-  top:100%;
-  width:32px;
-  height:32px;
-  background:url(/assets/pocket/visitante.png) center/contain;
-  image-rendering:pixelated
-}
 .room4 .station[draggable=true] {
   cursor:grab
 }
