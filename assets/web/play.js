@@ -344,6 +344,168 @@ exhibit.addEventListener("focusin", event => {
   if (position >= 0 && position !== index) choose(position, false);
 });
 
+const ROBOT_DIRS = [
+  [-1, 0],
+  [0, -1],
+  [1, 0],
+  [0, 1],
+];
+
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function runRobot(button) {
+  const stage = button.closest(".rb-stage");
+  const raw = stage?.dataset.plan;
+  if (!raw) {
+    await visit(button.dataset.act);
+    return;
+  }
+
+  let plan;
+  try {
+    plan = JSON.parse(raw);
+  } catch {
+    await visit(button.dataset.act);
+    return;
+  }
+
+  if (!plan.queue?.length) {
+    await visit(button.dataset.act);
+    return;
+  }
+
+  busy = true;
+  stage.classList.add("running");
+
+  try {
+    const cellAt = (r, c) =>
+      stage.querySelector(`.rb-cell[data-row="${r}"][data-col="${c}"]`);
+    const walls = new Set(plan.walls.map(([r, c]) => `${r},${c}`));
+    const [goalR, goalC] = plan.goal;
+
+    const bot =
+      stage.querySelector(".rb-bot") ||
+      Object.assign(document.createElement("img"), {
+        className: "rb-bot",
+        src: "/assets/web/room10.png",
+        alt: "",
+      });
+
+    for (const cell of stage.querySelectorAll(".rb-cell")) {
+      cell.classList.remove("path", "has-bot", "bumped", "crash", "reached");
+      cell.querySelector(".rb-dot")?.remove();
+      cell.querySelector(".rb-goal-tag")?.remove();
+    }
+
+    const goalCell = cellAt(goalR, goalC);
+    if (goalCell && !goalCell.querySelector(".rb-dock")) {
+      const dock = document.createElement("span");
+      dock.className = "rb-dock";
+      dock.setAttribute("aria-hidden", "true");
+      dock.innerHTML = "⚡<small>BASE</small>";
+      goalCell.append(dock);
+    }
+
+    const chips = [...stage.querySelectorAll(".rb-step")];
+    for (const chip of chips) chip.classList.remove("active", "done", "fail");
+
+    let [r, c] = plan.start;
+    let current = cellAt(r, c);
+    if (current) {
+      current.classList.add("has-bot");
+      current.append(bot);
+    }
+
+    await pause(200);
+
+    let stoppedEarly = false;
+    for (let i = 0; i < plan.queue.length; i++) {
+      const chip = chips[i];
+      if (i > 0) {
+        chips[i - 1]?.classList.remove("active");
+        chips[i - 1]?.classList.add("done");
+      }
+      chip?.classList.add("active");
+
+      const [dr, dc] = ROBOT_DIRS[plan.queue[i]];
+      const nr = r + dr;
+      const nc = c + dc;
+
+      if (nr < 0 || nr >= 4 || nc < 0 || nc >= 4) {
+        current?.classList.add("bumped");
+        chip?.classList.remove("active");
+        chip?.classList.add("fail");
+        stoppedEarly = true;
+        await pause(480);
+        break;
+      }
+
+      if (walls.has(`${nr},${nc}`)) {
+        current?.classList.add("bumped");
+        cellAt(nr, nc)?.classList.add("crash");
+        chip?.classList.remove("active");
+        chip?.classList.add("fail");
+        stoppedEarly = true;
+        await pause(480);
+        break;
+      }
+
+      if (current) {
+        current.classList.remove("has-bot");
+        if (!(r === goalR && c === goalC)) {
+          current.classList.add("path");
+          if (!current.querySelector(".rb-dot")) {
+            const dot = document.createElement("span");
+            dot.className = "rb-dot";
+            dot.setAttribute("aria-hidden", "true");
+            current.append(dot);
+          }
+        }
+      }
+
+      r = nr;
+      c = nc;
+      current = cellAt(r, c);
+      if (current) {
+        current.querySelector(".rb-dot")?.remove();
+        current.classList.remove("path");
+        current.classList.add("has-bot");
+        current.append(bot);
+      }
+
+      if (r === goalR && c === goalC) {
+        current?.querySelector(".rb-dock")?.remove();
+        if (current && !current.querySelector(".rb-goal-tag")) {
+          const tag = document.createElement("span");
+          tag.className = "rb-goal-tag";
+          tag.setAttribute("aria-hidden", "true");
+          tag.textContent = "⚡";
+          current.append(tag);
+        }
+        current?.classList.add("reached");
+        chip?.classList.remove("active");
+        chip?.classList.add("done");
+        stoppedEarly = true;
+        await pause(620);
+        break;
+      }
+
+      await pause(300);
+    }
+
+    if (!stoppedEarly) {
+      chips.at(-1)?.classList.remove("active");
+      chips.at(-1)?.classList.add("done");
+      await pause(420);
+    }
+  } finally {
+    stage.classList.remove("running");
+    busy = false;
+  }
+
+  await visit(button.dataset.act);
+}
+
 exhibit.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
@@ -360,6 +522,8 @@ exhibit.addEventListener("click", event => {
     button.textContent = "Narração · " + (speechOn ? "ligada" : "desligada");
     choose(items.indexOf(button), false);
     narrate();
+  } else if (button.matches(".rb-run") && !busy) {
+    runRobot(button);
   } else {
     visit(button.dataset.act);
   }

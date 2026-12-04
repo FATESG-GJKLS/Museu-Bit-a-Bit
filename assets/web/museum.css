@@ -1682,6 +1682,10 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   background:#dff7ea;
   border:2px solid #168557
 }
+.rb-cell.goal.reached {
+  background:#b8f2d2;
+  box-shadow:0 0 0 3px #16855766
+}
 .rb-dock {
   display:flex;
   flex-direction:column;
@@ -1708,6 +1712,10 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   height:78%;
   object-fit:contain;
   image-rendering:pixelated
+}
+.rb-stage.running button {
+  opacity:.72;
+  pointer-events:none
 }
 .rb-goal-tag {
   position:absolute;
@@ -1750,6 +1758,22 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   border:1.5px solid #4e6b9c;
   color:#192844;
   font:700 .98rem/1 monospace
+}
+.rb-step.active {
+  background:#ffdfae;
+  border-color:#a53f22;
+  color:#1b263d;
+  transform:translateY(-2px)
+}
+.rb-step.done {
+  background:#dff7ea;
+  border-color:#168557;
+  color:#0e4d32
+}
+.rb-step.fail {
+  background:#ffe4dc;
+  border-color:#c43c23;
+  color:#7d1a08
 }
 .rb-step small {
   font-size:.66rem;

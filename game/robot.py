@@ -1,4 +1,6 @@
 """Sala 10 (2020): Rota do Robô — programação de rotas para robô autônomo."""
+from html import escape
+import json
 
 GRID = 4
 MAX_STEPS = 10
@@ -188,7 +190,9 @@ def board(state, done=False):
                 elif pos in visited:
                     content = '<span class="rb-dot" aria-hidden="true"></span>'
 
-            cells.append(f'<div class="{" ".join(cls)}" aria-label="{label}">{content}</div>')
+            cells.append(
+                f'<div class="{" ".join(cls)}" data-row="{r}" data-col="{c}" aria-label="{label}">{content}</div>'
+            )
 
     grid_html = f'<div class="rb-grid" role="group" aria-label="Tabuleiro 4 por 4">{"".join(cells)}</div>'
 
@@ -207,11 +211,24 @@ def board(state, done=False):
     queue = state["queue"]
     if queue:
         chips = "".join(
-            f'<span class="rb-step"><small>{i}</small>{DIRS[d][0]}</span>'
+            f'<span class="rb-step" data-step="{i - 1}"><small>{i}</small>{DIRS[d][0]}</span>'
             for i, d in enumerate(queue, 1)
         )
     else:
         chips = '<span class="rb-empty">Clique nas setas abaixo para montar a rota</span>'
+
+    plan = escape(
+        json.dumps(
+            {
+                "start": list(start),
+                "goal": list(goal),
+                "walls": [list(w) for w in walls],
+                "queue": list(queue),
+            },
+            separators=(",", ":"),
+        ),
+        quote=True,
+    )
 
     pad = (
         '<div class="rb-pad">'
@@ -232,7 +249,7 @@ def board(state, done=False):
     )
 
     return (
-        f'<section class="rb-stage"><div class="rb-head"><b>ROTA DO ROBÔ</b>'
+        f'<section class="rb-stage" data-plan="{plan}"><div class="rb-head"><b>ROTA DO ROBÔ</b>'
         f'<span>{heading}</span></div>'
         f'<div class="rb-layout">{grid_html}'
         f'<div class="rb-panel">'
