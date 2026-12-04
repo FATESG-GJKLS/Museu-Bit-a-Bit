@@ -402,7 +402,12 @@ async function runRobot(button) {
       const dock = document.createElement("span");
       dock.className = "rb-dock";
       dock.setAttribute("aria-hidden", "true");
-      dock.innerHTML = "⚡<small>BASE</small>";
+      dock.innerHTML =
+        '<svg class="rb-dock-ico" viewBox="0 0 16 16" aria-hidden="true">' +
+        '<rect x="2" y="4" width="10" height="8" rx="1.5"/>' +
+        '<rect x="12" y="6.2" width="2" height="3.6" rx="0.6"/>' +
+        '<rect class="rb-dock-bar" x="4" y="6" width="6" height="4" rx="0.6"/>' +
+        "</svg><small>BASE</small>";
       goalCell.append(dock);
     }
 
@@ -479,7 +484,6 @@ async function runRobot(button) {
           const tag = document.createElement("span");
           tag.className = "rb-goal-tag";
           tag.setAttribute("aria-hidden", "true");
-          tag.textContent = "⚡";
           current.append(tag);
         }
         current?.classList.add("reached");

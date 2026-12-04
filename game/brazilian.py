@@ -87,9 +87,9 @@ def play(kind, state, index):
 
 def guide(kind, state):
     if kind == 8:
-        return ("Cada chave vale uma potência de dois. Acione as chaves até atingir o objetivo.",
-                "Todas as chaves começam desligadas. Combine os pesos para formar 137.",
-                "Calcule 93 + 110 e represente o resultado. Os pesos das chaves estão ocultos.")[min(state["stage"], 2)]
+        return ("Cada chave vale uma potência de dois. Atinja o objetivo.",
+                "Combine os pesos das chaves para formar 137.",
+                "Calcule 93 + 110 e ajuste as chaves sem os pesos visíveis.")[min(state["stage"], 2)]
     slot = len(state["mem"])
     if slot < len(PROGRAM_ORDER):
         return f"Escolha a fita para o endereço {slot:02} (programa: 5 + 3)."

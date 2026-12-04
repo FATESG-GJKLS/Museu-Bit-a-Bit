@@ -295,8 +295,8 @@ def render(visit):
         journey = "".join(f"<li>{step}</li>" for step in milestones)
         body = (
             '<section class="celebrate-hero">'
-            + tag(f"Visita concluída · {total}/{total} selos conquistados")
-            + "<h1>Passaporte Completo<span>!</span></h1>"
+            "<h1>Passaporte Completo<span>!</span></h1>"
+            '<div class="celebrate-banner">'
             f'<div class="dialog celebrate-dialog">{sprite("guia")}<section>'
             "<h2>Parabéns pela jornada!</h2>"
             "<p>Você percorreu mais de dois séculos da história do hardware, "
@@ -304,9 +304,16 @@ def render(visit):
             "todas as dez salas do Museu Bit a Bit.</p>"
             f'<ol class="journey-strip" aria-label="Evolução do hardware percorrida">{journey}</ol>'
             "</section></div>"
+            '<figure class="selfie-card">'
+            '<img class="pixel" src="/assets/web/selfie.png" '
+            'alt="Selfie do visitante com a guia do Museu Bit a Bit.">'
+            "<figcaption>Foto da visita · Museu Bit a Bit</figcaption>"
+            "</figure>"
+            "</div>"
             "</section>"
             '<section class="certificate-sheet" aria-label="Certificado de visita">'
             '<div class="cert-header">'
+            '<div class="cert-header-text">'
             '<span class="cert-kicker">▦ Museu Bit a Bit · Museu Digital</span>'
             "<h2>Certificado de Visita</h2>"
             "<p>Certificamos que</p>"
@@ -314,6 +321,12 @@ def render(visit):
             "<p>concluiu as dez oficinas interativas da exposição "
             "<strong>História da Computação (1804–2020)</strong>, "
             "carimbando todos os selos do passaporte.</p>"
+            "</div>"
+            '<figure class="cert-selfie">'
+            '<img class="pixel" src="/assets/web/selfie.png" '
+            'alt="Selfie do visitante com a guia do Museu Bit a Bit.">'
+            "<figcaption>Lembrança da visita</figcaption>"
+            "</figure>"
             "</div>"
             '<div class="passport-full" aria-label="Passaporte completo">'
             "<h2>Seu Passaporte do Museu</h2>"

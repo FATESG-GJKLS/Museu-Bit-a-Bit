@@ -316,7 +316,11 @@ button {
 .readout {
   border:0;
   border-left:4px solid #347b91;
-  background:#eff5f9
+  background:#eff5f9;
+  max-width:none
+}
+[data-page=game] main>p,[data-page=result] main>p {
+  max-width:none
 }
 .hint {
   margin:.55rem 0;
@@ -433,13 +437,26 @@ button {
   accent-color:#0e7a56
 }
 .corridor {
-  background:linear-gradient(180deg,#d8e6f1 0%,#f2f7fb calc(100% - 46px),#c9a17b calc(100% - 45px),#ad8462 100%);
-  border-color:#8b644f;
+  background:
+    linear-gradient(180deg,#3d2d22 0 7px,#c59a58 7px 10px,transparent 10px),
+    repeating-linear-gradient(90deg,transparent 0 124px,#0000000b 124px 128px,#ffffff55 128px 130px,transparent 130px 134px),
+    radial-gradient(ellipse 68px 80px at 67px 14px,#fff8debb 0,#fff8de00 100%),
+    linear-gradient(180deg,transparent 0 calc(100% - 102px),#b89468 0 calc(100% - 98px),#e8decb calc(100% - 98px) calc(100% - 48px),#78543a calc(100% - 48px) calc(100% - 44px),transparent calc(100% - 44px)),
+    linear-gradient(180deg,#dde6ee 0%,#eef2f5 calc(100% - 100px),#d9cdb9 calc(100% - 46px),#a77e59 100%);
+  background-size:100% 100%,134px 100%,134px 100%,100% 100%,100% 100%;
+  border-color:#6e4f39;
+  border-bottom-color:#6c4832;
+  padding-top:20px;
   gap:8px
 }
 .corridor:after {
-  background:repeating-linear-gradient(105deg,transparent 0 45px,#9d6f52 46px 47px),#c89e7c;
-  border-color:#936647
+  background:
+    linear-gradient(180deg,#8b2e2e 0 3px,#b5433d 3px 16px,#d8ab5b 16px 19px,transparent 19px),
+    repeating-linear-gradient(108deg,#9a714c 0 28px,#ad835a 28px 56px),
+    #b68c63;
+  background-position:0 13px,0 0,0 0;
+  background-repeat:no-repeat,repeat,no-repeat;
+  border-top:3px solid #6b4a33
 }
 .corridor .station {
   position:relative;
@@ -513,6 +530,13 @@ button {
 .walkmap .runner {
   bottom:16px
 }
+.runner .spr {
+  display:block;
+  transition:transform .12s ease-out
+}
+.runner.facing-left .spr {
+  transform:scaleX(-1)
+}
 @media(prefers-reduced-motion:no-preference) {
   html:not(.quiet) .runner {
     transition:left .22s ease-out
@@ -540,16 +564,30 @@ button {
   color:var(--ink)
 }
 .corridor-legend .dot {
-  display:inline-grid;
-  place-items:center;
-  width:18px;
-  height:18px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:20px;
+  height:20px;
   border-radius:50%;
-  margin-right:-5px;
+  margin-right:-4px;
   font-style:normal;
-  font-size:.68rem;
-  line-height:1;
   color:#fff
+}
+.corridor-legend .dot svg {
+  width:12px;
+  height:12px;
+  display:block
+}
+.corridor-legend .dot.earned svg {
+  fill:none;
+  stroke:#fff;
+  stroke-width:2.3;
+  stroke-linecap:round;
+  stroke-linejoin:round
+}
+.corridor-legend .dot.next svg {
+  fill:#fff
 }
 .corridor-legend .dot.earned {
   background:#0a7c52;
@@ -844,12 +882,23 @@ html:not([data-era]) body,[data-era=mono] body {
   box-shadow:4px 4px #526a44
 }
 [data-era=dmg] .corridor {
-  background:linear-gradient(180deg,#b8cb8a 0%,#d7e4a5 calc(100% - 46px),#8ea462 calc(100% - 45px),#71874a 100%);
+  background:
+    linear-gradient(180deg,#26402a 0 7px,#5f7c48 7px 10px,transparent 10px),
+    repeating-linear-gradient(90deg,transparent 0 124px,#26402a22 124px 128px,#eaf2be55 128px 130px,transparent 130px 134px),
+    radial-gradient(ellipse 68px 80px at 67px 14px,#edf5c488 0,#edf5c400 100%),
+    linear-gradient(180deg,transparent 0 calc(100% - 102px),#587344 0 calc(100% - 98px),#c2d493 calc(100% - 98px) calc(100% - 48px),#3f5934 calc(100% - 48px) calc(100% - 44px),transparent calc(100% - 44px)),
+    linear-gradient(180deg,#b8cb8a 0%,#d7e4a5 calc(100% - 100px),#9eb670 calc(100% - 46px),#71874a 100%);
+  background-size:100% 100%,134px 100%,134px 100%,100% 100%,100% 100%;
   border-color:#49613a
 }
 [data-era=dmg] .corridor:after {
-  background:repeating-linear-gradient(105deg,transparent 0 45px,#5b7240 46px 47px),#889e5c;
-  border-color:#49613a
+  background:
+    linear-gradient(180deg,#304a2b 0 3px,#4b693c 3px 16px,#c8d998 16px 19px,transparent 19px),
+    repeating-linear-gradient(108deg,#778f50 0 28px,#88a05d 28px 56px),
+    #889e5c;
+  background-position:0 13px,0 0,0 0;
+  background-repeat:no-repeat,repeat,no-repeat;
+  border-top:3px solid #3c5433
 }
 [data-era=dmg] .station,[data-era=dmg] .readout {
   background:#dae4ad;
@@ -1271,6 +1320,53 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 .celebrate-hero {
   margin-bottom:1.4rem
 }
+.celebrate-banner {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 224px;
+  gap:16px;
+  align-items:stretch
+}
+.celebrate-banner .celebrate-dialog {
+  margin:0
+}
+.selfie-card {
+  margin:0;
+  padding:8px 8px 10px;
+  background:#fff;
+  border:2px solid #b5c6be;
+  border-radius:10px;
+  box-shadow:0 6px 16px #19274418;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  transform:rotate(1.2deg)
+}
+.selfie-card img {
+  display:block;
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  border:1px solid #d2dbe0;
+  border-radius:5px;
+  image-rendering:pixelated
+}
+.selfie-card figcaption {
+  margin-top:7px;
+  font:700 .74rem/1.2 monospace;
+  color:#2b473e;
+  text-align:center
+}
+@media(max-width:760px) {
+  .celebrate-banner {
+    grid-template-columns:1fr
+  }
+  .selfie-card {
+    max-width:250px;
+    margin:0 auto;
+    transform:none
+  }
+}
 .celebrate-dialog {
   border:2px solid #0a6e4e;
   border-left:6px solid #0a6e4e;
@@ -1690,14 +1786,24 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   display:flex;
   flex-direction:column;
   align-items:center;
+  gap:2px;
   line-height:1;
-  font-size:1.3rem;
   color:#0e6e46
 }
+.rb-dock-ico {
+  width:24px;
+  height:24px;
+  fill:none;
+  stroke:#0e6e46;
+  stroke-width:1.6
+}
+.rb-dock-ico .rb-dock-bar {
+  fill:#19a36a;
+  stroke:none
+}
 .rb-dock small {
-  font:700 .58rem/1 monospace;
-  margin-top:2px;
-  letter-spacing:.04em
+  font:700 .6rem/1 monospace;
+  letter-spacing:.05em
 }
 .rb-cell.has-bot {
   background:#e6f0ff;
@@ -1719,10 +1825,13 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 }
 .rb-goal-tag {
   position:absolute;
-  top:2px;
-  right:3px;
-  font-size:.82rem;
-  line-height:1
+  top:4px;
+  right:4px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#169c65;
+  box-shadow:0 0 0 2px #fff
 }
 .rb-panel {
   display:flex;
@@ -1890,14 +1999,20 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .map-banner,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .rb-stage,:root.contrast .rb-grid,:root.contrast .rb-cell,:root.contrast .rb-queue-box,:root.contrast .rb-step,:root.contrast .rb-dir,:root.contrast .rb-tool,:root.contrast .rb-done {
+:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .map-banner,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .selfie-card,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .rb-stage,:root.contrast .rb-grid,:root.contrast .rb-cell,:root.contrast .rb-queue-box,:root.contrast .rb-step,:root.contrast .rb-dir,:root.contrast .rb-tool,:root.contrast .rb-done {
   background:#fff;
   color:#000;
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .celebrate-dialog h2,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .map-banner h1,:root.contrast .map-banner-mark,:root.contrast .rb-head span,:root.contrast .rb-queue-box>small,:root.contrast .rb-empty,:root.contrast .rb-dock,:root.contrast .rb-step small {
+:root.contrast .celebrate-dialog h2,:root.contrast .selfie-card figcaption,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .map-banner h1,:root.contrast .map-banner-mark,:root.contrast .rb-head span,:root.contrast .rb-queue-box>small,:root.contrast .rb-empty,:root.contrast .rb-dock,:root.contrast .rb-step small {
   color:#000
+}
+:root.contrast .rb-dock-ico {
+  stroke:#000
+}
+:root.contrast .rb-dock-ico .rb-dock-bar {
+  fill:#000
 }
 :root.contrast .stamp-head b,:root.contrast .corridor-complete-btn,:root.contrast .printbtn,:root.contrast .micro-power,:root.contrast .rb-run,:root.contrast .rb-cell.wall {
   background:#000;
@@ -1964,11 +2079,39 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
     color:#182436 !important
   }
   .cert-header {
-    display:block;
+    display:grid;
+    grid-template-columns:1fr 122px;
+    gap:14px;
+    align-items:center;
     text-align:center;
     padding-bottom:10px;
     margin-bottom:10px;
     border-bottom:2px solid #cbd5df
+  }
+  .cert-header-text {
+    padding-left:122px
+  }
+  .cert-selfie {
+    margin:0;
+    padding:5px 5px 6px;
+    border:1.5px solid #8fa49a;
+    border-radius:6px;
+    background:#fff !important;
+    text-align:center
+  }
+  .cert-selfie img {
+    display:block;
+    width:100%;
+    aspect-ratio:4/3;
+    object-fit:cover;
+    border:1px solid #cbd5df;
+    border-radius:3px;
+    image-rendering:pixelated
+  }
+  .cert-selfie figcaption {
+    margin-top:4px;
+    font:700 .56rem/1.1 monospace;
+    color:#2e3d52
   }
   .cert-kicker {
     display:inline-block;

@@ -124,17 +124,23 @@ def play(state, index):
         state["trace"] = trace
         state["pos"] = [r, c]
         state["crash"] = None
-        return False, "O robô parou antes da base ⚡. Continue a sequência e execute de novo.", True
+        return False, "O robô parou antes da base. Continue a sequência e execute de novo.", True
 
     return False, "Escolha uma direção ou execute a rota.", True
 
 
 def guide(state):
     lvl_idx = min(state["level"], len(LEVELS) - 1)
-    return (
-        f"Fase {lvl_idx + 1}/3: monte a sequência com as setas e clique em ▶ Executar "
-        "para levar o robô até a base ⚡."
-    )
+    return f"Fase {lvl_idx + 1}/3: monte a sequência com as setas e clique em ▶ Executar."
+
+
+DOCK_ICON = (
+    '<svg class="rb-dock-ico" viewBox="0 0 16 16" aria-hidden="true">'
+    '<rect x="2" y="4" width="10" height="8" rx="1.5"/>'
+    '<rect x="12" y="6.2" width="2" height="3.6" rx="0.6"/>'
+    '<rect class="rb-dock-bar" x="4" y="6" width="6" height="4" rx="0.6"/>'
+    "</svg>"
+)
 
 
 def board(state, done=False):
@@ -175,6 +181,8 @@ def board(state, done=False):
                     cls.append("path")
                 if pos == goal:
                     cls.append("goal")
+                    if done:
+                        cls.append("reached")
                     label += ": base de recarga"
                 if pos == robot_pos:
                     cls.append("has-bot")
@@ -182,11 +190,11 @@ def board(state, done=False):
                         cls.append("bumped")
                     content = (
                         '<img class="rb-bot" src="/assets/web/room10.png" alt="">'
-                        + ('<span class="rb-goal-tag" aria-hidden="true">⚡</span>' if pos == goal else "")
+                        + ('<span class="rb-goal-tag" aria-hidden="true"></span>' if pos == goal else "")
                     )
                     label += ": robô"
                 elif pos == goal:
-                    content = '<span class="rb-dock" aria-hidden="true">⚡<small>BASE</small></span>'
+                    content = f'<span class="rb-dock" aria-hidden="true">{DOCK_ICON}<small>BASE</small></span>'
                 elif pos in visited:
                     content = '<span class="rb-dot" aria-hidden="true"></span>'
 
@@ -197,15 +205,9 @@ def board(state, done=False):
     grid_html = f'<div class="rb-grid" role="group" aria-label="Tabuleiro 4 por 4">{"".join(cells)}</div>'
 
     if done:
-        steps_used = len(state.get("queue", []))
-        summary = (
-            f'<div class="rb-done">✓ Robô conectado à base em todas as 3 pistas'
-            + (f" (última rota: {steps_used} comandos)" if steps_used else "")
-            + ".</div>"
-        )
         return (
             f'<section class="rb-stage"><div class="rb-head"><b>ROTA DO ROBÔ</b>'
-            f'<span>{heading}</span></div>{grid_html}{summary}</section>'
+            f'<span>{heading}</span></div>{grid_html}</section>'
         )
 
     queue = state["queue"]

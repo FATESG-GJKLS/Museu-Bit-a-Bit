@@ -59,7 +59,12 @@ def room_map(v):
         f'<div class="walkmap"><div class="corridor">{"".join(doors)}</div>'
         f'<div class="runner">{sprite("visitante")}</div></div>'
         '<div class="corridor-footer">'
-        '<span class="corridor-legend"><i class="dot earned" aria-hidden="true">✓</i>Concluída <i class="dot next" aria-hidden="true">▶</i>Próxima <i class="dot locked" aria-hidden="true"></i>Trancada</span>'
+        '<span class="corridor-legend">'
+        '<i class="dot earned" aria-hidden="true">'
+        '<svg viewBox="0 0 12 12"><polyline points="2.2,6.4 4.9,9.1 9.8,3.2"/></svg></i>Concluída '
+        '<i class="dot next" aria-hidden="true">'
+        '<svg viewBox="0 0 12 12"><polygon points="4,2.5 9.8,6 4,9.5"/></svg></i>Próxima '
+        '<i class="dot locked" aria-hidden="true"></i>Trancada</span>'
         '</div></section></div>'
     )
 
@@ -108,7 +113,7 @@ def field(room,s):
                 label=f'Linha {r+1}, coluna {c+1}, '+('perfurada' if value else 'fechada')
                 targets.append(f'<button data-act="pick/{r*6+c}" aria-label="{label}" class="punch {"punched" if value else ""}">{"●" if value else "·"}</button>')
         view=f'<div class="loomfield"><section>{sprite("tecido")}<b>Molde do tecido</b>{"".join(rows)}</section><section><b>Cartão de comando</b><div class="cardholes">{"".join(targets)}</div></section></div>'
-        guide='Perfure as posições escuras do molde. Uma faixa pronta ganha uma borda dupla.'
+        guide='Perfure as posições escuras do molde.'
     elif room==2:
         m=Eniac.restore(s)
         statuses=["Acesa" if m.step else "Apagada",f"Chave {m.knob}", "Em mãos" if m.step==3 else "Cabo A",
@@ -116,14 +121,14 @@ def field(room,s):
         view=rail(target(f"pick/{i}","painel",name.title(),statuses[i],"nextstop" if i==m.task[0] else "") for i,name in enumerate(PANEL_NAMES))
         view=(f'<div class="patchbay" data-step="{m.step}">{view}'
               '<svg class="cables" aria-hidden="true"></svg></div>')
-        guide=f'Betty · Etapa {m.step+1}/7. {m.task[2]}'
+        guide=f'Etapa {m.step+1}/7 · {m.task[2]}'
     elif room==3:
         n=sum(s["modules"])
         if n==4:
             view=rail([target("pick/0","chip","Integrar","Reunir os 4 módulos")])
         else:
             view=rail(target(f"pick/{i}","transistor" if bit else "valvula",f"Módulo {i+1}","Transistor" if bit else "Válvula") for i,bit in enumerate(s["modules"]))
-        guide=f'Módulos atualizados: {n}/4. Espaço: {12-2*n}/12 · Consumo: {16-3*n}/16.'
+        guide=f'Módulos: {n}/4 · Espaço: {12-2*n}/12 · Consumo: {16-3*n}/16.'
     elif room==4:
         icons=["chip","ram","teclado","monitor"]
         held=s["hand"]
@@ -147,7 +152,7 @@ def field(room,s):
               f'<div class="sockets">{"".join(slots_html)}</div></div>')
         if len(s["parts"])==4:
             view+=f'<div class="micro-power-wrap"><button class="micro-power" data-act="pick/0">{sprite("terminal")}<span>⏻ Ligar o micro</span></button></div>'
-            guide="Todas as quatro peças estão encaixadas! Clique em Ligar o micro para iniciar."
+            guide="Todas as peças encaixadas! Clique em Ligar o micro."
         else:
             cards=[]
             for i,icon in enumerate(icons):
@@ -167,13 +172,13 @@ def field(room,s):
             view+=(f'<div class="micro-shelf"><small class="micro-label">PRATELEIRA DE PEÇAS · ARRASTE ATÉ O ENCAIXE</small>'
                    f'<div class="stationrow">{"".join(cards)}</div></div>')
             guide=(
-                f'{PARTS[held]} selecionado! Solte ou clique no encaixe certo na placa-mãe.'
+                f'{PARTS[held]} selecionado. Solte ou clique no encaixe certo.'
                 if held is not None
-                else "Arraste cada peça da prateleira até o encaixe correspondente na placa-mãe (ou clique na peça e depois no encaixe)."
+                else "Arraste cada peça da prateleira até o encaixe certo na placa-mãe."
             )
     elif room==6:
         view=pipe_board(s)
-        guide="Cada toque gira um cabo 90°. Siga a linha acesa desde o PC de origem. Quando alcançar o PC de destino, teste a conexão."
+        guide="Toque nos cabos para girar 90° e leve o sinal até o PC de destino."
     elif room==7:
         n=s["tested"]
         title,prompt,_,_=CHECKS[n]
@@ -181,7 +186,7 @@ def field(room,s):
         logs="".join(f'<li>✓ {check[0]}</li>' for check in CHECKS[:n])
         view=(f'<div class="bench"><div class="handset">{chips}</div><section><small>DIAGNÓSTICO {n+1} / {len(CHECKS)}</small>'
               f'<h2>{title}</h2><p>{prompt}</p><ul>{logs}</ul></section></div>')
-        guide="Toque na peça dentro do aparelho para executar o teste indicado."
+        guide="Toque na peça dentro do aparelho para executar o teste."
     else:
         votes=s["votes"]
         if len(votes)==len(BALLOTS):
@@ -200,5 +205,5 @@ def field(room,s):
             view=(f'<div class="urn"><section class="ballotscreen"><small>VISOR · ENSAIO {len(votes)+1}/3</small>'
                   f'<strong>{"" if s.get("blank") else digits.ljust(2,"_")}</strong>{portrait}<b>{item or "Aguardando conferência"}</b></section>'
                   f'<div class="keypad">{keys}</div></div>')
-            guide=("Ficha de teste: "+("99 · Tear", "98 · Chip")[len(votes)]+". Digite, confira e confirme." if len(votes)<2 else "Terceira ficha: pressione Branco, confira o visor e confirme.")
+            guide=("Ficha: "+("99 · Tear", "98 · Chip")[len(votes)]+". Digite, confira e confirme." if len(votes)<2 else "Terceira ficha: pressione Branco e confirme.")
     return f'<div class="lcd room{room}">{view}</div><p class="readout">{guide}</p>'

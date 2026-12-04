@@ -1,11 +1,19 @@
 // Uma escolha desloca o visitante diretamente para a porta correspondente.
 const hallway = {
+  lastMap: null,
+  lastX: null,
   snap(door) {
     const map = door?.closest(".walkmap");
     if (!map) return;
 
+    const runner = map.querySelector(".runner");
     const x = door.offsetLeft + door.offsetWidth / 2;
-    map.querySelector(".runner").style.left = x - 16 + "px";
+    if (this.lastMap === map && this.lastX !== null && Math.abs(x - this.lastX) > 2) {
+      runner.classList.toggle("facing-left", x < this.lastX);
+    }
+    this.lastMap = map;
+    this.lastX = x;
+    runner.style.left = x - 16 + "px";
 
     if (x < map.scrollLeft + 50 || x > map.scrollLeft + map.clientWidth - 50) {
       map.scrollLeft = x - map.clientWidth / 2;
