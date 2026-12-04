@@ -57,7 +57,7 @@ function narrate(changed = true) {
     }
     const hint = exhibit.querySelector(".hint")?.innerText;
     if (hint) parts.push(hint);
-    const benchText = [...exhibit.querySelectorAll(".bench section h2, .bench section p")]
+    const benchText = [...exhibit.querySelectorAll(".bench section h2, .bench section p, .q-question p")]
       .map(el => el.innerText.trim())
       .filter(Boolean)
       .join(". ");
@@ -145,11 +145,6 @@ async function visit(command) {
       }
     }
 
-    for (const station of exhibit.querySelectorAll(".room4 .station")) {
-      station.draggable =
-        station.querySelector("small")?.textContent === "Prateleira";
-    }
-
     for (const key of ["large", "contrast", "quiet"]) {
       document.documentElement.classList.toggle(key, data[key]);
     }
@@ -201,41 +196,130 @@ async function visit(command) {
 }
 
 let draggedPart = null;
+let dragHoverSlot = null;
+
+function setDragTargets(active) {
+  for (const zone of exhibit.querySelectorAll(".room4 .socket.dropzone")) {
+    zone.classList.toggle("drop-active", active);
+    if (!active) zone.classList.remove("drag-over");
+  }
+}
+
+async function dropPartOnSlot(partCmd, slotPos) {
+  if (!partCmd || slotPos == null || busy) return;
+  if (await visit(partCmd)) {
+    await visit("pick/" + (4 + Number(slotPos)));
+  }
+}
 
 exhibit.addEventListener("dragstart", event => {
-  const part = event.target.closest(".room4 .station[draggable=true]");
+  const part = event.target.closest(".room4 .micro-part[draggable=true]");
   if (!part) return;
 
   draggedPart = part.dataset.act;
+  part.classList.add("dragging");
+  setDragTargets(true);
   event.dataTransfer.setData("text/plain", draggedPart);
   event.dataTransfer.effectAllowed = "move";
 });
 
 exhibit.addEventListener("dragover", event => {
-  if (draggedPart && event.target.closest("[data-slot]")) {
-    event.preventDefault();
+  const slot = event.target.closest(".room4 .socket.dropzone");
+  if (!draggedPart || !slot) return;
+  event.preventDefault();
+  if (dragHoverSlot && dragHoverSlot !== slot) {
+    dragHoverSlot.classList.remove("drag-over");
+  }
+  dragHoverSlot = slot;
+  slot.classList.add("drag-over");
+});
+
+exhibit.addEventListener("dragleave", event => {
+  const slot = event.target.closest(".room4 .socket.dropzone");
+  if (slot && !slot.contains(event.relatedTarget)) {
+    slot.classList.remove("drag-over");
+    if (dragHoverSlot === slot) dragHoverSlot = null;
   }
 });
 
 exhibit.addEventListener("drop", async event => {
-  const slot = event.target.closest("[data-slot]");
+  const slot = event.target.closest(".room4 .socket.dropzone");
   if (!slot || !draggedPart || busy) return;
 
   event.preventDefault();
   const piece = draggedPart;
   const slotIndex = slot.dataset.slot;
   draggedPart = null;
-
-  if (await visit(piece)) {
-    const selection = exhibit.querySelector(".room4 .station small");
-    if (selection?.textContent === "Encaixe") {
-      await visit("pick/" + slotIndex);
-    }
-  }
+  dragHoverSlot = null;
+  setDragTargets(false);
+  await dropPartOnSlot(piece, slotIndex);
 });
 
 exhibit.addEventListener("dragend", () => {
   draggedPart = null;
+  dragHoverSlot = null;
+  exhibit.querySelector(".dragging")?.classList.remove("dragging");
+  setDragTargets(false);
+});
+
+let touchPart = null;
+let touchGhost = null;
+let touchMoved = false;
+
+exhibit.addEventListener(
+  "touchstart",
+  event => {
+    const part = event.target.closest(".room4 .micro-part[draggable=true]");
+    if (!part || event.touches.length !== 1) return;
+    touchPart = part;
+    touchMoved = false;
+  },
+  { passive: true },
+);
+
+exhibit.addEventListener(
+  "touchmove",
+  event => {
+    if (!touchPart || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    if (!touchMoved) {
+      touchMoved = true;
+      setDragTargets(true);
+      touchPart.classList.add("dragging");
+      touchGhost = touchPart.cloneNode(true);
+      touchGhost.className = "touch-ghost";
+      document.body.append(touchGhost);
+    }
+    event.preventDefault();
+    touchGhost.style.left = touch.clientX + "px";
+    touchGhost.style.top = touch.clientY + "px";
+    const under = document.elementFromPoint(touch.clientX, touch.clientY);
+    const slot = under?.closest(".room4 .socket.dropzone");
+    if (dragHoverSlot && dragHoverSlot !== slot) {
+      dragHoverSlot.classList.remove("drag-over");
+    }
+    dragHoverSlot = slot || null;
+    slot?.classList.add("drag-over");
+  },
+  { passive: false },
+);
+
+exhibit.addEventListener("touchend", async event => {
+  if (!touchPart) return;
+  const partCmd = touchPart.dataset.act;
+  const wasDrag = touchMoved;
+  const slot = dragHoverSlot;
+  touchPart.classList.remove("dragging");
+  touchGhost?.remove();
+  touchPart = null;
+  touchGhost = null;
+  touchMoved = false;
+  dragHoverSlot = null;
+  setDragTargets(false);
+  if (wasDrag && slot) {
+    event.preventDefault();
+    await dropPartOnSlot(partCmd, slot.dataset.slot);
+  }
 });
 
 exhibit.addEventListener(

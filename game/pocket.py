@@ -123,19 +123,54 @@ def field(room,s):
             view=rail([target("pick/0","chip","Integrar","Reunir os 4 módulos")])
         else:
             view=rail(target(f"pick/{i}","transistor" if bit else "valvula",f"Módulo {i+1}","Transistor" if bit else "Válvula") for i,bit in enumerate(s["modules"]))
-        guide=f'Módulos atualizados: {n}/4. Espaço: {12-2*n}/12 · Consumo: {16-3*n}/16 (escala ilustrativa).'
+        guide=f'Módulos atualizados: {n}/4. Espaço: {12-2*n}/12 · Consumo: {16-3*n}/16.'
     elif room==4:
         icons=["chip","ram","teclado","monitor"]
         held=s["hand"]
-        installed=''.join(f'<span data-slot="{pos}" class="socket {"filled" if part in s["parts"] else ""}">{sprite(icons[part]) if part in s["parts"] else "◇"}<small>{SLOTS[part]}</small></span>' for pos,part in enumerate(SLOT_ORDER))
-        view='<div class="sockets">'+installed+'</div>'
+        slots_html=[]
+        for pos,part in enumerate(SLOT_ORDER):
+            if part in s["parts"]:
+                slots_html.append(
+                    f'<div data-slot="{pos}" class="socket filled">'
+                    f'{sprite(icons[part])}<b>{PARTS[part]}</b><small>{SLOTS[part]}</small></div>'
+                )
+            else:
+                ready = " ready" if held is not None else ""
+                aria = f"Encaixe {SLOTS[part]}, vazio" + (f". Soltar {PARTS[held]} aqui" if held is not None else "")
+                slots_html.append(
+                    f'<button data-slot="{pos}" data-act="pick/{4 + pos}" class="socket dropzone{ready}" '
+                    f'aria-label="{escape(aria, quote=True)}">'
+                    f'<span class="slot-mark" aria-hidden="true">+</span><b>{SLOTS[part]}</b>'
+                    f'<small>{"Soltar aqui" if held is not None else "Vazio"}</small></button>'
+                )
+        view=(f'<div class="micro-board"><small class="micro-label">PLACA-MÃE · ENCAIXES</small>'
+              f'<div class="sockets">{"".join(slots_html)}</div></div>')
         if len(s["parts"])==4:
-            view+=rail([target("pick/0","terminal","Ligar micro","Acionar a fonte")])
-        elif held is None:
-            view+=rail(target(f"pick/{i}",icon,PARTS[i],"Instalado" if i in s["parts"] else "Prateleira") for i,icon in enumerate(icons))
+            view+=f'<div class="micro-power-wrap"><button class="micro-power" data-act="pick/0">{sprite("terminal")}<span>⏻ Ligar o micro</span></button></div>'
+            guide="Todas as quatro peças estão encaixadas! Clique em Ligar o micro para iniciar."
         else:
-            view+=rail(target(f"pick/{pos}","terminal",SLOTS[part],"Encaixe") for pos,part in enumerate(SLOT_ORDER))
-        guide="Escolha uma peça e depois seu encaixe, ou arraste a peça até ele." if held is None else f'Em mãos: {PARTS[held]}. Procure o encaixe correspondente.'
+            cards=[]
+            for i,icon in enumerate(icons):
+                installed_part = i in s["parts"]
+                if installed_part:
+                    cards.append(
+                        f'<div class="station micro-part installed">{sprite(icon)}'
+                        f'<b>{PARTS[i]}</b><small>✓ Instalado</small></div>'
+                    )
+                else:
+                    cls = "micro-part holding" if held == i else "micro-part"
+                    detail = "Selecionada" if held == i else "Arrastar ✥"
+                    cards.append(
+                        f'<button class="station {cls}" draggable="true" data-part="{i}" data-act="pick/{i}">'
+                        f'{sprite(icon)}<b>{PARTS[i]}</b><small>{detail}</small></button>'
+                    )
+            view+=(f'<div class="micro-shelf"><small class="micro-label">PRATELEIRA DE PEÇAS · ARRASTE ATÉ O ENCAIXE</small>'
+                   f'<div class="stationrow">{"".join(cards)}</div></div>')
+            guide=(
+                f'{PARTS[held]} selecionado! Solte ou clique no encaixe certo na placa-mãe.'
+                if held is not None
+                else "Arraste cada peça da prateleira até o encaixe correspondente na placa-mãe (ou clique na peça e depois no encaixe)."
+            )
     elif room==6:
         view=pipe_board(s)
         guide="Cada toque gira um cabo 90°. Siga a linha acesa desde o PC de origem. Quando alcançar o PC de destino, teste a conexão."

@@ -90,7 +90,6 @@ def result_board(room_number, state):
             '<div class="looms"><section><h3>Modelo</h3>'
             f"{grid(PATTERN)}</section><section><h3>Seu cartão</h3>"
             f'{grid(state["cells"])}</section></div>'
-            "<p>● furo aberto &nbsp; · posição fechada</p>"
         )
 
     if room_number == 2:
@@ -143,7 +142,6 @@ def result_board(room_number, state):
             f"{initial}</section><section>"
             f'<h3>Agora · {"1 chip" if state["chip"] else str(module_count) + " transistores"}</h3>'
             f"{current}</section></div>"
-            "<p>Escala ilustrativa de tamanho e consumo.</p>"
         )
 
     if room_number == 4:
@@ -237,11 +235,7 @@ def render(visit):
             )
         )
     elif page == "map":
-        body = (
-            tag(f"Visita · {stamp_count}/{len(ROOMS)} selos")
-            + "<h1>Corredor das invenções</h1>"
-            + room_map(visit)
-        )
+        body = "<h1>Corredor das invenções</h1>" + room_map(visit)
     elif page == "settings":
         body = (
             tag("Preferências da visita")
@@ -382,7 +376,7 @@ def render(visit):
             + button("stamp", "Carimbar selo", css_class="primary")
         )
 
-    if visit["hint"]:
+    if visit["hint"] and page in ("game", "map", "home"):
         mistake = page == "game" and visit.get("mistake")
         style = "hint mistake" if mistake else "hint"
         prefix = "<strong>Tente de novo.</strong> " if mistake else ""

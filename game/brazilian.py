@@ -49,11 +49,10 @@ def play(kind, state, index):
         state["stage"] += 1
         if state["stage"] == 3:
             return True, "Três operações concluídas. O painel representou o resultado em binário!", False
-        if state["stage"] == 1:
-            state["bits"] = bits_for(TARGETS[1] ^ (128 | 16 | 2))
-            return False, "Agora corrija o registrador: três bits estão incorretos.", False
         state["bits"] = [0]*8
-        return False, "Último desafio: calcule a soma e ajuste as chaves sem os pesos visíveis.", False
+        if state["stage"] == 1:
+            return False, "Rodada 2/3: todas as chaves foram desligadas. Represente 137 em binário.", False
+        return False, "Último desafio: chaves desligadas! Calcule 93 + 110 e ajuste as chaves sem os pesos visíveis.", False
 
     mem = state["mem"]
     if len(mem) < len(PROGRAM_ORDER):
@@ -89,7 +88,7 @@ def play(kind, state, index):
 def guide(kind, state):
     if kind == 8:
         return ("Cada chave vale uma potência de dois. Acione as chaves até atingir o objetivo.",
-                "Três chaves estão incorretas. Compare o valor atual com o objetivo e corrija.",
+                "Todas as chaves começam desligadas. Combine os pesos para formar 137.",
                 "Calcule 93 + 110 e represente o resultado. Os pesos das chaves estão ocultos.")[min(state["stage"], 2)]
     slot = len(state["mem"])
     if slot < len(PROGRAM_ORDER):

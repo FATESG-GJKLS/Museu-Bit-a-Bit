@@ -58,6 +58,10 @@ def migrate(v):
             v["finished"].remove(5)
     if len(v["states"]) == 9:
         v["states"].append(initial(10))
+    if len(v["states"]) == 10 and "stage" not in v["states"][9]:
+        v["states"][9] = initial(10)
+        if 10 in v["finished"] and 10 not in v["stamps"]:
+            v["finished"].remove(10)
     if v["page"]=="guide" and "guide_from" not in v:
         v.update(page="intro",hint="")
     if v["page"]=="passport" or (v["page"]=="complete" and len(v["stamps"])<len(ROOMS)) or not unlocked(v,v["room"]):
@@ -150,4 +154,4 @@ def action(v,cmd):
         if done:
             if room not in v["finished"]:
                 v["finished"].append(room)
-            v.update(page="result",focus="learn")
+            v.update(page="result",focus="learn",hint="")

@@ -35,7 +35,7 @@ ROOMS = [
          (("1947","Uma equipe do Bell Labs demonstra o transistor."),("1951","O UNIVAC I começa a ser usado nos Estados Unidos."),("1958–1959","Kilby e Noyce desenvolvem versões do circuito integrado."),("1964","A família IBM System/360 oferece computadores compatíveis.")),
          "A replica of the first working transistor.jpg","Réplica do primeiro transistor de contato pontual."),
     Room("1961","O computador didático brasileiro","Painel binário do Zezinho",
-         "Acione as oito chaves, corrija o registrador e represente o resultado de uma soma.",
+         "Acione as oito chaves do painel para representar números e o resultado de uma soma em binário.",
          "Cada bit tem peso posicional. Chaves e lâmpadas ajudam a visualizar como um número é representado em binário.",
          (("1961","Estudantes do ITA constroem o computador didático Zezinho."),),
          "Instituto Tecnológico de Aeronáutica (ITA) main street.JPG", "Instituto Tecnológico de Aeronáutica (ITA), em São José dos Campos, onde o Zezinho foi construído em 1961."),
@@ -45,7 +45,7 @@ ROOMS = [
          (("1972","O Patinho Feio é apresentado na Escola Politécnica da USP, com memória de ferrite de 4 KB."),),
          "Antonio Hélio Guerra Vieira e o Computador Patinho Feio.jpg", "O professor Antonio Hélio Guerra Vieira ao lado do Patinho Feio na Poli-USP (1972)."),
     Room("1977","O computador pessoal","Monte seu Micro",
-         "Encontre quatro peças na prateleira, escolha seus encaixes e ligue o micro.",
+         "Arraste cada peça da prateleira até o encaixe certo na placa-mãe e ligue o micro.",
          "O processador executa instruções. A memória guarda dados em uso. Teclado e monitor permitem conversar com a máquina.",
          (("1971","O microprocessador Intel 4004 reúne a CPU em um chip."),("1977","Micros como o Apple II chegam às casas e escolas."),("1981","A IBM lança o PC que inspira uma família de compatíveis.")),
          "IBM PC 5150 (1).jpg","Um IBM PC 5150 em exposição."),
@@ -65,8 +65,8 @@ ROOMS = [
          (("2007","A Apple apresenta o iPhone, reunindo telefone, acesso à internet e música em um smartphone."),("Captura","A câmera converte a luz em sinais elétricos."),("Gravação","A memória flash mantém a foto mesmo com o aparelho desligado.")),
          "IPhone First Generation.jpg", "Primeira geração do iPhone (2007), marco dos smartphones modernos."),
     Room("2019","A fronteira dos qubits","Laboratório Quântico",
-         "Resfrie o criostato perto do zero absoluto, isole o ruído, coloque os qubits em superposição e faça a medição.",
-         "Enquanto um bit clássico vale 0 ou 1, um qubit combina estados em superposição — mas exige frio extremo e isolamento.",
+         "Prepare o ambiente do chip quântico, ative a superposição e faça a medição do resultado.",
+         "Enquanto um bit clássico vale 0 ou 1, um qubit combina estados em superposição — mas exige frio extremo.",
          (("1981","Richard Feynman propõe computadores baseados em mecânica quântica."),("2019","Processadores quânticos supercondutores demonstram cálculos especializados em segundos."),("Brasil","Grupos na USP, Unicamp, CBPF e SENAI CIMATEC pesquisam computação e comunicação quântica.")),
          "IBM Q system (Fraunhofer 2).jpg", "Refrigerador de diluição de um computador quântico supercondutor (IBM Q)."),
 ]
@@ -121,7 +121,7 @@ def choices(room,s):
         return ["Integrar em um chip"] if all(s["modules"]) else ["Módulo "+str(i+1) for i in range(4)]
     if room==4:
         if len(s["parts"])==4: return ["Ligar o micro"]
-        return [SLOTS[i] for i in SLOT_ORDER] if s["hand"] is not None else PARTS
+        return PARTS + [SLOTS[i] for i in SLOT_ORDER]
     if room==6: return [f"Girar cabo {cell+1}" for cell in network.CABLES] + ["Testar conexão"]
     if room==7: return PHONE
     if len(s["votes"]) == len(BALLOTS):
@@ -147,15 +147,24 @@ def play(room,s,index):
         if len(s["parts"])==4:
             s["on"]=True
             return True,"Micro ligado! O monitor exibe a mensagem de boas-vindas."
-        if s["hand"] is None:
-            if index in s["parts"]: return False,Mistake("Essa peça já está instalada. Escolha outra na prateleira.")
+        if index < 4:
+            if index in s["parts"]:
+                return False,Mistake("Essa peça já está instalada na placa-mãe. Escolha outra na prateleira.")
             s["hand"]=index
-            return False,f"Você pegou a peça: {PARTS[index]}. Escolha o encaixe."
+            return False,f"{PARTS[index]} selecionado. Arraste ou clique no encaixe certo na placa-mãe."
+        slot_pos = index - 4
+        target_part = SLOT_ORDER[slot_pos]
+        if target_part in s["parts"]:
+            return False,Mistake(f"O encaixe {SLOTS[target_part]} já está ocupado.")
+        if s["hand"] is None:
+            return False,Mistake("Primeiro arraste ou clique em uma peça da prateleira abaixo.")
         held=s["hand"]
-        if held!=SLOT_ORDER[index]: return False,Mistake(f"Confira a etiqueta. {PARTS[held]} se conecta em: {SLOTS[held]}.")
+        if held!=target_part:
+            s["hand"]=None
+            return False,Mistake(f"{PARTS[held]} não encaixa em {SLOTS[target_part]}. Procure: {SLOTS[held]}.")
         s["parts"].append(held)
         s["hand"]=None
-        return False,f"{PARTS[held]} instalado. "+("Já pode ligar o micro!" if len(s["parts"])==4 else "Escolha outra peça.")
+        return False,f"{PARTS[held]} encaixado em {SLOTS[held]}! "+("Todas as peças no lugar — agora ligue o micro!" if len(s["parts"])==4 else "Arraste a próxima peça.")
     if room==6:
         turns = s["turns"]
         if index < len(turns):
