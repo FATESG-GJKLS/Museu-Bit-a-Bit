@@ -5,7 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from .exhibits import CHECKS, HISTORY, PARTS, ROOMS, illustration, room_kind
-from . import brazilian, parallel
+from . import brazilian, robot
 from .model import PATTERN, TABLE
 from .pocket import field, room_map, sprite
 
@@ -60,7 +60,7 @@ def result_board(room_number, state):
     if room_number in (8, 9):
         return brazilian.board(room_number, state, True)
     if room_number == 10:
-        return parallel.board(state, True)
+        return robot.board(state, True)
 
     if room_number == 1:
 
@@ -196,10 +196,10 @@ def render(visit):
         total = len(ROOMS)
         if stamp_count == 0:
             cta = "▶ Jogar"
-            status_line = f"{total} salas jogáveis · 1804 — 2016"
+            status_line = f"{total} salas jogáveis · 1804 — 2020"
         elif stamp_count < total:
             cta = f"▶ Continuar ({stamp_count}/{total})"
-            status_line = f"{stamp_count} de {total} selos no passaporte · 1804 — 2016"
+            status_line = f"{stamp_count} de {total} selos no passaporte · 1804 — 2020"
         else:
             cta = f"▶ Revisitar ({total}/{total})"
             status_line = f"Passaporte completo · {total}/{total} selos ✓"
@@ -212,7 +212,7 @@ def render(visit):
             '<div class="title-overlay">'
             + tag("Museu Digital · História da computação")
             + "<h1>Museu Bit a Bit<span>.</span></h1>"
-            '<p class="title-tagline">Do tear de cartões aos chips de IA.</p>'
+            '<p class="title-tagline">Do tear de cartões aos robôs autônomos.</p>'
             '<div class="title-cta">'
             + button("map", cta, css_class="primary startbtn")
             + "</div>"
@@ -290,7 +290,7 @@ def render(visit):
             "Rede e roteadores",
             "Urna eletrônica",
             "Smartphone",
-            "Chip de IA",
+            "Robô autônomo",
         )
         journey = "".join(f"<li>{step}</li>" for step in milestones)
         body = (
@@ -300,7 +300,7 @@ def render(visit):
             f'<div class="dialog celebrate-dialog">{sprite("guia")}<section>'
             "<h2>Parabéns pela jornada!</h2>"
             "<p>Você percorreu mais de dois séculos da história do hardware, "
-            "do tear de cartões de 1804 aos chips paralelos de IA de 2016, e carimbou "
+            "do tear de cartões de 1804 aos robôs autônomos de 2020, e carimbou "
             "todas as dez salas do Museu Bit a Bit.</p>"
             f'<ol class="journey-strip" aria-label="Evolução do hardware percorrida">{journey}</ol>'
             "</section></div>"
@@ -312,7 +312,7 @@ def render(visit):
             "<p>Certificamos que</p>"
             '<strong id="cert-name-display" class="cert-recipient">Visitante do Museu</strong>'
             "<p>concluiu as dez oficinas interativas da exposição "
-            "<strong>História da Computação (1804–2016)</strong>, "
+            "<strong>História da Computação (1804–2020)</strong>, "
             "carimbando todos os selos do passaporte.</p>"
             "</div>"
             '<div class="passport-full" aria-label="Passaporte completo">'

@@ -92,10 +92,8 @@ def guide(kind, state):
                 "Calcule 93 + 110 e represente o resultado. Os pesos das chaves estão ocultos.")[min(state["stage"], 2)]
     slot = len(state["mem"])
     if slot < len(PROGRAM_ORDER):
-        return (f"Etapa de carga ({slot}/3): escolha qual trecho da fita perfurada vai para o endereço {slot:02} "
-                "para montar o programa 5 + 3.")
-    return (f'Etapa de execução ({state["pc"]}/3): acione o painel para executar a instrução '
-            f'apontada por PC {state["pc"]:02}.')
+        return f"Escolha a fita para o endereço {slot:02} (programa: 5 + 3)."
+    return f'Execute o passo PC {state["pc"]:02}.'
 
 
 def holes_markup(bits):
@@ -141,19 +139,19 @@ def board(kind, state, done=False):
             if not loading and not done and pc == addr:
                 cell_cls += " active"
             cells.append(
-                f'<div class="{cell_cls}"><small>END {addr:02}</small>'
+                f'<div class="{cell_cls}"><small>{addr:02}</small>'
                 f'<b>{escape(op)}</b>{holes_markup(bits)}</div>'
             )
         else:
             cell_cls = "pf-cell next" if loading and addr == len(mem) else "pf-cell"
-            cells.append(f'<div class="{cell_cls}"><small>END {addr:02}</small><b>— vazio —</b></div>')
+            cells.append(f'<div class="{cell_cls}"><small>{addr:02}</small><b>---</b></div>')
 
     data_cls = "pf-cell data saved" if out is not None else "pf-cell data"
     data_val = f"{out:02}" if out is not None else "00"
-    cells.append(f'<div class="{data_cls}"><small>END 03 · DADO</small><b>{data_val}</b><span>Resultado</span></div>')
+    cells.append(f'<div class="{data_cls}"><small>03 · SAÍDA</small><b>{data_val}</b></div>')
 
     pc_label = "FIM" if pc >= 3 else f"{pc:02}"
-    heading = "Programa concluído" if done else (f"Carregar fita {len(mem)}/3" if loading else f"Executar {pc}/3")
+    heading = "Pronto" if done else (f"Fita {len(mem)}/3" if loading else f"Passo {pc}/3")
 
     controls = ""
     if not done:
@@ -163,29 +161,29 @@ def board(kind, state, done=False):
             for i, (op, bits, desc) in enumerate(TAPE):
                 used = i in mem
                 cls = "pf-tape used" if used else "pf-tape"
-                status = "Carregada" if used else f"Gravar em END {slot:02}"
+                status = "Carregada" if used else f"Gravar em {slot:02}"
                 aria = f"{op}: {desc}. {status}."
                 tapes.append(
                     f'<button class="{cls}" data-act="pick/{i}" aria-label="{escape(aria, quote=True)}">'
-                    f'{holes_markup(bits)}<b>{escape(op)}</b><small>{escape(desc)}</small></button>'
+                    f'{holes_markup(bits)}<b>{escape(op)}</b></button>'
                 )
             controls = (
-                f'<div class="pf-tray"><small>LEITORA DE FITA PERFURADA · PRÓXIMO ENDEREÇO: END {slot:02}</small>'
+                f'<div class="pf-tray"><small>FITA → END {slot:02}</small>'
                 f'<div class="pf-tapes">{"".join(tapes)}</div></div>'
             )
         else:
             op = TAPE[mem[pc]][0]
             controls = (
                 f'<button class="br-confirm" data-act="pick/0">'
-                f'Executar passo (PC {pc:02} · {escape(op)})</button>'
+                f'▶ Executar PC {pc:02}</button>'
             )
 
     return (
-        f'<section class="br-console pf-panel"><div class="br-heading"><b>PATINHO FEIO — POLI USP</b>'
+        f'<section class="br-console pf-panel"><div class="br-heading"><b>PATINHO FEIO</b>'
         f'<span>{heading}</span></div>'
-        f'<div class="br-display"><small>REGISTRADORES DO PAINEL</small><div>'
-        f'<span>Contador (PC)<strong>{pc_label}</strong></span>'
-        f'<span>Acumulador (ACC)<strong>{acc}</strong></span></div></div>'
+        f'<div class="br-display"><div>'
+        f'<span>PC<strong>{pc_label}</strong></span>'
+        f'<span>ACC<strong>{acc}</strong></span></div></div>'
         f'<div class="pf-mem" aria-label="Memória de núcleos de ferrite">{"".join(cells)}</div>'
         f'{controls}</section>'
     )

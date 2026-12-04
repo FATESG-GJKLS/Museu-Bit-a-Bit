@@ -1603,229 +1603,251 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   }
 }
 
-.ai-chip {
-  background:#f4f3fc;
-  color:#1e2246;
-  border:2px solid #6b63b8;
+.rb-stage {
+  background:#eef4fb;
+  color:#192844;
+  border:2px solid #4e6b9c;
   border-radius:12px;
   padding:clamp(.65rem,2vw,1.1rem);
-  max-width:780px;
+  max-width:740px;
   margin:auto
 }
-.ai-head {
+.rb-head {
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:.5rem;
   flex-wrap:wrap;
-  margin-bottom:.75rem;
+  margin-bottom:.85rem;
   font-family:monospace
 }
-.ai-head span {
-  font-size:.85em;
-  color:#4f4994;
+.rb-head span {
+  font-size:.86em;
+  color:#385685;
   font-weight:700
 }
-.ai-compare {
+.rb-layout {
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-  gap:8px;
-  margin-bottom:.9rem
+  grid-template-columns:minmax(220px,300px) 1fr;
+  gap:16px;
+  align-items:start
 }
-.ai-stat {
-  background:#fff;
-  border:1.5px solid #c3c0e6;
-  border-radius:8px;
-  padding:.55rem .75rem;
-  font-family:monospace
-}
-.ai-stat span {
-  display:block;
-  font-size:.72rem;
-  color:#52587c
-}
-.ai-stat strong {
-  font-size:1.05rem;
-  color:#1f2447
-}
-.ai-stat.fast {
-  border-color:#268c64;
-  background:#ebfaf3
-}
-.ai-stat.fast strong {
-  color:#0c6b47
-}
-.ai-cores {
+.rb-grid {
   display:grid;
-  gap:10px;
-  margin-bottom:.95rem
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  padding:8px;
+  background:#d5e2f2;
+  border:2px solid #6b86b3;
+  border-radius:10px;
+  max-width:300px;
+  margin:auto;
+  width:100%
 }
-.ai-cores.cores-2 {
-  grid-template-columns:repeat(2,minmax(0,1fr))
+.rb-cell {
+  position:relative;
+  aspect-ratio:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:7px;
+  background:#fbfdff;
+  border:1.5px solid #9eb5d4
 }
-.ai-cores.cores-3 {
-  grid-template-columns:repeat(3,minmax(0,1fr))
+.rb-cell.wall {
+  background:repeating-linear-gradient(135deg,#4b5870 0 6px,#3a465c 6px 12px);
+  border-color:#283244;
+  color:#dce4f0
 }
-.ai-core {
+.rb-cell.wall.crash {
+  background:repeating-linear-gradient(135deg,#c94128 0 6px,#a52c16 6px 12px);
+  border:2px solid #7d1a08
+}
+.rb-wall {
+  font:700 .75rem/1 monospace;
+  opacity:.75
+}
+.rb-cell.path {
+  background:#dff4fc;
+  border-color:#5ba5c7
+}
+.rb-dot {
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#288db8;
+  box-shadow:0 0 0 3px #bae7f7
+}
+.rb-cell.goal {
+  background:#dff7ea;
+  border:2px solid #168557
+}
+.rb-dock {
   display:flex;
   flex-direction:column;
-  gap:7px;
+  align-items:center;
+  line-height:1;
+  font-size:1.3rem;
+  color:#0e6e46
+}
+.rb-dock small {
+  font:700 .58rem/1 monospace;
+  margin-top:2px;
+  letter-spacing:.04em
+}
+.rb-cell.has-bot {
+  background:#e6f0ff;
+  border:2px solid #2b5cb0
+}
+.rb-cell.bumped {
+  background:#ffe9e3;
+  border:2px solid #c43c23
+}
+.rb-bot {
+  width:78%;
+  height:78%;
+  object-fit:contain;
+  image-rendering:pixelated
+}
+.rb-goal-tag {
+  position:absolute;
+  top:2px;
+  right:3px;
+  font-size:.82rem;
+  line-height:1
+}
+.rb-panel {
+  display:flex;
+  flex-direction:column;
+  gap:12px
+}
+.rb-queue-box {
   background:#fff;
-  border:2px solid #8a83cc;
+  border:1.5px solid #9db4d6;
   border-radius:10px;
   padding:10px
 }
-.ai-core.ready,.ai-core.drop-active {
-  border-style:dashed;
-  border-color:#c8641c;
-  background:#fffbf0
-}
-.ai-core.drag-over {
-  border-style:solid;
-  border-color:#a53f22;
-  background:#ffefc9
-}
-.ai-core.balanced {
-  border-color:#158056;
-  background:#ecfbf3
-}
-.ai-core.over {
-  border-color:#c43c23;
-  background:#fff0ec
-}
-.ai-core-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:6px;
-  font:700 .84rem/1.2 monospace
-}
-.ai-meter {
-  height:10px;
-  border-radius:99px;
-  background:#e1e0f2;
-  overflow:hidden
-}
-.ai-meter i {
+.rb-queue-box>small {
   display:block;
-  height:100%;
-  background:#5c52b8;
-  transition:width .2s ease-out
+  font:700 .74rem/1.2 monospace;
+  color:#3c5680;
+  margin-bottom:7px
 }
-.ai-core.balanced .ai-meter i {
-  background:#158056
-}
-.ai-core.over .ai-meter i {
-  background:#c43c23
-}
-.ai-core-items {
+.rb-queue {
   display:flex;
   flex-wrap:wrap;
-  gap:5px;
+  gap:6px;
   min-height:36px;
   align-items:center
 }
-.ai-core-items small {
-  color:#6c7391;
-  font-family:monospace
+.rb-step {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 9px;
+  border-radius:7px;
+  background:#e8f0fc;
+  border:1.5px solid #4e6b9c;
+  color:#192844;
+  font:700 .98rem/1 monospace
 }
-.ai-chiplet.in-core {
-  min-height:30px;
-  padding:3px 8px;
-  font-size:.78rem;
-  border-radius:99px;
-  background:#e9e7fb;
-  border:1.5px solid #6b63b8;
-  color:#1f2247
+.rb-step small {
+  font-size:.66rem;
+  color:#4e668e
 }
-.ai-chiplet.in-core:hover,.ai-chiplet.in-core.chosen {
-  background:#ffdfae;
-  border-color:#a53f22
+.rb-empty {
+  font-size:.85rem;
+  color:#526582
 }
-.ai-drop-btn {
-  margin-top:auto;
-  text-align:center;
-  min-height:36px;
-  padding:.35rem .6rem;
-  font-size:.82rem;
-  background:#eceafb;
-  border:1.5px solid #756cc2;
-  color:#242159
+.rb-pad {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:12px;
+  align-items:center
 }
-.ai-drop-btn:hover,.ai-drop-btn.chosen {
-  background:#564ab2;
-  color:#fff
-}
-.ai-tray {
-  background:#fff;
-  border:1.5px solid #c3c0e6;
-  border-radius:10px;
-  padding:10px
-}
-.ai-tray-label {
-  display:block;
-  font:700 .74rem/1.2 monospace;
-  color:#484287;
-  margin-bottom:8px
-}
-.ai-tasks {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
+.rb-dpad {
+  display:grid;
+  grid-template-columns:repeat(3,48px);
+  gap:5px;
   justify-content:center
 }
-.ai-task {
+.rb-dir {
+  min-height:46px;
+  min-width:48px;
+  padding:0;
+  text-align:center;
+  font:700 1.35rem/1 system-ui;
+  background:#fff;
+  color:#1b3158;
+  border:2px solid #4e6b9c;
+  border-radius:9px;
+  box-shadow:0 2px 0 #37507a
+}
+.rb-dir:hover,.rb-dir.chosen {
+  background:#ffdfae;
+  border-color:#a53f22;
+  color:#1b263d
+}
+.rb-actions {
   display:flex;
   flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  min-width:86px;
-  padding:8px 10px;
-  border:2px solid #564ab2;
-  border-radius:9px;
-  background:#f5f4ff;
-  color:#1d2048;
+  gap:8px
+}
+.rb-run {
+  width:100%;
   text-align:center;
-  cursor:grab;
-  touch-action:none
+  min-height:46px;
+  background:#0f7c52;
+  color:#fff;
+  border:2px solid #09593a;
+  border-radius:9px;
+  font-size:.98rem;
+  box-shadow:0 2px 0 #08472e
 }
-.ai-task strong {
-  font:700 1.25rem/1 monospace;
-  color:#493da8
+.rb-run:hover,.rb-run.chosen {
+  background:#139463;
+  color:#fff
 }
-.ai-task span {
-  font-size:.8rem;
-  font-weight:700
+.rb-subactions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px
 }
-.ai-task small {
-  font-size:.66rem;
-  font-weight:400;
-  color:#565d7d
+.rb-tool {
+  text-align:center;
+  min-height:40px;
+  padding:.35rem .5rem;
+  font-size:.84rem;
+  background:#fff;
+  color:#253754;
+  border:1.5px solid #869cc0;
+  border-radius:8px
 }
-.ai-task.holding,.ai-task:hover,.ai-task.chosen {
-  background:#ffdfae;
-  border-color:#a53f22
+.rb-tool:hover,.rb-tool.chosen {
+  background:#e6eef9;
+  border-color:#3a5685
 }
-.ai-task.dragging {
-  opacity:.4
-}
-.ai-tray-empty {
-  margin:0;
-  font-size:.86rem;
-  color:#47506e
-}
-.ai-summary {
+.rb-done {
+  margin-top:12px;
   padding:.7rem .85rem;
   border-radius:8px;
-  background:#ebfaf3;
-  border:1.5px solid #268c64;
-  color:#0e4f35;
+  background:#dff7ea;
+  border:1.5px solid #168557;
+  color:#0c4d32;
   font-weight:700;
-  font-size:.9rem
+  font-size:.92rem;
+  text-align:center
 }
 @media(max-width:650px) {
-  .ai-cores.cores-2,.ai-cores.cores-3 {
+  .rb-layout {
     grid-template-columns:1fr
+  }
+  .rb-pad {
+    grid-template-columns:1fr;
+    justify-items:center
+  }
+  .rb-actions {
+    width:100%
   }
 }
 
@@ -1844,16 +1866,16 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .map-banner,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .ai-chip,:root.contrast .ai-stat,:root.contrast .ai-core,:root.contrast .ai-tray,:root.contrast .ai-task,:root.contrast .ai-drop-btn,:root.contrast .ai-chiplet,:root.contrast .ai-summary {
+:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .map-banner,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .rb-stage,:root.contrast .rb-grid,:root.contrast .rb-cell,:root.contrast .rb-queue-box,:root.contrast .rb-step,:root.contrast .rb-dir,:root.contrast .rb-tool,:root.contrast .rb-done {
   background:#fff;
   color:#000;
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .celebrate-dialog h2,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .map-banner h1,:root.contrast .map-banner-mark,:root.contrast .ai-head span,:root.contrast .ai-stat span,:root.contrast .ai-stat strong,:root.contrast .ai-tray-label,:root.contrast .ai-task strong,:root.contrast .ai-task small {
+:root.contrast .celebrate-dialog h2,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .map-banner h1,:root.contrast .map-banner-mark,:root.contrast .rb-head span,:root.contrast .rb-queue-box>small,:root.contrast .rb-empty,:root.contrast .rb-dock,:root.contrast .rb-step small {
   color:#000
 }
-:root.contrast .stamp-head b,:root.contrast .corridor-complete-btn,:root.contrast .printbtn,:root.contrast .micro-power {
+:root.contrast .stamp-head b,:root.contrast .corridor-complete-btn,:root.contrast .printbtn,:root.contrast .micro-power,:root.contrast .rb-run,:root.contrast .rb-cell.wall {
   background:#000;
   color:#fff;
   border-color:#000
@@ -1884,7 +1906,7 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 :root.contrast .pf-cell small,:root.contrast .pf-cell span,:root.contrast .br-console .pf-tape small {
   color:#000
 }
-:root.contrast .br-console button.chosen,:root.contrast .br-console button:focus-visible,:root.contrast .ai-chip button.chosen,:root.contrast .ai-chip button:focus-visible {
+:root.contrast .br-console button.chosen,:root.contrast .br-console button:focus-visible,:root.contrast .rb-stage button.chosen,:root.contrast .rb-stage button:focus-visible {
   outline:3px solid #ff8000
 }
 

@@ -199,7 +199,7 @@ let draggedPart = null;
 let dragHoverSlot = null;
 
 function setDragTargets(active) {
-  for (const zone of exhibit.querySelectorAll(".room4 .socket.dropzone, .room10 .ai-core")) {
+  for (const zone of exhibit.querySelectorAll(".room4 .socket.dropzone")) {
     zone.classList.toggle("drop-active", active);
     if (!active) zone.classList.remove("drag-over");
   }
@@ -207,10 +207,7 @@ function setDragTargets(active) {
 
 async function dropOnTarget(partCmd, targetEl) {
   if (!partCmd || !targetEl || busy) return;
-  let targetCmd = targetEl.dataset.act;
-  if (!targetCmd) {
-    targetCmd = targetEl.querySelector(".ai-drop-btn")?.dataset.act;
-  }
+  const targetCmd = targetEl.dataset.act;
   if (!targetCmd) return;
   if (await visit(partCmd)) {
     await visit(targetCmd);
@@ -218,7 +215,7 @@ async function dropOnTarget(partCmd, targetEl) {
 }
 
 exhibit.addEventListener("dragstart", event => {
-  const part = event.target.closest(".room4 .micro-part[draggable=true], .room10 .ai-task[draggable=true]");
+  const part = event.target.closest(".room4 .micro-part[draggable=true]");
   if (!part) return;
 
   draggedPart = part.dataset.act;
@@ -229,7 +226,7 @@ exhibit.addEventListener("dragstart", event => {
 });
 
 exhibit.addEventListener("dragover", event => {
-  const slot = event.target.closest(".room4 .socket.dropzone, .room10 .ai-core");
+  const slot = event.target.closest(".room4 .socket.dropzone");
   if (!draggedPart || !slot) return;
   event.preventDefault();
   if (dragHoverSlot && dragHoverSlot !== slot) {
@@ -240,7 +237,7 @@ exhibit.addEventListener("dragover", event => {
 });
 
 exhibit.addEventListener("dragleave", event => {
-  const slot = event.target.closest(".room4 .socket.dropzone, .room10 .ai-core");
+  const slot = event.target.closest(".room4 .socket.dropzone");
   if (slot && !slot.contains(event.relatedTarget)) {
     slot.classList.remove("drag-over");
     if (dragHoverSlot === slot) dragHoverSlot = null;
@@ -248,7 +245,7 @@ exhibit.addEventListener("dragleave", event => {
 });
 
 exhibit.addEventListener("drop", async event => {
-  const slot = event.target.closest(".room4 .socket.dropzone, .room10 .ai-core");
+  const slot = event.target.closest(".room4 .socket.dropzone");
   if (!slot || !draggedPart || busy) return;
 
   event.preventDefault();
@@ -273,7 +270,7 @@ let touchMoved = false;
 exhibit.addEventListener(
   "touchstart",
   event => {
-    const part = event.target.closest(".room4 .micro-part[draggable=true], .room10 .ai-task[draggable=true]");
+    const part = event.target.closest(".room4 .micro-part[draggable=true]");
     if (!part || event.touches.length !== 1) return;
     touchPart = part;
     touchMoved = false;
@@ -298,7 +295,7 @@ exhibit.addEventListener(
     touchGhost.style.left = touch.clientX + "px";
     touchGhost.style.top = touch.clientY + "px";
     const under = document.elementFromPoint(touch.clientX, touch.clientY);
-    const slot = under?.closest(".room4 .socket.dropzone, .room10 .ai-core");
+    const slot = under?.closest(".room4 .socket.dropzone");
     if (dragHoverSlot && dragHoverSlot !== slot) {
       dragHoverSlot.classList.remove("drag-over");
     }

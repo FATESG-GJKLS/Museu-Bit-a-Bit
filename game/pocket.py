@@ -3,7 +3,7 @@ from html import escape
 from .exhibits import illustration, PARTS, SLOTS, SLOT_ORDER, BALLOTS, CHECKS, PHONE, choices
 from .model import PATTERN, PANEL_NAMES, Eniac
 from .visit import unlocked
-from . import network, brazilian, parallel
+from . import network, brazilian, robot
 
 def sprite(key,alt=""):
     return f'<img class="spr" src="/assets/pocket/{key}.png" alt="{alt}" draggable="false">'
@@ -60,7 +60,7 @@ def room_map(v):
         f'<div class="runner">{sprite("visitante")}</div></div>'
         '<div class="corridor-footer">'
         '<span class="corridor-legend"><i class="dot earned" aria-hidden="true">✓</i>Concluída <i class="dot next" aria-hidden="true">▶</i>Próxima <i class="dot locked" aria-hidden="true"></i>Trancada</span>'
-        '<p>Carimbe o selo de cada sala para abrir a próxima.</p></div></section></div>'
+        '</div></section></div>'
     )
 
 def rail(buttons):
@@ -96,7 +96,7 @@ def field(room,s):
     if room in (8, 9):
         return f'<div class="lcd room{room}">{brazilian.board(room, s)}</div><p class="readout">{brazilian.guide(room, s)}</p>'
     if room == 10:
-        return f'<div class="lcd room10">{parallel.board(s)}</div><p class="readout">{parallel.guide(s)}</p>'
+        return f'<div class="lcd room10">{robot.board(s)}</div><p class="readout">{robot.guide(s)}</p>'
     if room==1:
         rows=[]
         targets=[]
