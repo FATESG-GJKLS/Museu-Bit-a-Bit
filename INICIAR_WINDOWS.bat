@@ -2,7 +2,6 @@
 setlocal
 cd /d "%~dp0"
 title Museu Bit a Bit
-set "PYGAME_HIDE_SUPPORT_PROMPT=1"
 
 if not exist "runtime\win64\python.exe" goto incomplete_package
 if not exist "runtime\win64\python312.dll" goto incomplete_package

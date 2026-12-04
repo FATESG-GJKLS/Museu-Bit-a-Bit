@@ -1,6 +1,6 @@
 """Uma visita independente por navegador. As ações alteram apenas o estado em Python."""
 from .exhibits import ROOMS, ROOM_ORDER, room_kind, Mistake, initial, choices, play
-from .model import Eniac, Loom, PATTERN, TASKS
+from .model import Eniac, Loom
 
 def fresh(room):
     if room==1: return Loom().export()

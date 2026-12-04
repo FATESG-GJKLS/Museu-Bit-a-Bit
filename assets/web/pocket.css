@@ -23,24 +23,7 @@ h1 {
 button,.work,.hint,dl,.photo {
   border-radius:2px
 }
-.heroart {
-  padding:0;
-  background:#173125;
-  border:6px solid var(--ink);
-  box-shadow:5px 5px 0 var(--edge)
-}
-.heroart .title-scene {
-  width:100%;
-  height:auto;
-  max-width:none;
-  max-height:none;
-  display:block;
-  image-rendering:pixelated
-}
-.hero h1 {
-  font:900 clamp(3rem,8vw,6rem)/.95 monospace
-}
-.hero .primary,.primary {
+.primary {
   box-shadow:3px 3px 0 var(--edge)
 }
 .spr {
@@ -274,12 +257,6 @@ button,.work,.hint,dl,.photo {
   outline:4px dashed #000
 }
 @media(max-width:650px) {
-  .heroart {
-    max-width:100%
-  }
-  .hero {
-    gap:1rem
-  }
   .dialog {
     gap:.55rem;
     padding:.75rem
@@ -296,10 +273,6 @@ button,.work,.hint,dl,.photo {
   }
   .lcd {
     padding:8px
-  }
-  .heroart .title-scene {
-    max-height:230px;
-    object-fit:cover
   }
 }
 .corridor {

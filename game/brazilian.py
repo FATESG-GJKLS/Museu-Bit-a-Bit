@@ -23,10 +23,6 @@ def value(bits):
     return sum(bit * weight for bit, weight in zip(bits, WEIGHTS))
 
 
-def bits_for(number):
-    return [int(bool(number & weight)) for weight in WEIGHTS]
-
-
 def choices(kind, state):
     if kind == 8:
         return [f"Chave {i+1}" for i in range(8)] + ["Confirmar registrador"]

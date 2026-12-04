@@ -36,9 +36,12 @@
         </span>
       </div>
       <div class="toolbar" role="group" aria-label="Controles do jogo">
-        <button id="prev" aria-label="Escolha anterior">←</button>
-        <button id="next" aria-label="Próxima escolha">→</button>
-        <button id="use"><b>A</b> Interagir <kbd>espaço</kbd></button>
+        <button id="prev" aria-label="Escolha anterior" title="Escolha anterior (←)">←</button>
+        <button id="next" aria-label="Próxima escolha" title="Próxima escolha (→)">→</button>
+        <button id="use" aria-label="Interagir (tecla Espaço ou A)" title="Atalho: Espaço ou A">
+          <span>Interagir</span>
+          <span class="key-hints" aria-hidden="true"><kbd>Espaço</kbd><i>ou</i><kbd>A</kbd></span>
+        </button>
         <button
           id="gear"
           aria-label="Configurações"

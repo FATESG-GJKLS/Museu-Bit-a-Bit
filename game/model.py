@@ -25,9 +25,6 @@ class Loom:
     def complete(self):
         return all(self.woven)
 
-    def move(self, direction):
-        self.cursor = (self.cursor + direction) % (ROWS * COLS + 1)
-
     def interact(self):
         if self.cursor == ROWS * COLS:
             return "back", "Seu cartão fica guardado. Volte quando quiser."
@@ -100,9 +97,6 @@ class Eniac:
     def task(self):
         return TASKS[min(self.step, len(TASKS) - 1)]
 
-    def move(self, direction):
-        self.station = (self.station + direction) % 6
-
     def interact(self):
         if self.station == 5:
             return "back", "A máquina espera por você. Seu trabalho está guardado."
@@ -150,12 +144,11 @@ class Eniac:
 
 
 class Storage:
-    """Gravação atômica; dados inválidos nunca impedem a visita."""
+    """Diretório de dados e leitura de visitas herdadas."""
     def __init__(self, directory=None):
         self.directory = Path(directory or os.environ.get("MUSEU_BIT_A_BIT_DATA") or
                               Path.home() / ".museu_bit_a_bit")
         self.path = self.directory / "visita.json"
-        self.error = ""
 
     def load(self):
         try:
@@ -163,15 +156,3 @@ class Storage:
             return data if isinstance(data, dict) else {}
         except (OSError, ValueError):
             return {}
-
-    def save(self, data):
-        try:
-            self.directory.mkdir(parents=True, exist_ok=True)
-            temporary = self.path.with_suffix(".tmp")
-            temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-            temporary.replace(self.path)
-            self.error = ""
-            return True
-        except OSError:
-            self.error = "Não foi possível salvar. A visita continua nesta sessão."
-            return False

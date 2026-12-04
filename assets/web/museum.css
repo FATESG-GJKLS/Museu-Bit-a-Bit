@@ -102,12 +102,37 @@ header {
   border-radius:8px
 }
 .toolbar #use {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 11px;
   background:#f6bd79;
   color:#192744;
-  border-color:#f6bd79
+  border:2px solid #f6bd79
+}
+.toolbar .key-hints {
+  display:inline-flex;
+  align-items:center;
+  gap:4px
+}
+.toolbar .key-hints i {
+  font-style:normal;
+  font-size:.72rem;
+  font-weight:600;
+  opacity:.82
 }
 .toolbar kbd {
-  color:#523920
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:22px;
+  padding:2px 6px;
+  font:700 .72rem/1.1 monospace;
+  color:#fff;
+  background:#192744;
+  border:1px solid #0b1426;
+  border-radius:5px;
+  box-shadow:0 2px 0 #0b1426
 }
 #selection {
   grid-column:2;
@@ -127,7 +152,7 @@ main {
   max-width:min(1480px,98vw);
   padding:14px 10px 24px
 }
-h1,.hero h1 {
+h1 {
   font-family:Georgia,serif;
   text-transform:none;
   letter-spacing:-.045em
@@ -157,7 +182,10 @@ h1,.hero h1 {
   border-color:#f1f1f1
 }
 [data-page=home] .toolbar kbd {
-  color:#444
+  background:#141414;
+  color:#fff;
+  border-color:#000;
+  box-shadow:0 2px 0 #000
 }
 .title-screen {
   max-width:960px;
@@ -784,6 +812,9 @@ button {
     width:1px;
     height:1px;
     clip-path:inset(50%)
+  }
+  .toolbar .key-hints {
+    display:none
   }
   .toolbar button {
     padding:4px 7px;
@@ -1986,17 +2017,6 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   background:#e6eef9;
   border-color:#3a5685
 }
-.rb-done {
-  margin-top:12px;
-  padding:.7rem .85rem;
-  border-radius:8px;
-  background:#dff7ea;
-  border:1.5px solid #168557;
-  color:#0c4d32;
-  font-weight:700;
-  font-size:.92rem;
-  text-align:center
-}
 @media(max-width:650px) {
   .rb-layout {
     grid-template-columns:1fr
@@ -2025,7 +2045,7 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .map-banner,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .selfie-card,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .rb-stage,:root.contrast .rb-grid,:root.contrast .rb-cell,:root.contrast .rb-queue-box,:root.contrast .rb-step,:root.contrast .rb-dir,:root.contrast .rb-tool,:root.contrast .rb-done {
+:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .map-banner,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .selfie-card,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .rb-stage,:root.contrast .rb-grid,:root.contrast .rb-cell,:root.contrast .rb-queue-box,:root.contrast .rb-step,:root.contrast .rb-dir,:root.contrast .rb-tool {
   background:#fff;
   color:#000;
   border-color:#000;
@@ -2040,10 +2060,16 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 :root.contrast .rb-dock-ico .rb-dock-bar {
   fill:#000
 }
-:root.contrast .stamp-head b,:root.contrast .corridor-complete-btn,:root.contrast .printbtn,:root.contrast .micro-power,:root.contrast .rb-run,:root.contrast .rb-cell.wall {
+:root.contrast .stamp-head b,:root.contrast .corridor-complete-btn,:root.contrast .printbtn,:root.contrast .micro-power,:root.contrast .rb-run,:root.contrast .rb-cell.wall,:root.contrast .toolbar kbd {
   background:#000;
   color:#fff;
-  border-color:#000
+  border-color:#000;
+  box-shadow:none
+}
+:root.contrast .toolbar #use {
+  background:#fff;
+  color:#000;
+  border-color:#fff
 }
 :root.contrast .corridor .station.nextroom {
   background:#fff;
