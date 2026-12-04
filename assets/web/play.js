@@ -101,6 +101,7 @@ async function visit(command) {
     const data = await response.json();
     const changed = page !== data.page;
     page = data.page;
+    document.documentElement.dataset.page = data.page;
     document.documentElement.dataset.era = data.era;
 
     if (command === "erase" && data.page === "home") {

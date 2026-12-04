@@ -5,7 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from .exhibits import CHECKS, HISTORY, PARTS, ROOMS, illustration, room_kind
-from . import brazilian
+from . import brazilian, quantum
 from .model import PATTERN, TABLE
 from .pocket import field, room_map, sprite
 
@@ -59,6 +59,8 @@ def photo(file_name, caption, room_number):
 def result_board(room_number, state):
     if room_number in (8, 9):
         return brazilian.board(room_number, state, True)
+    if room_number == 10:
+        return quantum.board(state, True)
 
     if room_number == 1:
 
@@ -195,44 +197,31 @@ def render(visit):
     if page == "home":
         total = len(ROOMS)
         if stamp_count == 0:
-            cta = "Entrar no museu →"
-            progress_note = "Entrada gratuita · 9 salas interativas"
+            cta = "▶ Jogar"
+            status_line = f"{total} salas jogáveis · 1804 — 2019"
         elif stamp_count < total:
-            cta = "Continuar visita →"
-            progress_note = f"Visita em andamento · {stamp_count}/{total} selos"
+            cta = f"▶ Continuar ({stamp_count}/{total})"
+            status_line = f"{stamp_count} de {total} selos no passaporte · 1804 — 2019"
         else:
-            cta = "Revisitar o museu →"
-            progress_note = f"Visita completa · {total}/{total} selos ✓"
+            cta = f"▶ Revisitar ({total}/{total})"
+            status_line = f"Passaporte completo · {total}/{total} selos ✓"
 
-        years = "".join(
-            f'<li class="{"done" if i in visit["stamps"] else ""}">'
-            f'<b>{escape(item.era)}</b><span>{escape(item.game)}</span></li>'
-            for i, item in enumerate(ROOMS, 1)
-        )
         body = (
-            '<div class="hero"><div class="herocopy">'
-            + tag("Museu Digital · História da computação")
-            + "<h1>Museu<br>Bit a Bit<span>.</span></h1>"
-            '<p class="herolead">Do tear de cartões ao smartphone, descubra na prática o que muda '
-            "quando o hardware muda.</p>"
-            '<div class="herocta">'
-            + button("map", cta, css_class="primary")
-            + f'<span class="herostatus">{progress_note}</span>'
-            "</div>"
-            '</div><figure class="heroart">'
+            '<section class="title-screen">'
+            '<div class="title-poster">'
             '<img class="title-scene" src="/assets/web/galeria.webp" '
             'alt="Galeria com tear, painéis de válvulas, micro de mesa e urna eletrônica.">'
-            "<figcaption>Acervo interativo · 1804–2007</figcaption>"
-            "</figure></div>"
-            '<section class="herofeatures" aria-label="Destaques da visita">'
-            '<article><strong>09 salas jogáveis</strong>'
-            "<p>Opere o tear, ligue cabos no ENIAC, programe o Zezinho e o Patinho Feio, monte um micro e explore redes e sensores.</p></article>"
-            '<article><strong>No seu ritmo</strong>'
-            "<p>Sem cronômetro ou derrota: cada erro vira uma dica para descobrir como cada máquina funciona.</p></article>"
-            '<article><strong>Passaporte vivo</strong>'
-            "<p>A cada selo carimbado, a ficha histórica abre a próxima sala e o visual do museu evolui de era em era.</p></article>"
+            '<div class="title-overlay">'
+            + tag("Museu Digital · História da computação")
+            + "<h1>Museu Bit a Bit<span>.</span></h1>"
+            '<p class="title-tagline">Do tear de cartões ao computador quântico.</p>'
+            '<div class="title-cta">'
+            + button("map", cta, css_class="primary startbtn")
+            + "</div>"
+            f'<span class="title-meta">{status_line}</span>'
+            "</div>"
+            "</div>"
             "</section>"
-            f'<ol class="herotimeline" aria-label="Linha do tempo das nove salas">{years}</ol>'
         )
     elif page == "guide":
         heading, importance, brazil = HISTORY[room_number - 1]
@@ -300,6 +289,7 @@ def render(visit):
             "Rede e roteadores",
             "Urna eletrônica",
             "Smartphone",
+            "Processador quântico",
         )
         journey = "".join(f"<li>{step}</li>" for step in milestones)
         body = (
@@ -309,8 +299,8 @@ def render(visit):
             f'<div class="dialog celebrate-dialog">{sprite("guia")}<section>'
             "<h2>Parabéns pela jornada!</h2>"
             "<p>Você percorreu mais de dois séculos da história do hardware, "
-            "do tear de cartões de 1804 ao smartphone de 2007, e carimbou "
-            "todas as nove salas do Museu Bit a Bit.</p>"
+            "do tear de cartões de 1804 ao processador quântico de 2019, e carimbou "
+            "todas as dez salas do Museu Bit a Bit.</p>"
             f'<ol class="journey-strip" aria-label="Evolução do hardware percorrida">{journey}</ol>'
             "</section></div>"
             "</section>"
@@ -320,8 +310,8 @@ def render(visit):
             "<h2>Certificado de Visita</h2>"
             "<p>Certificamos que</p>"
             '<strong id="cert-name-display" class="cert-recipient">Visitante do Museu</strong>'
-            "<p>concluiu as nove oficinas interativas da exposição "
-            "<strong>História da Computação (1804–2007)</strong>, "
+            "<p>concluiu as dez oficinas interativas da exposição "
+            "<strong>História da Computação (1804–2019)</strong>, "
             "carimbando todos os selos do passaporte.</p>"
             "</div>"
             '<div class="passport-full" aria-label="Passaporte completo">'
@@ -347,7 +337,7 @@ def render(visit):
     elif page == "reset":
         body = (
             "<h1>Reiniciar a visita?</h1>"
-            "<p>Você perderá os selos, o progresso das nove salas e "
+            "<p>Você perderá os selos, o progresso das dez salas e "
             "as preferências deste navegador.</p>"
             + '<div class="actionrow">'
             + button("cancel", "Manter minha visita")
@@ -359,14 +349,14 @@ def render(visit):
             f'<div class="intro">{art(room_number)}<div>{title}'
             f"<p>{room.mission}</p></div></div>"
         )
-        body += button(
+        intro_actions = button(
             "start",
             "Ver resultado" if room_number in visit["finished"] else "Jogar →",
             css_class="primary",
         )
-
         if room_number in visit["stamps"]:
-            body += button("replay", "Jogar de novo")
+            intro_actions += button("replay", "Jogar de novo", css_class="secondary")
+        body += f'<div class="actionrow intro-actions">{intro_actions}</div>'
     elif page in ("result", "game"):
         done = page == "result"
         state = visit["states"][room_number - 1]

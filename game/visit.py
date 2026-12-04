@@ -56,6 +56,8 @@ def migrate(v):
         v["states"][4] = initial(9)
         if 5 in v["finished"] and 5 not in v["stamps"]:
             v["finished"].remove(5)
+    if len(v["states"]) == 9:
+        v["states"].append(initial(10))
     if v["page"]=="guide" and "guide_from" not in v:
         v.update(page="intro",hint="")
     if v["page"]=="passport" or (v["page"]=="complete" and len(v["stamps"])<len(ROOMS)) or not unlocked(v,v["room"]):

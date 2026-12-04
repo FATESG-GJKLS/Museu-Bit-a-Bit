@@ -3,7 +3,7 @@ from html import escape
 from .exhibits import illustration, PARTS, SLOTS, SLOT_ORDER, BALLOTS, CHECKS, PHONE, choices
 from .model import PATTERN, PANEL_NAMES, Eniac
 from .visit import unlocked
-from . import network, brazilian
+from . import network, brazilian, quantum
 
 def sprite(key,alt=""):
     return f'<img class="spr" src="/assets/pocket/{key}.png" alt="{alt}" draggable="false">'
@@ -33,11 +33,18 @@ def room_map(v):
             f'<span class="door-frame" aria-hidden="true"><img src="{illustration(number)}" alt="" draggable="false"></span>'
             f'{sprite("porta")}<b>{number:02} · {badge}</b><small>{escape(room.game)}</small></button>'
         )
-        seals.append(
-            f'<li class="badgeitem {"earned" if earned else "empty"}">'
-            f'<img src="{illustration(number)}" alt="">'
-            f'<span>{escape(room.game)}<small>{escape(room.era)} · {status}</small></span></li>'
-        )
+        if earned:
+            seals.append(
+                f'<li class="badgeitem earned">'
+                f'<img src="{illustration(number)}" alt="">'
+                f'<span>{escape(room.game)}<small>{escape(room.era)} · ✓</small></span></li>'
+            )
+        else:
+            seals.append(
+                f'<li class="badgeitem empty" aria-label="Selo {number:02}: não conquistado">'
+                f'<span class="badge-slot" aria-hidden="true">?</span>'
+                f'<span>Selo {number:02}<small>A descobrir</small></span></li>'
+            )
     if next_room is not None:
         upcoming = ROOMS[next_room - 1]
         summary = f'<span>Próxima parada: <strong>{next_room:02} · {escape(upcoming.game)} ({escape(upcoming.era)})</strong></span>'
@@ -52,7 +59,7 @@ def room_map(v):
         f'<div class="walkmap"><div class="corridor">{"".join(doors)}</div>'
         f'<div class="runner">{sprite("visitante")}</div></div>'
         '<div class="corridor-footer">'
-        '<span class="corridor-legend"><i class="dot earned"></i>Concluída <i class="dot next"></i>Próxima <i class="dot locked"></i>Trancada</span>'
+        '<span class="corridor-legend"><i class="dot earned" aria-hidden="true">✓</i>Concluída <i class="dot next" aria-hidden="true">▶</i>Próxima <i class="dot locked" aria-hidden="true"></i>Trancada</span>'
         '<p>Carimbe o selo de cada sala para abrir a próxima.</p></div></section></div>'
     )
 
@@ -88,6 +95,8 @@ def pipe_board(state):
 def field(room,s):
     if room in (8, 9):
         return f'<div class="lcd room{room}">{brazilian.board(room, s)}</div><p class="readout">{brazilian.guide(room, s)}</p>'
+    if room == 10:
+        return f'<div class="lcd room10">{quantum.board(s)}</div><p class="readout">{quantum.guide(s)}</p>'
     if room==1:
         rows=[]
         targets=[]

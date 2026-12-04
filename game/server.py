@@ -123,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
             ),
             len(visit["states"]),
         )
-        payload["era"] = ("mono", "mono", "dmg", "dmg", "color", "color", "rede", "urna", "mobile")[
+        payload["era"] = ("mono", "mono", "dmg", "dmg", "color", "color", "rede", "urna", "mobile", "quantum")[
             era - 1
         ]
         payload["html"] = render(visit)

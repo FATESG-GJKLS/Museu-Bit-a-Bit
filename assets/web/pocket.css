@@ -68,7 +68,7 @@ button,.work,.hint,dl,.photo {
   width:max-content;
   min-width:100%;
   display:grid;
-  grid-template-columns:repeat(9,minmax(122px,1fr));
+  grid-template-columns:repeat(10,minmax(118px,1fr));
   align-items:stretch;
   padding:14px 12px 54px;
   background:repeating-linear-gradient(0deg,transparent 0 18px,#91a65f60 18px 20px),#dce7a5;
@@ -269,9 +269,6 @@ button,.work,.hint,dl,.photo {
   border:3px double var(--edge);
   padding:.55rem;
   background:var(--card)
-}
-.contrast .lcd,.contrast .walkmap {
-  filter:contrast(1.55)
 }
 .contrast .chosen {
   outline:4px dashed #000
