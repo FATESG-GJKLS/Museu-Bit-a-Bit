@@ -1727,8 +1727,9 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   max-width:740px;
   margin:auto
 }
-.shipment+.rb-stage {
-  margin-top:14px
+.rb-result-msg {
+  margin:14px auto 0;
+  max-width:740px
 }
 .rb-head {
   display:flex;

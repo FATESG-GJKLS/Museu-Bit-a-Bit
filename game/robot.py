@@ -206,11 +206,11 @@ def board(state, done=False):
 
     if done:
         return (
-            '<section class="shipment"><h3>Rota concluída</h3>'
-            "<p>O robô desviou dos obstáculos e alcançou a base de recarga nas três pistas.</p>"
-            "</section>"
             f'<section class="rb-stage"><div class="rb-head"><b>ROTA DO ROBÔ</b>'
             f'<span>{heading}</span></div>{grid_html}</section>'
+            '<section class="shipment rb-result-msg"><h3>Rota concluída</h3>'
+            "<p>O robô desviou dos obstáculos e alcançou a base de recarga nas três pistas.</p>"
+            "</section>"
         )
 
     queue = state["queue"]
