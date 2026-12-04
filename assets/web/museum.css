@@ -732,93 +732,22 @@ button {
     justify-self:end
   }
 }
-/* A direção de arte acompanha o primeiro selo ainda aberto (sem filtros sobre imagens). */
+/* A direção de arte acompanha o primeiro selo ainda aberto (salas 1 e 2 ficam 100% em P&B). */
 .corridor {
   grid-template-columns:repeat(10,minmax(118px,1fr));
   width:max-content;
   min-width:100%
 }
+html:not([data-era]) body,[data-era=mono] body {
+  filter:grayscale(1)
+}
 [data-era=mono] {
-  --paper:#eeece8;
-  --ink:#1b1b1b;
-  --dark:#1d1d1d;
-  --card:#fafafa;
-  --soft:#e0dfdc;
-  --edge:#595959;
-  --accent:#2b2b2b
+  --paper:#eeeae4;
+  --ink:#212121;
+  --dark:#232323
 }
 [data-era=mono] h1 {
   font-family:Georgia,serif
-}
-[data-era=mono] header {
-  border-bottom-color:#a8a8a8
-}
-[data-era=mono] .mark {
-  color:#e4e4e4
-}
-[data-era=mono] .toolbar #use {
-  background:#efefef;
-  color:#181818;
-  border-color:#efefef
-}
-[data-era=mono] .toolbar kbd {
-  color:#444
-}
-[data-era=mono] .lcd,[data-era=mono] .lcd.room1,[data-era=mono] .lcd.room2,[data-era=mono] .walkmap {
-  background:#ecebe8;
-  border-color:#5a5a5a;
-  color:#1b1b1b
-}
-[data-era=mono] .punch {
-  background:#f5f5f3;
-  border-color:#555;
-  color:#1a1a1a
-}
-[data-era=mono] .punch.punched {
-  background:#1d1d1d;
-  color:#f5f5f3
-}
-[data-era=mono] .thread {
-  background:#dcdbd7;
-  border-color:#9e9d99
-}
-[data-era=mono] .thread.ink {
-  background:#3d3d3d
-}
-[data-era=mono] .thread.woven {
-  border-color:#141414
-}
-[data-era=mono] .readout {
-  background:#f3f3f0;
-  border-left-color:#2c2c2c;
-  color:#1b1b1b
-}
-[data-era=mono] .hint.mistake {
-  background:#e6e6e3;
-  color:#181818;
-  border-color:#222
-}
-[data-era=mono] .station:hover,[data-era=mono] .station.chosen,[data-era=mono] .corridor .station.chosen {
-  background:#dfdfdc;
-  outline-color:#1a1a1a
-}
-[data-era=mono] .corridor-progress {
-  accent-color:#2b2b2b
-}
-[data-era=mono] .corridor {
-  background:linear-gradient(180deg,#d8d7d3 0%,#f0efec calc(100% - 46px),#b2b1ac calc(100% - 45px),#91908b 100%);
-  border-color:#6e6d68
-}
-[data-era=mono] .corridor:after {
-  background:repeating-linear-gradient(105deg,transparent 0 45px,#7d7c77 46px 47px),#aba9a4;
-  border-color:#6e6d68
-}
-[data-era=mono] .door-frame {
-  border-color:#666;
-  background:#fff
-}
-[data-era=mono] .cables g {
-  stroke:#262626
 }
 [data-era=dmg] {
   --paper:#c4cf9d;
@@ -1219,23 +1148,28 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 .br-switch i{position:absolute;left:13%;right:13%;bottom:8%;height:36%;background:#bfc7bd;border-radius:3px}
 .br-switch.on i{bottom:56%}
 .br-console .br-confirm{width:100%;background:#e3e9df;color:#203429;border:1px solid #8f9f92;border-radius:6px;text-align:center}
+/* Patinho Feio em verde claro amigável. */
+.br-console.pf-panel{background:#d5ebdc;color:#173626;border:2px solid #5f9473}
+.pf-panel .br-display{background:#edf9f0;color:#17472d;border:1.5px solid #6ea884}
+.pf-panel .br-confirm{background:#1c7a52;color:#fff;border-color:#12593b}
+.pf-panel .br-confirm:hover,.pf-panel .br-confirm.chosen{background:#156442;color:#fff}
 .pf-mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:.85rem 0}
-.pf-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;text-align:center;background:#232e28;border:1px solid #667869;border-radius:6px;padding:.55rem .35rem;font-family:monospace}
-.pf-cell small{font-size:.75em;color:#b8c7ba}
+.pf-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;text-align:center;background:#f3fbf5;color:#183a28;border:1.5px solid #86b999;border-radius:7px;padding:.55rem .35rem;font-family:monospace}
+.pf-cell small{font-size:.75em;color:#3d6650}
 .pf-cell b{font-size:.92em}
-.pf-cell span{font-size:.74em;color:#b8c7ba}
-.pf-cell.next{border:2px dashed #f4bd68}
-.pf-cell.loaded{background:#21362a;border-color:#88b882}
-.pf-cell.active{outline:3px solid #f4bd68;background:#2a4533}
-.pf-cell.data{background:#1b2622;border-style:dashed}
-.pf-cell.data.saved{background:#1d3e2c;border:2px solid #a9ec70;color:#d6ffba}
+.pf-cell span{font-size:.74em;color:#3d6650}
+.pf-cell.next{border:2px dashed #c8641c;background:#fff8e8}
+.pf-cell.loaded{background:#e2f5e8;border-color:#3a8a5e}
+.pf-cell.active{outline:3px solid #c8641c;background:#fff4d4}
+.pf-cell.data{background:#ebf7ef;border-style:dashed}
+.pf-cell.data.saved{background:#c5f0d4;border:2px solid #167a4d;color:#0e472d}
 .pf-tray{margin-top:.75rem}
-.pf-tray>small{display:block;font-family:monospace;font-size:.78em;color:#d5dfd3;margin-bottom:.45rem}
+.pf-tray>small{display:block;font-family:monospace;font-size:.78em;font-weight:700;color:#1f4b34;margin-bottom:.45rem}
 .pf-tapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.br-console .pf-tape{display:flex;flex-direction:column;align-items:center;gap:.3rem;text-align:center;background:#f2e6c9;color:#262c24;border:2px solid #a89570;border-radius:5px;padding:.6rem .45rem;box-shadow:none}
+.br-console .pf-tape{display:flex;flex-direction:column;align-items:center;gap:.3rem;text-align:center;background:#fff5da;color:#262c24;border:2px solid #b59e6d;border-radius:6px;padding:.6rem .45rem;box-shadow:none}
 .br-console .pf-tape small{font-weight:400;font-size:.78em;color:#4a4e43}
-.br-console .pf-tape.used{opacity:.52;border-style:dashed}
-.pf-holes{display:inline-flex;gap:5px;padding:3px 7px;border-radius:99px;background:#dfd0aa;border:1px solid #a69570}
+.br-console .pf-tape.used{opacity:.5;border-style:dashed}
+.pf-holes{display:inline-flex;gap:5px;padding:3px 7px;border-radius:99px;background:#ebdcb2;border:1px solid #b09a68}
 .pf-holes i{width:8px;height:8px;border-radius:50%;border:1px solid #494d42;background:transparent}
 .pf-holes i.on{background:#242c25}
 .br-console button:hover,.br-console button.chosen,.br-console button:focus-visible{outline:3px solid #f4bd68;outline-offset:1px}
@@ -1442,72 +1376,21 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   }
 }
 
-/* Sala 10: Laboratório Quântico (qubits e criostato supercondutor). */
+/* Sala 10: Chip de IA · Núcleos em Paralelo. */
 .lcd.room10 {
-  background:#e8e6f8
+  background:#eceafa
 }
-.q-lab {
-  background:#171a34;
-  color:#eef1ff;
-  border:2px solid #6c77b8;
-  border-radius:10px;
-  padding:clamp(.65rem,2vw,1.1rem);
-  max-width:760px;
-  margin:auto
-}
-.q-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:.5rem;
-  flex-wrap:wrap;
-  margin-bottom:.75rem;
-  font-family:monospace
-}
-.q-head span {
-  font-size:.85em;
-  color:#c5cdf7
-}
-.q-metrics {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-  margin-bottom:.8rem
-}
-.q-metric {
-  background:#22274a;
-  border:1px solid #59639c;
-  border-radius:6px;
-  padding:.55rem .75rem;
-  font-family:monospace
-}
-.q-metric small {
-  display:block;
-  font-size:.72rem;
-  color:#b6c0f2
-}
-.q-metric strong {
-  font-size:1.05rem;
-  color:#f5c57a
-}
-.q-metric.ok {
-  border-color:#68d3a8;
-  background:#1b3141
-}
-.q-metric.ok strong {
-  color:#8ff5c6
-}
-/* Sala 06: Monte seu Micro (placa-mãe com encaixes arrastáveis). */
+/* Sala 06: Monte seu Micro (placa-mãe clara para destacar as sprites). */
 .micro-board {
-  background:#1f4938;
-  border:2px solid #4d8a6e;
+  background:#d6efe1;
+  border:2px solid #599676;
   border-radius:10px;
   padding:12px;
   margin-bottom:12px;
-  color:#e9fff4
+  color:#153829
 }
 .micro-shelf {
-  background:#ffffffb8;
+  background:#f8fbf9;
   border:1px solid #96a4b5;
   border-radius:10px;
   padding:10px
@@ -1517,7 +1400,7 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   font:700 .74rem/1.2 monospace;
   letter-spacing:.06em;
   margin-bottom:8px;
-  opacity:.9
+  color:#1d4a36
 }
 .room4 .sockets {
   display:grid;
@@ -1531,14 +1414,14 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   align-items:center;
   justify-content:center;
   gap:4px;
-  min-height:96px;
+  min-height:98px;
   padding:8px 6px;
   border-radius:8px;
   text-align:center;
   outline:none;
-  border:2px dashed #82bfa3;
-  background:#183a2c;
-  color:#e6fff2;
+  border:2px dashed #5d977a;
+  background:#f8fcf9;
+  color:#163829;
   font-family:monospace
 }
 .room4 .socket b {
@@ -1547,7 +1430,7 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 }
 .room4 .socket small {
   font-size:.7rem;
-  opacity:.88
+  color:#38614e
 }
 .slot-mark {
   display:grid;
@@ -1555,25 +1438,31 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   width:28px;
   height:28px;
   border-radius:50%;
-  border:1.5px dashed #9ad5b9;
+  border:1.5px dashed #5d977a;
+  background:#eaf6ef;
+  color:#1d543b;
   font-size:1.1rem;
   line-height:1
 }
 .room4 .socket.dropzone.ready,.room4 .socket.dropzone.drop-active {
-  border-color:#ffd37a;
-  background:#235741;
-  box-shadow:0 0 0 2px #ffd37a55
+  border-color:#c8641c;
+  background:#fff8e6;
+  box-shadow:0 0 0 2px #f4bd6877
 }
 .room4 .socket.dropzone.drag-over,.room4 .socket.dropzone:hover,.room4 .socket.dropzone.chosen {
   border-style:solid;
-  border-color:#ffdf8c;
-  background:#2c6e52;
+  border-color:#a53f22;
+  background:#ffebc2;
   transform:scale(1.02)
 }
 .room4 .socket.filled {
   border-style:solid;
-  border-color:#8ff5c6;
-  background:#153629
+  border-color:#1f8558;
+  background:#ffffff
+}
+.room4 .socket.filled small {
+  color:#0f613d;
+  font-weight:700
 }
 .room4 .socket.filled small:before {
   content:'✓ '
@@ -1641,81 +1530,230 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   }
 }
 
-.q-paths {
+.ai-chip {
+  background:#f4f3fc;
+  color:#1e2246;
+  border:2px solid #6b63b8;
+  border-radius:12px;
+  padding:clamp(.65rem,2vw,1.1rem);
+  max-width:780px;
+  margin:auto
+}
+.ai-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.5rem;
+  flex-wrap:wrap;
+  margin-bottom:.75rem;
+  font-family:monospace
+}
+.ai-head span {
+  font-size:.85em;
+  color:#4f4994;
+  font-weight:700
+}
+.ai-compare {
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
   gap:8px;
-  margin-bottom:.85rem
+  margin-bottom:.9rem
 }
-.q-path {
-  display:grid;
-  place-items:center;
-  padding:.55rem;
+.ai-stat {
+  background:#fff;
+  border:1.5px solid #c3c0e6;
   border-radius:8px;
-  border:1.5px dashed #5d68a6;
-  background:#22274a;
-  font:700 1rem/1 monospace;
-  color:#a8b2e6
+  padding:.55rem .75rem;
+  font-family:monospace
 }
-.q-path.active {
-  border-style:solid;
-  border-color:#7dd3fc;
-  background:#1d3560;
-  color:#e0f7ff;
-  box-shadow:0 0 10px #7dd3fc40
-}
-.q-path.found {
-  border-style:solid;
-  border-color:#8ff5c6;
-  background:#184a42;
-  color:#c9ffdf
-}
-.q-question {
-  background:#22274a;
-  border-left:4px solid #f4bd68;
-  border-radius:6px;
-  padding:.7rem .85rem;
-  margin-bottom:.8rem
-}
-.q-question small {
+.ai-stat span {
   display:block;
-  font:700 .72rem/1.2 monospace;
-  color:#f4bd68;
-  margin-bottom:4px
+  font-size:.72rem;
+  color:#52587c
 }
-.q-question p {
-  margin:0;
-  font-size:.96rem;
-  color:#f2f4ff
+.ai-stat strong {
+  font-size:1.05rem;
+  color:#1f2447
 }
-.q-controls {
+.ai-stat.fast {
+  border-color:#268c64;
+  background:#ebfaf3
+}
+.ai-stat.fast strong {
+  color:#0c6b47
+}
+.ai-cores {
   display:grid;
-  grid-template-columns:1fr;
-  gap:8px
+  gap:10px;
+  margin-bottom:.95rem
 }
-.q-lab .q-btn {
+.ai-cores.cores-2 {
+  grid-template-columns:repeat(2,minmax(0,1fr))
+}
+.ai-cores.cores-3 {
+  grid-template-columns:repeat(3,minmax(0,1fr))
+}
+.ai-core {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  background:#fff;
+  border:2px solid #8a83cc;
+  border-radius:10px;
+  padding:10px
+}
+.ai-core.ready,.ai-core.drop-active {
+  border-style:dashed;
+  border-color:#c8641c;
+  background:#fffbf0
+}
+.ai-core.drag-over {
+  border-style:solid;
+  border-color:#a53f22;
+  background:#ffefc9
+}
+.ai-core.balanced {
+  border-color:#158056;
+  background:#ecfbf3
+}
+.ai-core.over {
+  border-color:#c43c23;
+  background:#fff0ec
+}
+.ai-core-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  font:700 .84rem/1.2 monospace
+}
+.ai-meter {
+  height:10px;
+  border-radius:99px;
+  background:#e1e0f2;
+  overflow:hidden
+}
+.ai-meter i {
   display:block;
-  width:100%;
-  text-align:left;
-  background:#282e59;
-  color:#fff;
-  border:1px solid #7f8ad0;
-  border-radius:7px;
-  padding:.65rem .85rem
+  height:100%;
+  background:#5c52b8;
+  transition:width .2s ease-out
 }
-.q-lab .q-btn:hover,.q-lab .q-btn.chosen,.q-lab .q-btn:focus-visible {
-  background:#363f78;
-  outline:3px solid #f4bd68;
-  outline-offset:1px
+.ai-core.balanced .ai-meter i {
+  background:#158056
 }
-.q-done {
-  list-style:none;
-  margin:0;
-  padding:0;
-  display:grid;
+.ai-core.over .ai-meter i {
+  background:#c43c23
+}
+.ai-core-items {
+  display:flex;
+  flex-wrap:wrap;
   gap:5px;
-  font-family:monospace;
-  color:#b9f5d5
+  min-height:36px;
+  align-items:center
+}
+.ai-core-items small {
+  color:#6c7391;
+  font-family:monospace
+}
+.ai-chiplet.in-core {
+  min-height:30px;
+  padding:3px 8px;
+  font-size:.78rem;
+  border-radius:99px;
+  background:#e9e7fb;
+  border:1.5px solid #6b63b8;
+  color:#1f2247
+}
+.ai-chiplet.in-core:hover,.ai-chiplet.in-core.chosen {
+  background:#ffdfae;
+  border-color:#a53f22
+}
+.ai-drop-btn {
+  margin-top:auto;
+  text-align:center;
+  min-height:36px;
+  padding:.35rem .6rem;
+  font-size:.82rem;
+  background:#eceafb;
+  border:1.5px solid #756cc2;
+  color:#242159
+}
+.ai-drop-btn:hover,.ai-drop-btn.chosen {
+  background:#564ab2;
+  color:#fff
+}
+.ai-tray {
+  background:#fff;
+  border:1.5px solid #c3c0e6;
+  border-radius:10px;
+  padding:10px
+}
+.ai-tray-label {
+  display:block;
+  font:700 .74rem/1.2 monospace;
+  color:#484287;
+  margin-bottom:8px
+}
+.ai-tasks {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center
+}
+.ai-task {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-width:86px;
+  padding:8px 10px;
+  border:2px solid #564ab2;
+  border-radius:9px;
+  background:#f5f4ff;
+  color:#1d2048;
+  text-align:center;
+  cursor:grab;
+  touch-action:none
+}
+.ai-task strong {
+  font:700 1.25rem/1 monospace;
+  color:#493da8
+}
+.ai-task span {
+  font-size:.8rem;
+  font-weight:700
+}
+.ai-task small {
+  font-size:.66rem;
+  font-weight:400;
+  color:#565d7d
+}
+.ai-task.holding,.ai-task:hover,.ai-task.chosen {
+  background:#ffdfae;
+  border-color:#a53f22
+}
+.ai-task.dragging {
+  opacity:.4
+}
+.ai-tray-empty {
+  margin:0;
+  font-size:.86rem;
+  color:#47506e
+}
+.ai-summary {
+  padding:.7rem .85rem;
+  border-radius:8px;
+  background:#ebfaf3;
+  border:1.5px solid #268c64;
+  color:#0e4f35;
+  font-weight:700;
+  font-size:.9rem
+}
+@media(max-width:650px) {
+  .ai-cores.cores-2,.ai-cores.cores-3 {
+    grid-template-columns:1fr
+  }
 }
 
 /* Alto contraste sempre prevalece sobre os temas de era. */
@@ -1733,13 +1771,13 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket {
+:root.contrast .station,:root.contrast .readout,:root.contrast .bench,:root.contrast .shipment,:root.contrast .corridor-bar,:root.contrast .door-frame,:root.contrast .badgeitem,:root.contrast .badge-slot,:root.contrast .celebrate-dialog,:root.contrast .journey-strip li,:root.contrast .passport-stamp,:root.contrast .stamp-art,:root.contrast .stamp-seal,:root.contrast .cert-controls,:root.contrast .cert-input,:root.contrast .secondary,:root.contrast .guidebtn,:root.contrast .micro-board,:root.contrast .micro-shelf,:root.contrast .room4 .socket,:root.contrast .ai-chip,:root.contrast .ai-stat,:root.contrast .ai-core,:root.contrast .ai-tray,:root.contrast .ai-task,:root.contrast .ai-drop-btn,:root.contrast .ai-chiplet,:root.contrast .ai-summary {
   background:#fff;
   color:#000;
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .celebrate-dialog h2,:root.contrast .passport-stamp p,:root.contrast .stamp-head span {
+:root.contrast .celebrate-dialog h2,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .ai-head span,:root.contrast .ai-stat span,:root.contrast .ai-stat strong,:root.contrast .ai-tray-label,:root.contrast .ai-task strong,:root.contrast .ai-task small {
   color:#000
 }
 :root.contrast .stamp-head b,:root.contrast .corridor-complete-btn,:root.contrast .printbtn,:root.contrast .micro-power {
@@ -1760,20 +1798,20 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 :root.contrast .badgeitem.empty {
   color:#333
 }
-:root.contrast .br-console,:root.contrast .q-lab {
+:root.contrast .br-console {
   background:#000;
   color:#fff;
   border-color:#fff
 }
-:root.contrast .br-display,:root.contrast .br-console .br-bit,:root.contrast .pf-cell,:root.contrast .br-console .pf-tape,:root.contrast .br-console .br-confirm,:root.contrast .q-metric,:root.contrast .q-path,:root.contrast .q-question,:root.contrast .q-lab .q-btn {
+:root.contrast .br-display,:root.contrast .br-console .br-bit,:root.contrast .pf-cell,:root.contrast .br-console .pf-tape,:root.contrast .br-console .br-confirm {
   background:#fff;
   color:#000;
   border-color:#000
 }
-:root.contrast .pf-cell small,:root.contrast .pf-cell span,:root.contrast .br-console .pf-tape small,:root.contrast .q-metric small,:root.contrast .q-metric strong,:root.contrast .q-question small,:root.contrast .q-question p {
+:root.contrast .pf-cell small,:root.contrast .pf-cell span,:root.contrast .br-console .pf-tape small {
   color:#000
 }
-:root.contrast .br-console button.chosen,:root.contrast .br-console button:focus-visible,:root.contrast .q-lab button.chosen,:root.contrast .q-lab button:focus-visible {
+:root.contrast .br-console button.chosen,:root.contrast .br-console button:focus-visible,:root.contrast .ai-chip button.chosen,:root.contrast .ai-chip button:focus-visible {
   outline:3px solid #ff8000
 }
 

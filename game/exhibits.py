@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from . import network
 from . import brazilian
-from . import quantum
+from . import parallel
 
 class Mistake(str):
     """Dica de recuperação para uma tentativa incorreta."""
@@ -64,11 +64,11 @@ ROOMS = [
          "Sensores transformam luz e movimento em dados. A bateria alimenta o conjunto e o armazenamento conserva os arquivos.",
          (("2007","A Apple apresenta o iPhone, reunindo telefone, acesso à internet e música em um smartphone."),("Captura","A câmera converte a luz em sinais elétricos."),("Gravação","A memória flash mantém a foto mesmo com o aparelho desligado.")),
          "IPhone First Generation.jpg", "Primeira geração do iPhone (2007), marco dos smartphones modernos."),
-    Room("2019","A fronteira dos qubits","Laboratório Quântico",
-         "Prepare o ambiente do chip quântico, ative a superposição e faça a medição do resultado.",
-         "Enquanto um bit clássico vale 0 ou 1, um qubit combina estados em superposição — mas exige frio extremo.",
-         (("1981","Richard Feynman propõe computadores baseados em mecânica quântica."),("2019","Processadores quânticos supercondutores demonstram cálculos especializados em segundos."),("Brasil","Grupos na USP, Unicamp, CBPF e SENAI CIMATEC pesquisam computação e comunicação quântica.")),
-         "IBM Q system (Fraunhofer 2).jpg", "Refrigerador de diluição de um computador quântico supercondutor (IBM Q)."),
+    Room("2016","A era dos chips de IA","Núcleos em Paralelo",
+         "Distribua os blocos de tarefas entre os núcleos do chip de IA para executar tudo ao mesmo tempo.",
+         "Enquanto um núcleo faz uma tarefa por vez, chips de IA e GPUs dividem o trabalho entre vários núcleos paralelos.",
+         (("2012","GPUs aceleram o treinamento de redes neurais profundas em paralelo."),("2016","O Google apresenta a TPU, um chip criado sob medida para cálculos de inteligência artificial."),("Hoje","Aceleradores paralelos estão em servidores, carros e até celulares.")),
+         "Tensor Processing Unit 3.0.jpg", "Placa de TPU (Tensor Processing Unit) projetada para cálculos paralelos de IA."),
 ]
 # Identificadores estáveis para preservar as regras e os estilos originais.
 ROOM_ORDER = (1, 2, 3, 8, 9, 4, 6, 5, 7, 10)
@@ -97,26 +97,23 @@ HISTORY = (
     ("Compartilhar equipamentos à distância", "Um computador isolado dependia do transporte de mídias. Placas de rede, enlaces e roteadores permitiram acessar um servidor distante e compartilhar sua capacidade.", "A partir de 1992, o backbone da RNP conectou instituições brasileiras por enlaces entre pontos de presença. Na oficina, o primeiro PC envia um arquivo ao servidor pelo roteador. O servidor entrega uma cópia ao PC de destino."),
     ("Uma máquina para uma tarefa", "Reunir teclado, visor, processamento e memória no mesmo terminal permite conferir a escolha antes de gravá-la e obter os totais da seção sem contar cada cédula à mão.", "Na estreia de 1996, somente parte do eleitorado brasileiro usou o terminal. A expansão até 2000 levou o mesmo procedimento de digitar, conferir e confirmar a todo o país."),
     ("Um laboratório no bolso", "O mesmo aparelho pode fotografar, perceber movimento e guardar o resultado. O processador coordena peças especializadas que compartilham espaço e energia.", "Pense em uma visita a um museu brasileiro: mesmo sem sinal de rede, a câmera pode registrar uma peça e a memória flash guardar a foto para uma atividade na escola."),
-    ("Além do 0 e do 1", "Bits clássicos assumem um valor por vez. Qubits supercondutores exploram superposição e entrelaçamento para explorar muitos estados ao mesmo tempo, mas perdem o sinal com qualquer calor ou vibração — por isso trabalham em criostatos perto de 15 milikelvin.", "No Brasil, universidades como USP, Unicamp e UFMG e centros como o CBPF e o SENAI CIMATEC desenvolvem pesquisas em algoritmos, sensores e hardware quântico."),
+    ("Calcular tudo ao mesmo tempo", "CPUs tradicionais executam poucas tarefas muito complexas em sequência. GPUs e chips de IA (como TPUs e NPUs) reúnem centenas ou milhares de núcleos simples trabalhando em paralelo sobre matrizes de dados — multiplicando a velocidade para visão, áudio e linguagem.", "No Brasil, supercomputadores como o Santos Dumont (LNCC, em Petrópolis) e o Gaia (UFG/CEIA) usam centenas de aceleradores paralelos para pesquisa científica e modelos de inteligência artificial."),
 
 )
 
 def illustration(room):
     kind = room_kind(room)
-    if kind == 8: return "/assets/web/zezinho.svg"
-    if kind == 9: return "/assets/web/patinho.svg"
-    if kind == 10: return "/assets/web/quantum.svg"
     return "/assets/web/handset.svg" if kind == 7 else f"/assets/web/room{kind}.png"
 
 def initial(room):
     if room in (8, 9): return brazilian.initial(room)
-    if room == 10: return quantum.initial()
+    if room == 10: return parallel.initial()
     return {3:dict(modules=[0]*4,chip=False),4:dict(parts=[],hand=None,on=False),
             5:dict(digits="",votes=[]),6:dict(turns=list(network.START)),7:dict(tested=0)}[room]
 
 def choices(room,s):
     if room in (8, 9): return brazilian.choices(room, s)
-    if room == 10: return quantum.choices(s)
+    if room == 10: return parallel.choices(s)
     if room==3:
         return ["Integrar em um chip"] if all(s["modules"]) else ["Módulo "+str(i+1) for i in range(4)]
     if room==4:
@@ -134,7 +131,7 @@ def play(room,s,index):
         done, message, wrong = brazilian.play(room, s, index)
         return done, Mistake(message) if wrong else message
     if room == 10:
-        done, message, wrong = quantum.play(s, index)
+        done, message, wrong = parallel.play(s, index)
         return done, Mistake(message) if wrong else message
     if room==3:
         if all(s["modules"]):

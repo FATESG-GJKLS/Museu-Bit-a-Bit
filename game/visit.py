@@ -58,7 +58,7 @@ def migrate(v):
             v["finished"].remove(5)
     if len(v["states"]) == 9:
         v["states"].append(initial(10))
-    if len(v["states"]) == 10 and "stage" not in v["states"][9]:
+    if len(v["states"]) == 10 and "assign" not in v["states"][9]:
         v["states"][9] = initial(10)
         if 10 in v["finished"] and 10 not in v["stamps"]:
             v["finished"].remove(10)

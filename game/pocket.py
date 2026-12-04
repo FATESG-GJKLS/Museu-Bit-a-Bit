@@ -3,7 +3,7 @@ from html import escape
 from .exhibits import illustration, PARTS, SLOTS, SLOT_ORDER, BALLOTS, CHECKS, PHONE, choices
 from .model import PATTERN, PANEL_NAMES, Eniac
 from .visit import unlocked
-from . import network, brazilian, quantum
+from . import network, brazilian, parallel
 
 def sprite(key,alt=""):
     return f'<img class="spr" src="/assets/pocket/{key}.png" alt="{alt}" draggable="false">'
@@ -96,7 +96,7 @@ def field(room,s):
     if room in (8, 9):
         return f'<div class="lcd room{room}">{brazilian.board(room, s)}</div><p class="readout">{brazilian.guide(room, s)}</p>'
     if room == 10:
-        return f'<div class="lcd room10">{quantum.board(s)}</div><p class="readout">{quantum.guide(s)}</p>'
+        return f'<div class="lcd room10">{parallel.board(s)}</div><p class="readout">{parallel.guide(s)}</p>'
     if room==1:
         rows=[]
         targets=[]
