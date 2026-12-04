@@ -12,6 +12,10 @@ def target(cmd,icon,label,detail="",extra=""):
     return (f'<button class="station {extra}" data-act="{cmd}">{sprite(icon)}'
             f'<b>{escape(label)}</b><small>{escape(detail)}</small></button>')
 
+CHECK_SVG = '<svg class="badge-ico check" viewBox="0 0 12 12" aria-hidden="true"><polyline points="2.2,6.4 4.9,9.1 9.8,3.2"/></svg>'
+PLAY_SVG = '<svg class="badge-ico play" viewBox="0 0 12 12" aria-hidden="true"><polygon points="4,2.5 9.8,6 4,9.5"/></svg>'
+
+
 def room_map(v):
     from .exhibits import ROOMS
     total = len(ROOMS)
@@ -23,15 +27,20 @@ def room_map(v):
         earned = number in v["stamps"]
         is_open = unlocked(v, number)
         is_next = number == next_room
-        status = "Conquistado" if earned else "A conquistar"
-        badge = "✓ Feita" if earned else "▶ Próxima" if is_next else "Aberta" if is_open else "Trancada"
+        badge_html = (
+            f"{CHECK_SVG} Feita" if earned
+            else f"{PLAY_SVG} Próxima" if is_next
+            else "Aberta" if is_open
+            else "Trancada"
+        )
         state_cls = "earned" if earned else ("open nextroom" if is_next else ("open" if is_open else "locked"))
-        aria = f"Sala {number:02}, {room.era}, {room.game}: {'Concluída' if earned else ('Próxima' if is_next else badge)}"
+        aria_state = "Concluída" if earned else ("Próxima" if is_next else ("Aberta" if is_open else "Trancada"))
+        aria = f"Sala {number:02}, {room.era}, {room.game}: {aria_state}"
         doors.append(
             f'<button class="station {state_cls}" data-act="room/{number-1}" aria-label="{escape(aria, quote=True)}">'
             f'<span class="door-year">{escape(room.era)}</span>'
             f'<span class="door-frame" aria-hidden="true"><img src="{illustration(number)}" alt="" draggable="false"></span>'
-            f'{sprite("porta")}<b>{number:02} · {badge}</b><small>{escape(room.game)}</small></button>'
+            f'{sprite("porta")}<b>{number:02} · {badge_html}</b><small>{escape(room.game)}</small></button>'
         )
         if earned:
             seals.append(

@@ -305,7 +305,7 @@ def render(visit):
             f'<ol class="journey-strip" aria-label="Evolução do hardware percorrida">{journey}</ol>'
             "</section></div>"
             '<figure class="selfie-card">'
-            '<img class="pixel" src="/assets/web/selfie.png" '
+            '<img src="/assets/web/selfie.jpg" '
             'alt="Selfie do visitante com a guia do Museu Bit a Bit.">'
             "<figcaption>Foto da visita · Museu Bit a Bit</figcaption>"
             "</figure>"
@@ -323,7 +323,7 @@ def render(visit):
             "carimbando todos os selos do passaporte.</p>"
             "</div>"
             '<figure class="cert-selfie">'
-            '<img class="pixel" src="/assets/web/selfie.png" '
+            '<img src="/assets/web/selfie.jpg" '
             'alt="Selfie do visitante com a guia do Museu Bit a Bit.">'
             "<figcaption>Lembrança da visita</figcaption>"
             "</figure>"
