@@ -1,8 +1,21 @@
-// Uma escolha desloca o visitante diretamente para a porta correspondente.
+/**
+ * @fileoverview Componentes visuais de movimentação do visitante (corredor e ENIAC)
+ * e desenho dinâmico dos cabos curvos em SVG.
+ */
+
+/** Controlador do visitante no corredor principal das 10 portas. */
 const hallway = {
+  /** @type {Element|null} */
   lastMap: null,
+  /** @type {number|null} */
   lastX: null,
+  /** @type {number|null} */
   walkTimer: null,
+
+  /**
+   * Posiciona o sprite do visitante na porta selecionada.
+   * @param {HTMLElement|null|undefined} door Botão da porta no corredor.
+   */
   snap(door) {
     const map = door?.closest(".walkmap");
     if (!map) return;
@@ -27,13 +40,18 @@ const hallway = {
   },
 };
 
-// Visitante na bancada do ENIAC: caminha entre os painéis olhando na direção do passo.
+/** Visitante na bancada do ENIAC: caminha entre os painéis olhando na direção do passo. */
 const eniacWalker = {
+  /** @type {number|null} */
   lastX: null,
+  /** @type {number|null} */
   lastY: null,
   facingLeft: false,
+  /** @type {number|null} */
   walkTimer: null,
+  /** @type {number|null} */
   hopTimer: null,
+
   reset() {
     this.lastX = null;
     this.lastY = null;
@@ -41,6 +59,12 @@ const eniacWalker = {
     clearTimeout(this.walkTimer);
     clearTimeout(this.hopTimer);
   },
+
+  /**
+   * Calcula coordenadas relativas do visitante abaixo de um painel.
+   * @param {Element} board Container .patchbay.
+   * @param {Element} panel Painel alvo.
+   */
   coords(board, panel) {
     const runner = board.querySelector(".eniac-runner");
     if (!runner) return null;
@@ -51,6 +75,12 @@ const eniacWalker = {
     const y = pRect.bottom - bRect.top + 4;
     return { runner, x, y };
   },
+
+  /**
+   * Move o visitante até o painel selecionado.
+   * @param {Element|null|undefined} panel Painel alvo.
+   * @param {{ instant?: boolean }} [options]
+   */
   snap(panel, { instant = false } = {}) {
     const board = panel?.closest(".patchbay");
     if (!board) return;
@@ -85,6 +115,11 @@ const eniacWalker = {
     this.lastX = x;
     this.lastY = y;
   },
+
+  /**
+   * Restaura a posição anterior após re-render e caminha suavemente ao novo painel.
+   * @param {Element|null|undefined} panel Painel alvo.
+   */
   restore(panel) {
     const board = panel?.closest(".patchbay");
     if (!board) {
@@ -106,6 +141,7 @@ const eniacWalker = {
       this.snap(panel, { instant: true });
     }
   },
+
   hop() {
     const runner = document.querySelector(".patchbay .eniac-runner");
     if (!runner) return;
@@ -115,6 +151,7 @@ const eniacWalker = {
     clearTimeout(this.hopTimer);
     this.hopTimer = setTimeout(() => runner.classList.remove("acting"), 360);
   },
+
   shake() {
     const runner = document.querySelector(".patchbay .eniac-runner");
     if (!runner) return;
@@ -126,7 +163,7 @@ const eniacWalker = {
   },
 };
 
-// As tomadas usam as coordenadas reais dos painéis, inclusive quando quebram linha.
+/** Desenha os cabos A e B em SVG usando as coordenadas reais dos painéis do ENIAC. */
 function drawCables() {
   const board = document.querySelector(".patchbay");
   if (!board) return;

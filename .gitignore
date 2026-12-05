@@ -1,1 +1,11 @@
 __pycache__/
+*.py[cod]
+*$py.class
+.vscode/
+.idea/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+.DS_Store
+Thumbs.db

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#192744">
     <title>Museu Bit a Bit</title>
-    <link rel="stylesheet" href="/assets/web/style.css">
-    <link rel="stylesheet" href="/assets/web/pocket.css">
-    <link rel="stylesheet" href="/assets/web/museum.css">
+    <link rel="stylesheet" href="/assets/web/styles/style.css">
+    <link rel="stylesheet" href="/assets/web/styles/pocket.css">
+    <link rel="stylesheet" href="/assets/web/styles/museum.css">
   </head>
   <body>
     <header>
@@ -51,9 +51,12 @@
       </div>
       <span id="selection" aria-live="polite"></span>
     </header>
+    <div id="loading-bar" class="loading-bar" aria-hidden="true" hidden></div>
     <main id="exhibit" aria-busy="true">Abrindo a exposição…</main>
-    <div id="notice" role="status"></div>
-    <script src="/assets/web/walk.js"></script>
-    <script src="/assets/web/play.js"></script>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <script src="/assets/web/state/store.js"></script>
+    <script src="/assets/web/services/api.js"></script>
+    <script src="/assets/web/components/walk.js"></script>
+    <script src="/assets/web/screens/play.js"></script>
   </body>
 </html>

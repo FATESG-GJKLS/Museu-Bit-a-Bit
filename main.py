@@ -9,7 +9,8 @@ sys.path.insert(0, GAME_DIRECTORY)
 
 
 if __name__ == "__main__":
-    from game.server import run
+    from game.infrastructure.server import run
+
     try:
         run()
     except OSError as error:

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#192744">
+    <title>Analytics · Museu Bit a Bit</title>
+    <link rel="stylesheet" href="/assets/web/styles/analytics.css">
+  </head>
+  <body>
+    <header class="an-header">
+      <div class="an-brand">
+        <span class="an-kicker">EIXO TEMÁTICO · HARDWARE</span>
+        <h1>Painel de Analytics · Museu Bit a Bit</h1>
+      </div>
+      <div class="an-actions">
+        <span id="sse-status" class="sse-pill connecting" role="status" aria-live="polite">
+          <i></i> Conectando stream…
+        </span>
+        <button id="btn-refresh" type="button" class="an-btn">Atualizar</button>
+        <a href="/api/interactions/export.csv" class="an-btn primary" download="museu_interactions.csv">
+          Exportar CSV
+        </a>
+        <a href="/" class="an-btn ghost">Abrir exposição →</a>
+      </div>
+    </header>
+
+    <main class="an-main">
+      <div id="an-error" class="an-error" role="alert" hidden></div>
+
+      <section class="an-kpis" aria-label="Indicadores principais">
+        <article class="kpi-card">
+          <small>Sessões registradas</small>
+          <strong id="kpi-sessions">—</strong>
+          <span id="kpi-devices">Carregando…</span>
+        </article>
+        <article class="kpi-card">
+          <small>Total de interações</small>
+          <strong id="kpi-interactions">—</strong>
+          <span id="kpi-axis">Eixo: Hardware</span>
+        </article>
+        <article class="kpi-card">
+          <small>Taxa média de acerto</small>
+          <strong id="kpi-accuracy">—</strong>
+          <span id="kpi-attempts">Tentativas nos desafios</span>
+        </article>
+        <article class="kpi-card accent">
+          <small>Passaportes completos</small>
+          <strong id="kpi-complete">—</strong>
+          <span id="kpi-funnel-rate">10/10 salas concluídas</span>
+        </article>
+      </section>
+
+      <section class="an-grid-two">
+        <article class="an-card">
+          <div class="an-card-head">
+            <h2>Funil de progresso</h2>
+            <small>Retenção ao longo das 10 salas</small>
+          </div>
+          <div id="funnel-bars" class="bar-list"></div>
+        </article>
+
+        <article class="an-card">
+          <div class="an-card-head">
+            <h2>Engajamento por subtema</h2>
+            <small>Recortes dentro do eixo Hardware</small>
+          </div>
+          <div id="subtheme-bars" class="bar-list"></div>
+        </article>
+      </section>
+
+      <section class="an-card">
+        <div class="an-card-head">
+          <h2>Desempenho por sala (1804–2020)</h2>
+          <small>Entradas, tentativas, acertos, conclusões e selos</small>
+        </div>
+        <div class="table-wrap">
+          <table class="an-table">
+            <thead>
+              <tr>
+                <th>Sala</th>
+                <th>Período</th>
+                <th>Subtema</th>
+                <th>Entradas</th>
+                <th>Tentativas</th>
+                <th>Acerto</th>
+                <th>Conclusões</th>
+                <th>Selos</th>
+              </tr>
+            </thead>
+            <tbody id="rooms-tbody">
+              <tr><td colspan="8" class="empty">Carregando dados…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="an-grid-two feed-grid">
+        <article class="an-card">
+          <div class="an-card-head">
+            <h2>Interações em tempo real (SSE)</h2>
+            <div class="an-filters">
+              <select id="filter-event" aria-label="Filtrar por tipo de evento">
+                <option value="">Todos os eventos</option>
+                <option value="session_start">session_start</option>
+                <option value="room_enter">room_enter</option>
+                <option value="room_locked">room_locked</option>
+                <option value="challenge_start">challenge_start</option>
+                <option value="challenge_attempt">challenge_attempt</option>
+                <option value="challenge_complete">challenge_complete</option>
+                <option value="content_open">content_open</option>
+                <option value="stamp_earned">stamp_earned</option>
+                <option value="passport_complete">passport_complete</option>
+                <option value="setting_toggle">setting_toggle</option>
+                <option value="voice_toggle">voice_toggle</option>
+                <option value="certificate_print">certificate_print</option>
+                <option value="navigation">navigation</option>
+              </select>
+              <select id="filter-room" aria-label="Filtrar por sala">
+                <option value="">Todas as salas</option>
+                <option value="1">Sala 01 · 1804</option>
+                <option value="2">Sala 02 · 1945</option>
+                <option value="3">Sala 03 · 1947</option>
+                <option value="4">Sala 04 · 1961</option>
+                <option value="5">Sala 05 · 1972</option>
+                <option value="6">Sala 06 · 1977</option>
+                <option value="7">Sala 07 · 1990</option>
+                <option value="8">Sala 08 · 1996</option>
+                <option value="9">Sala 09 · 2007</option>
+                <option value="10">Sala 10 · 2020</option>
+              </select>
+            </div>
+          </div>
+          <ul id="live-feed" class="live-feed" aria-live="polite">
+            <li class="empty">Aguardando interações…</li>
+          </ul>
+        </article>
+
+        <article class="an-card">
+          <div class="an-card-head">
+            <h2>Sessões recentes</h2>
+            <small>Dispositivo e progresso acumulado</small>
+          </div>
+          <div class="table-wrap">
+            <table class="an-table compact">
+              <thead>
+                <tr>
+                  <th>Sessão</th>
+                  <th>Dispositivo</th>
+                  <th>Eventos</th>
+                  <th>Selos</th>
+                </tr>
+              </thead>
+              <tbody id="sessions-tbody">
+                <tr><td colspan="4" class="empty">Carregando sessões…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="/assets/web/state/store.js"></script>
+    <script src="/assets/web/services/api.js"></script>
+    <script src="/assets/web/screens/analytics.js"></script>
+  </body>
+</html>

@@ -1499,7 +1499,7 @@ html:not([data-era]) body,[data-era=mono] body {
   position:relative;
   width:100%;
   aspect-ratio:240/380;
-  background:url(handset.svg) center/contain no-repeat
+  background:url(/assets/web/images/handset.svg) center/contain no-repeat
 }
 .chip {
   position:absolute;
@@ -4322,6 +4322,98 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   box-shadow:none
 }
 
+/* Indicador discreto de carregamento HTTP e banner de erro com retry. */
+.loading-bar {
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:3px;
+  z-index:90;
+  background:linear-gradient(90deg, transparent, #25b884 40%, #f6bd79 70%, transparent);
+  background-size:200% 100%;
+  animation:loading-slide 1.1s linear infinite
+}
+.loading-bar[hidden] {
+  display:none
+}
+@keyframes loading-slide {
+  from { background-position:200% 0 }
+  to { background-position:-200% 0 }
+}
+#notice.has-error {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  max-width:760px;
+  margin:10px auto 16px;
+  padding:10px 14px;
+  border-radius:10px;
+  border:1.5px solid #c94a3c;
+  background:#fff2f0;
+  color:#7a1c12;
+  font-weight:600
+}
+#notice .retry-btn {
+  padding:6px 12px;
+  border-radius:8px;
+  border:1.5px solid #99261b;
+  background:#b83227;
+  color:#fff;
+  font:700 .86rem/1.1 inherit;
+  cursor:pointer
+}
+#notice .retry-btn:hover {
+  background:#99261b
+}
+:root.contrast #notice.has-error {
+  background:#fff;
+  color:#000;
+  border:2px solid #000
+}
+:root.contrast #notice .retry-btn {
+  background:#000;
+  color:#fff;
+  border-color:#000
+}
+
+/* Breakpoint dedicado para tablets (768px–960px): adapta corredor, barra de progresso e oficinas. */
+@media(max-width:960px) {
+  .maplayout {
+    grid-template-columns:1fr;
+    gap:14px
+  }
+  .maplayout aside {
+    order:2
+  }
+  .seallist {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(175px, 1fr));
+    gap:8px
+  }
+  .corridor-bar {
+    flex-wrap:wrap;
+    gap:10px
+  }
+  .corridor-footer {
+    flex-wrap:wrap;
+    gap:10px
+  }
+  .rb-layout,
+  .rb-result-layout,
+  .micro-result,
+  .phone-result,
+  .compare,
+  .story {
+    grid-template-columns:1fr
+  }
+  .celebrate-banner {
+    grid-template-columns:1fr
+  }
+}
+
 /* Impressão / PDF do Certificado de Visita (1 folha limpa A4 paisagem para 10 selos 5x2). */
 @media print {
   @page {
@@ -4335,7 +4427,7 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
     -webkit-print-color-adjust:exact;
     print-color-adjust:exact
   }
-  header,#notice,.celebrate-hero,.cert-controls,.celebrate-actions,.passport-full>h2 {
+  header,#loading-bar,#notice,.celebrate-hero,.cert-controls,.celebrate-actions,.passport-full>h2 {
     display:none !important
   }
   main {

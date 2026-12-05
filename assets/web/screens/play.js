@@ -1,19 +1,134 @@
+/**
+ * @fileoverview Controlador principal das telas do Museu Bit a Bit.
+ * Orquestra o estado reativo (MuseumStore), chamadas HTTP (MuseumApi),
+ * acessibilidade por teclado/toque/gamepad e animações das oficinas.
+ */
+
 const exhibit = document.querySelector("#exhibit");
 const notice = document.querySelector("#notice");
 const selected = document.querySelector("#selection");
+const gear = document.querySelector("#gear");
+const loadingBar = document.querySelector("#loading-bar");
 
+/** @type {HTMLElement[]} */
 let items = [];
 let index = 0;
-let busy = false;
-let page = "";
-let speechOn = false;
+/** @type {number|null} */
+let loadingTimer = null;
 
 const hasVoice = "speechSynthesis" in window;
+let initialSpeech = false;
 
 try {
-  speechOn = localStorage.getItem("museu-voz") === "sim";
+  initialSpeech = localStorage.getItem("museu-voz") === "sim";
 } catch {}
 
+// Estado reativo centralizado: toda mudança de tela, carregamento e erro flui pelo store imutável.
+const store = MuseumStore.createStore({
+  page: "",
+  era: "",
+  busy: false,
+  loading: false,
+  error: "",
+  lastCommand: null,
+  large: false,
+  contrast: false,
+  quiet: false,
+  speechOn: initialSpeech,
+  selection: "",
+  notice: "",
+});
+
+store.subscribeKey("page", currentPage => {
+  document.documentElement.dataset.page = currentPage;
+  gear.hidden = !["home", "map", "intro", "learn", "complete"].includes(currentPage);
+});
+
+store.subscribeKey("era", currentEra => {
+  document.documentElement.dataset.era = currentEra;
+});
+
+store.subscribeKey("busy", isBusy => {
+  exhibit.setAttribute("aria-busy", isBusy ? "true" : "false");
+});
+
+store.subscribeKey("loading", isLoading => {
+  if (!loadingBar) return;
+  clearTimeout(loadingTimer);
+  if (isLoading) {
+    // Só exibe a barra se a requisição ultrapassar 180 ms, evitando piscadas em uso local rápido.
+    loadingTimer = setTimeout(() => {
+      if (store.getState().loading) {
+        loadingBar.hidden = false;
+      }
+    }, 180);
+  } else {
+    loadingBar.hidden = true;
+  }
+});
+
+for (const pref of ["large", "contrast", "quiet"]) {
+  store.subscribeKey(pref, enabled => {
+    document.documentElement.classList.toggle(pref, Boolean(enabled));
+  });
+}
+
+store.subscribeKey("selection", label => {
+  selected.textContent = label;
+});
+
+function renderStatusBanner() {
+  const { error, notice: infoText, lastCommand } = store.getState();
+  notice.replaceChildren();
+
+  if (error) {
+    notice.classList.add("has-error");
+    const msg = document.createElement("span");
+    msg.textContent = error;
+    notice.append(msg);
+
+    if (lastCommand !== null) {
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.className = "retry-btn";
+      retryBtn.dataset.retry = "true";
+      retryBtn.textContent = "Tentar novamente";
+      notice.append(retryBtn);
+    }
+    return;
+  }
+
+  notice.classList.remove("has-error");
+  if (infoText) {
+    notice.textContent = infoText;
+  }
+}
+
+store.subscribeKey("error", renderStatusBanner);
+store.subscribeKey("notice", renderStatusBanner);
+
+store.subscribeKey("speechOn", enabled => {
+  const voiceButton = exhibit.querySelector("[data-voice]");
+  if (voiceButton && hasVoice) {
+    voiceButton.textContent = "Narração · " + (enabled ? "ligada" : "desligada");
+  }
+});
+
+notice.addEventListener("click", event => {
+  const retryBtn = event.target.closest("[data-retry]");
+  if (!retryBtn) return;
+  const { lastCommand, busy } = store.getState();
+  if (!busy && lastCommand !== null) {
+    visit(lastCommand);
+  }
+});
+
+/**
+ * Seleciona e destaca o item interativo na posição informada.
+ * @param {number} position Índice desejado na lista de alvos.
+ * @param {boolean} [focus=true] Move o foco de teclado para o elemento.
+ * @param {boolean} [snap=true] Atualiza a posição visual do visitante.
+ */
 function choose(position, focus = true, snap = true) {
   if (!items.length) return;
 
@@ -29,7 +144,9 @@ function choose(position, focus = true, snap = true) {
   }
   drawCables();
 
-  selected.textContent = item.getAttribute("aria-label") || item.textContent;
+  store.setState({
+    selection: item.getAttribute("aria-label") || item.textContent,
+  });
 
   if (focus) {
     item.focus({ preventScroll: true });
@@ -41,9 +158,14 @@ function choose(position, focus = true, snap = true) {
   }
 }
 
+/**
+ * Lê em voz alta o conteúdo relevante da tela atual (pt-BR).
+ * @param {boolean} [changed=true] Indica se houve mudança de tela.
+ */
 function narrate(changed = true) {
   if (!hasVoice) return;
 
+  const { speechOn, page } = store.getState();
   speechSynthesis.cancel();
   if (!speechOn) return;
 
@@ -79,15 +201,16 @@ function narrate(changed = true) {
   voice.rate = 0.95;
   voice.onerror = event => {
     if (!["interrupted", "canceled"].includes(event.error)) {
-      notice.textContent =
-        "Voz indisponível neste navegador. O texto completo está na tela.";
+      store.setState({
+        notice: "Voz indisponível neste navegador. O texto completo está na tela.",
+      });
     }
   };
   speechSynthesis.speak(voice);
 }
 
 const reducedMotion = () =>
-  document.documentElement.classList.contains("quiet") ||
+  store.getState().quiet ||
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function triggerClass(el, cls, duration = 700) {
@@ -158,7 +281,7 @@ async function runEniac(button) {
     return;
   }
 
-  busy = true;
+  store.setState({ busy: true });
   try {
     const pos = items.indexOf(button);
     if (pos >= 0 && pos !== index) {
@@ -182,7 +305,7 @@ async function runEniac(button) {
     await pause(1560);
   } finally {
     board.classList.remove("executing", "exec-surge-a", "exec-calc", "exec-surge-b", "exec-print");
-    busy = false;
+    store.setState({ busy: false });
   }
 
   await visit(button.dataset.act);
@@ -195,7 +318,7 @@ async function runShrinkFuse(button) {
     return;
   }
 
-  busy = true;
+  store.setState({ busy: true });
   try {
     lab.classList.add("fusing");
     await pause(440);
@@ -217,7 +340,7 @@ async function runShrinkFuse(button) {
     await pause(950);
   } finally {
     lab.classList.remove("fusing", "fused");
-    busy = false;
+    store.setState({ busy: false });
   }
 
   await visit(button.dataset.act);
@@ -242,8 +365,14 @@ function animateShrinkAction(prev, lab, command) {
   }
 }
 
+/**
+ * Envia um comando à API do museu, atualiza o estado reativo e renderiza a tela resultante.
+ * @param {string} command Comando de navegação ou jogada.
+ * @param {{ silent?: boolean }} [options]
+ * @returns {Promise<boolean|undefined>}
+ */
 async function visit(command, { silent = false } = {}) {
-  if (busy) return;
+  if (store.getState().busy) return;
 
   const oldPatchbay = exhibit.querySelector(".patchbay");
   const prevEniac =
@@ -264,35 +393,35 @@ async function visit(command, { silent = false } = {}) {
         }
       : null;
 
-  busy = true;
-  exhibit.setAttribute("aria-busy", "true");
+  store.setState({ busy: true, loading: true, error: "", lastCommand: command });
 
   try {
-    const response = await fetch("/visit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(command),
-    });
+    const data = await MuseumApi.sendVisitCommand(command);
+    const changed = store.getState().page !== data.page;
 
-    if (!response.ok) throw Error();
-
-    const data = await response.json();
-    const changed = page !== data.page;
-    page = data.page;
-    document.documentElement.dataset.page = data.page;
-    document.documentElement.dataset.era = data.era;
-
-    if (command === "erase" && data.page === "home") {
-      speechOn = false;
+    const resetSpeech = command === "erase" && data.page === "home";
+    if (resetSpeech) {
       try {
         localStorage.removeItem("museu-voz");
         localStorage.removeItem("museu-nome");
       } catch {}
     }
 
+    store.setState({
+      page: data.page,
+      era: data.era,
+      large: Boolean(data.large),
+      contrast: Boolean(data.contrast),
+      quiet: Boolean(data.quiet),
+      error: "",
+      notice: "",
+      ...(resetSpeech ? { speechOn: false } : {}),
+    });
+
+    const currentPage = store.getState().page;
     exhibit.innerHTML = data.html;
 
-    if (page === "complete") {
+    if (currentPage === "complete") {
       const input = exhibit.querySelector("#visitor-name");
       const display = exhibit.querySelector("#cert-name-display");
       const dateEl = exhibit.querySelector("#cert-date");
@@ -323,10 +452,6 @@ async function visit(command, { silent = false } = {}) {
       }
     }
 
-    for (const key of ["large", "contrast", "quiet"]) {
-      document.documentElement.classList.toggle(key, data[key]);
-    }
-
     if (command.startsWith("pick/") && !data.quiet) {
       const stage = exhibit.querySelector(".lcd");
       if (
@@ -345,20 +470,19 @@ async function visit(command, { silent = false } = {}) {
     const voice = document.createElement("button");
     voice.dataset.voice = "true";
     voice.textContent = hasVoice
-      ? "Narração · " + (speechOn ? "ligada" : "desligada")
+      ? "Narração · " + (store.getState().speechOn ? "ligada" : "desligada")
       : "Narração indisponível";
     voice.disabled = !hasVoice;
 
-    if (page === "settings") {
+    if (currentPage === "settings") {
       exhibit.querySelector(".accessbox .choices").append(voice);
     }
 
-    gear.hidden = !["home", "map", "intro", "learn", "complete"].includes(page);
     items = [...exhibit.querySelectorAll("button:not(:disabled),a[href]")];
     index = 0;
 
     let target = items.findIndex(item => item.dataset.act === data.focus);
-    if (page === "learn" && changed) {
+    if (currentPage === "learn" && changed) {
       target = items.findIndex(item => item.dataset.act === "stamp");
     }
 
@@ -378,15 +502,16 @@ async function visit(command, { silent = false } = {}) {
     if (changed) window.scrollTo(0, 0);
     if (command) items[index]?.focus({ preventScroll: true });
 
-    notice.textContent = "";
     if (!silent) narrate(changed);
     return true;
-  } catch {
-    notice.textContent =
-      "Conexão interrompida. Reabra o iniciador e atualize a página para continuar.";
+  } catch (err) {
+    const message =
+      err instanceof MuseumApi.ApiError
+        ? err.message
+        : "Conexão interrompida. Reabra o iniciador e tente novamente.";
+    store.setState({ error: message });
   } finally {
-    busy = false;
-    exhibit.setAttribute("aria-busy", "false");
+    store.setState({ busy: false, loading: false });
   }
 }
 
@@ -401,7 +526,7 @@ function setDragTargets(active) {
 }
 
 async function dropOnTarget(partCmd, targetEl) {
-  if (!partCmd || !targetEl || busy) return;
+  if (!partCmd || !targetEl || store.getState().busy) return;
   const targetCmd = targetEl.dataset.act;
   if (!targetCmd) return;
   if (await visit(partCmd, { silent: true })) {
@@ -441,7 +566,7 @@ exhibit.addEventListener("dragleave", event => {
 
 exhibit.addEventListener("drop", async event => {
   const slot = event.target.closest(".room4 .socket.dropzone");
-  if (!slot || !draggedPart || busy) return;
+  if (!slot || !draggedPart || store.getState().busy) return;
 
   event.preventDefault();
   const piece = draggedPart;
@@ -569,16 +694,12 @@ async function runRobot(button) {
     return;
   }
 
-  if (
-    !plan.queue?.length ||
-    document.documentElement.classList.contains("quiet") ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
+  if (!plan.queue?.length || reducedMotion()) {
     await visit(button.dataset.act);
     return;
   }
 
-  busy = true;
+  store.setState({ busy: true });
   stage.classList.add("running");
 
   try {
@@ -591,7 +712,7 @@ async function runRobot(button) {
       stage.querySelector(".rb-bot") ||
       Object.assign(document.createElement("img"), {
         className: "rb-bot",
-        src: "/assets/web/room10.png",
+        src: "/assets/web/images/room10.png",
         alt: "",
       });
 
@@ -708,36 +829,57 @@ async function runRobot(button) {
     }
   } finally {
     stage.classList.remove("running");
-    busy = false;
+    store.setState({ busy: false });
   }
 
   await visit(button.dataset.act);
+}
+
+/**
+ * Envia um evento analítico avulso usando a camada MuseumApi.
+ * @param {string} eventType Categoria padronizada do evento.
+ * @param {Record<string, unknown>} [metadata={}] Dados extras do evento.
+ */
+function trackEvent(eventType, metadata = {}) {
+  const { page } = store.getState();
+  if (!page) return;
+  MuseumApi.trackInteraction({
+    event_type: eventType,
+    screen: page,
+    action_command: eventType,
+    metadata,
+  });
 }
 
 exhibit.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
 
+  const isBusy = store.getState().busy;
+
   if (button.dataset.print) {
+    const visitorName = exhibit.querySelector("#visitor-name")?.value?.trim() || "";
+    trackEvent("certificate_print", { has_custom_name: Boolean(visitorName) });
     window.print();
   } else if (button.dataset.voice) {
-    speechOn = !speechOn;
+    const nextSpeech = !store.getState().speechOn;
 
     try {
-      localStorage.setItem("museu-voz", speechOn ? "sim" : "não");
+      localStorage.setItem("museu-voz", nextSpeech ? "sim" : "não");
     } catch {}
 
-    button.textContent = "Narração · " + (speechOn ? "ligada" : "desligada");
+    store.setState({ speechOn: nextSpeech });
     choose(items.indexOf(button), false);
+    trackEvent("voice_toggle", { enabled: nextSpeech });
     narrate();
-  } else if (button.matches(".rb-run") && !busy) {
+  } else if (button.matches(".rb-run") && !isBusy) {
     runRobot(button);
-  } else if (button.matches(".shrink-fuse-btn") && !busy) {
+  } else if (button.matches(".shrink-fuse-btn") && !isBusy) {
     runShrinkFuse(button);
   } else if (
     button.matches('.eniac-panel[data-panel="4"]') &&
     button.closest('.patchbay[data-step="6"]') &&
-    !busy
+    !isBusy
   ) {
     runEniac(button);
   } else if (button.dataset.act !== undefined) {
@@ -745,15 +887,14 @@ exhibit.addEventListener("click", event => {
   }
 });
 
-const gear = document.querySelector("#gear");
 gear.onclick = () => visit("settings");
 
 const move = delta => {
-  if (!busy) choose(index + delta);
+  if (!store.getState().busy) choose(index + delta);
 };
 
 const use = () => {
-  if (!busy) items[index]?.click();
+  if (!store.getState().busy) items[index]?.click();
 };
 
 document.querySelector("#prev").onclick = () => move(-1);
