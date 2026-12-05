@@ -88,7 +88,7 @@ class ServerApiTestCase(unittest.TestCase):
 
     def test_static_pages_and_asset_path_traversal_protection(self) -> None:
         """Serve páginas e assets válidos, mas bloqueia caminhos fora da pasta de assets."""
-        for path in ("/", "/analytics", "/assets/web/index.html"):
+        for path in ("/", "/analytics", "/favicon.ico", "/assets/web/index.html", "/assets/web/images/favicon.svg"):
             with self.subTest(path=path):
                 status, headers, body = self.request(path)
                 self.assertEqual(status, 200)
@@ -186,8 +186,70 @@ class ServerApiTestCase(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["totals"]["interactions"], 1)
 
+    def test_malformed_json_payloads_return_400(self) -> None:
+        """Rejeita JSON malformado ou tipo incompatível em /visit e /api/interactions."""
+        status, _, _ = self.request(
+            "/visit",
+            method="POST",
+            body=b"{json-invalido",
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 400)
+
+        status, _, body = self.request(
+            "/api/interactions",
+            method="POST",
+            body=b"{json-invalido",
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("error", json.loads(body))
+
+    def test_analytics_sse_stream_delivers_connected_and_live_interaction(self) -> None:
+        """Valida o stream SSE /api/analytics/stream com evento inicial e evento ao vivo."""
+        connection = HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
+        try:
+            connection.request("GET", "/api/analytics/stream")
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertIn("text/event-stream", response.getheader("Content-Type", ""))
+
+            def read_sse_event() -> list[str]:
+                lines: list[str] = []
+                while True:
+                    line = response.readline().decode("utf-8").strip()
+                    if not line:
+                        if lines:
+                            return lines
+                        continue
+                    lines.append(line)
+
+            connected = read_sse_event()
+            self.assertEqual(connected[0], "event: connected")
+            self.assertEqual(json.loads(connected[1].removeprefix("data: "))["status"], "connected")
+
+            status, _, _ = self.json_request(
+                "/api/interactions",
+                method="POST",
+                data={
+                    "event_type": "room_enter",
+                    "screen": "intro",
+                    "room_id": 1,
+                    "action_command": "room/0",
+                },
+            )
+            self.assertEqual(status, 201)
+
+            live = read_sse_event()
+            self.assertEqual(live[0], "event: interaction")
+            payload = json.loads(live[1].removeprefix("data: "))
+            self.assertEqual(payload["event_type"], "room_enter")
+            self.assertEqual(payload["room_id"], 1)
+        finally:
+            connection.close()
+
     def test_disallowed_methods_return_405_and_allow_header(self) -> None:
-        """Retorna 405 e informa os métodos aceitos para endpoints somente de leitura."""
+        """Retorna 405 e cabeçalho Allow para verbos HTTP não suportados pela API."""
         status, headers, body = self.request("/api/rooms", method="DELETE")
         self.assertEqual(status, 405)
         self.assertEqual(headers["Allow"], "GET, POST")

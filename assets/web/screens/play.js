@@ -7,7 +7,20 @@
 const exhibit = document.querySelector("#exhibit");
 const notice = document.querySelector("#notice");
 const selected = document.querySelector("#selection");
+const backBtn = document.querySelector("#back");
+const soundToggle = document.querySelector("#sound-toggle");
 const gear = document.querySelector("#gear");
+
+const BACK_MAP = Object.freeze({
+  settings: "return",
+  guide: "resume",
+  reset: "cancel",
+  intro: "map",
+  game: "map",
+  result: "map",
+  learn: "map",
+  complete: "map",
+});
 const brandHome = document.querySelector("#brand-home");
 const loadingBar = document.querySelector("#loading-bar");
 
@@ -18,11 +31,19 @@ let index = 0;
 let loadingTimer = null;
 
 const hasVoice = "speechSynthesis" in window;
+const audio = window.MuseumAudio;
 let initialSpeech = false;
+let initialMusic = true;
+let initialSfx = true;
 
 try {
   initialSpeech = localStorage.getItem("museu-voz") === "sim";
+  initialMusic = localStorage.getItem("museu-musica") !== "não";
+  initialSfx = localStorage.getItem("museu-sons") !== "não";
 } catch {}
+
+audio?.setMusicEnabled(initialMusic);
+audio?.setSfxEnabled(initialSfx);
 
 // Estado reativo centralizado: toda mudança de tela, carregamento e erro flui pelo store imutável.
 const store = MuseumStore.createStore({
@@ -36,6 +57,8 @@ const store = MuseumStore.createStore({
   contrast: false,
   quiet: false,
   speechOn: initialSpeech,
+  musicOn: initialMusic,
+  sfxOn: initialSfx,
   selection: "",
   notice: "",
 });
@@ -43,6 +66,9 @@ const store = MuseumStore.createStore({
 store.subscribeKey("page", currentPage => {
   document.documentElement.dataset.page = currentPage;
   gear.hidden = !["home", "map", "intro", "learn", "complete"].includes(currentPage);
+  if (backBtn) backBtn.disabled = !BACK_MAP[currentPage];
+  if (currentPage === "guide") audio?.startGuideTalk();
+  else audio?.stopGuideTalk();
 });
 
 store.subscribeKey("era", currentEra => {
@@ -117,6 +143,47 @@ store.subscribeKey("speechOn", enabled => {
   }
 });
 
+function syncSoundControls() {
+  const { musicOn, sfxOn } = store.getState();
+  const anyOn = Boolean(musicOn || sfxOn);
+
+  if (soundToggle) {
+    soundToggle.hidden = !audio?.supported;
+    soundToggle.classList.toggle("muted", !anyOn);
+    soundToggle.setAttribute("aria-pressed", anyOn ? "true" : "false");
+    soundToggle.setAttribute("aria-label", anyOn ? "Silenciar som" : "Ativar som");
+    soundToggle.title = anyOn
+      ? "Som ligado (clique para silenciar)"
+      : "Som silenciado (clique para ativar)";
+  }
+
+  const musicButton = exhibit.querySelector("[data-music]");
+  if (musicButton && audio?.supported) {
+    musicButton.textContent = (musicOn ? "✓ " : "") + "Música de fundo · " + (musicOn ? "ligada" : "desligada");
+    musicButton.setAttribute("aria-pressed", musicOn ? "true" : "false");
+    musicButton.classList.toggle("toggle-on", Boolean(musicOn));
+  }
+
+  const sfxButton = exhibit.querySelector("[data-sfx]");
+  if (sfxButton && audio?.supported) {
+    sfxButton.textContent = (sfxOn ? "✓ " : "") + "Efeitos sonoros · " + (sfxOn ? "ligados" : "desligados");
+    sfxButton.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+    sfxButton.classList.toggle("toggle-on", Boolean(sfxOn));
+  }
+}
+
+store.subscribeKey("musicOn", enabled => {
+  audio?.setMusicEnabled(Boolean(enabled));
+  syncSoundControls();
+});
+
+store.subscribeKey("sfxOn", enabled => {
+  audio?.setSfxEnabled(Boolean(enabled));
+  syncSoundControls();
+});
+
+syncSoundControls();
+
 notice.addEventListener("click", event => {
   const retryBtn = event.target.closest("[data-retry]");
   if (!retryBtn) return;
@@ -170,6 +237,7 @@ function narrate(changed = true) {
 
   const { speechOn, page } = store.getState();
   speechSynthesis.cancel();
+  audio?.setDucking(false);
   if (!speechOn) return;
 
   let text = exhibit.innerText;
@@ -202,13 +270,17 @@ function narrate(changed = true) {
   const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "pt-BR";
   voice.rate = 0.95;
+  voice.onstart = () => audio?.setDucking(true);
+  voice.onend = () => audio?.setDucking(false);
   voice.onerror = event => {
+    audio?.setDucking(false);
     if (!["interrupted", "canceled"].includes(event.error)) {
       store.setState({
         notice: "Voz indisponível neste navegador. O texto completo está na tela.",
       });
     }
   };
+  audio?.setDucking(true);
   speechSynthesis.speak(voice);
 }
 
@@ -295,6 +367,7 @@ async function runEniac(button) {
     }
 
     eniacWalker.hop();
+    audio?.playEniacExecute();
     board.classList.add("executing", "exec-surge-a");
     await pause(280);
 
@@ -323,6 +396,7 @@ async function runShrinkFuse(button) {
 
   store.setState({ busy: true });
   try {
+    audio?.playChipFuse();
     lab.classList.add("fusing");
     await pause(440);
 
@@ -368,14 +442,310 @@ function animateShrinkAction(prev, lab, command) {
   }
 }
 
+function playVisitSound(command, prev, data) {
+  if (!audio || !command) return;
+
+  if (command === "talk" && data.page === "guide") {
+    return;
+  }
+
+  if (command === "stamp") {
+    if (data.page === "complete") audio.playCompleteFanfare();
+    else audio.playStamp();
+    return;
+  }
+
+  if (command.startsWith("room/") && data.page === "map") {
+    audio.playLocked();
+    return;
+  }
+
+  if (prev.page === "game" && data.page === "result") {
+    audio.playChallengeComplete();
+    return;
+  }
+
+  if (command.startsWith("pick/") && data.page === "game") {
+    if (exhibit.querySelector(".hint.mistake")) {
+      audio.playMistake();
+      return;
+    }
+
+    const pickIdx = Number(command.split("/")[1]);
+    switch (prev.room) {
+      case "room1":
+        audio.playLoomPunch();
+        return;
+      case "room2": {
+        const board = exhibit.querySelector(".patchbay");
+        const newStep = Number(board?.dataset.step);
+        const newKnob = Number(board?.dataset.knob);
+        if (prev.eniac) {
+          if (prev.eniac.step === 0 && newStep === 1) {
+            audio.playEniacTube();
+          } else if (newKnob !== prev.eniac.knob) {
+            audio.playEniacKnob(newKnob);
+          } else if (newStep === 3 || newStep === 5) {
+            audio.playEniacCable(false);
+          } else if (newStep === 4 || newStep === 6) {
+            audio.playEniacCable(true);
+          } else {
+            audio.playClick();
+          }
+          return;
+        }
+        break;
+      }
+      case "room3": {
+        const lab = exhibit.querySelector(".shrink-lab");
+        const newSwapped = Number(lab?.dataset.swapped);
+        const newEtched = Number(lab?.dataset.etched);
+        if (prev.shrink && newSwapped > prev.shrink.swapped) {
+          audio.playShrinkSwap();
+        } else if (prev.shrink && newEtched > prev.shrink.etched) {
+          audio.playWaferEtch();
+        } else {
+          audio.playSuccess();
+        }
+        return;
+      }
+      case "room8": {
+        if (pickIdx === 8) {
+          audio.playSuccess();
+        } else {
+          const isOn = Boolean(exhibit.querySelector(`[data-act="${command}"] .br-switch.on`));
+          audio.playSwitchToggle(isOn);
+        }
+        return;
+      }
+      case "room9":
+        if (prev.hadPfRun) audio.playCpuStep();
+        else audio.playTapeLoad();
+        return;
+      case "room4":
+        if (pickIdx >= 4) audio.playMicroSnap();
+        else audio.playClick();
+        return;
+      case "room6":
+        if (exhibit.querySelector(`.testlink[data-act="${command}"]`)) audio.playSuccess();
+        else audio.playCableRotate();
+        return;
+      case "room5":
+        if (!prev.hadUrnaKeypad) audio.playSuccess();
+        else if (pickIdx === 10) audio.playUrnaKey("corrige");
+        else if (pickIdx === 11) audio.playUrnaConfirm();
+        else if (pickIdx === 12) audio.playUrnaKey("branco");
+        else audio.playUrnaKey("digit");
+        return;
+      case "room7":
+        audio.playPhoneCheck(prev.phoneTested);
+        return;
+      case "room10":
+        audio.playRobotCmd();
+        return;
+      default:
+        break;
+    }
+    audio.playClick();
+    return;
+  }
+
+  audio.playClick();
+}
+
+let confettiRaf = null;
+let confettiCleanup = null;
+
+function clearConfetti() {
+  if (confettiRaf !== null) {
+    cancelAnimationFrame(confettiRaf);
+    confettiRaf = null;
+  }
+  if (confettiCleanup) {
+    confettiCleanup();
+    confettiCleanup = null;
+  }
+  document.querySelector(".confetti-layer")?.remove();
+}
+
+function launchCertificateConfetti() {
+  if (reducedMotion()) return;
+  clearConfetti();
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "confetti-layer";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.append(canvas);
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    canvas.remove();
+    return;
+  }
+
+  let vw = window.innerWidth;
+  let vh = window.innerHeight;
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+  confettiCleanup = () => window.removeEventListener("resize", resize);
+
+  const colors = ["#f3ad66", "#18996e", "#e05a36", "#3a7bd5", "#f7d060", "#ff8fa3"];
+  const particles = [];
+
+  const addTopPiece = (yOffset = 0) => {
+    const isCircle = Math.random() < 0.22;
+    const w = 7 + Math.random() * 5;
+    particles.push({
+      x: Math.random() * vw,
+      y: -14 - yOffset,
+      vx: (Math.random() - 0.5) * 90,
+      vy: 140 + Math.random() * 190,
+      gravity: 270 + Math.random() * 130,
+      drag: 0.992,
+      w,
+      h: isCircle ? w : 10 + Math.random() * 6,
+      circle: isCircle,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 8,
+      tilt: Math.random() * Math.PI * 2,
+      tiltSpeed: 4 + Math.random() * 6,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpeed: 3 + Math.random() * 3.5,
+      wobbleAmp: 22 + Math.random() * 38,
+    });
+  };
+
+  const addSideBurst = (side, count) => {
+    // side: -1 = borda esquerda disparando para a direita; +1 = borda direita para a esquerda.
+    const dir = -side;
+    const baseSpeed = Math.max(480, Math.min(920, vw * 0.72));
+    for (let i = 0; i < count; i++) {
+      const spread = (Math.random() * 0.78 + 0.14); // ângulo entre ~8° e ~53° acima da horizontal
+      const speed = baseSpeed * (0.58 + Math.random() * 0.55);
+      const isCircle = Math.random() < 0.2;
+      const w = 7 + Math.random() * 5;
+      particles.push({
+        x: side < 0 ? -8 : vw + 8,
+        y: vh * (0.48 + Math.random() * 0.34),
+        vx: dir * Math.cos(spread) * speed,
+        vy: -Math.sin(spread) * speed - (110 + Math.random() * 140),
+        gravity: 680 + Math.random() * 180,
+        drag: 0.976,
+        w,
+        h: isCircle ? w : 10 + Math.random() * 7,
+        circle: isCircle,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 11,
+        tilt: Math.random() * Math.PI * 2,
+        tiltSpeed: 5 + Math.random() * 7,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: 3.5 + Math.random() * 3.5,
+        wobbleAmp: 18 + Math.random() * 32,
+      });
+    }
+  };
+
+  // Rajada inicial: topo + canhões laterais esquerdo e direito.
+  for (let i = 0; i < 48; i++) addTopPiece(Math.random() * 140);
+  addSideBurst(-1, 34);
+  addSideBurst(1, 34);
+
+  let secondBurstDone = false;
+  let topEmitAcc = 0;
+  const startTime = performance.now();
+  let lastTime = startTime;
+  const TOTAL_MS = 3200;
+  const FADE_START_MS = 2350;
+
+  const frame = now => {
+    const elapsed = now - startTime;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (elapsed >= TOTAL_MS) {
+      clearConfetti();
+      return;
+    }
+
+    // Segundo disparo lateral suave e queda contínua no 1º segundo para volume natural.
+    if (!secondBurstDone && elapsed >= 300) {
+      secondBurstDone = true;
+      addSideBurst(-1, 18);
+      addSideBurst(1, 18);
+    }
+    if (elapsed < 950) {
+      topEmitAcc += dt * 36;
+      while (topEmitAcc >= 1) {
+        addTopPiece(0);
+        topEmitAcc -= 1;
+      }
+    }
+
+    ctx.clearRect(0, 0, vw, vh);
+    const globalAlpha =
+      elapsed <= FADE_START_MS
+        ? 1
+        : Math.max(0, 1 - (elapsed - FADE_START_MS) / (TOTAL_MS - FADE_START_MS));
+    ctx.globalAlpha = globalAlpha;
+
+    const dragFactor = dt * 60;
+    for (const p of particles) {
+      const damping = Math.pow(p.drag, dragFactor);
+      p.vx *= damping;
+      p.vy = Math.min(p.vy * damping + p.gravity * dt, 420);
+      p.wobble += p.wobbleSpeed * dt;
+      p.x += (p.vx + Math.sin(p.wobble) * p.wobbleAmp) * dt;
+      p.y += p.vy * dt;
+      p.angle += p.spin * dt;
+      p.tilt += p.tiltSpeed * dt;
+
+      if (p.y > vh + 30 || p.x < -60 || p.x > vw + 60) continue;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.scale(1, Math.max(0.18, Math.abs(Math.cos(p.tilt))));
+      ctx.fillStyle = p.color;
+      if (p.circle) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+      }
+      ctx.restore();
+    }
+
+    confettiRaf = requestAnimationFrame(frame);
+  };
+
+  confettiRaf = requestAnimationFrame(frame);
+}
+
 /**
  * Envia um comando à API do museu, atualiza o estado reativo e renderiza a tela resultante.
  * @param {string} command Comando de navegação ou jogada.
- * @param {{ silent?: boolean }} [options]
+ * @param {{ silent?: boolean, soundHandled?: boolean }} [options]
  * @returns {Promise<boolean|undefined>}
  */
-async function visit(command, { silent = false } = {}) {
+async function visit(command, { silent = false, soundHandled = false } = {}) {
   if (store.getState().busy) return;
+
+  const prevPage = store.getState().page;
+  const oldStage = exhibit.querySelector(".lcd");
+  const prevRoom = oldStage
+    ? [...oldStage.classList].find(cls => /^room\d+$/.test(cls)) || ""
+    : "";
 
   const oldPatchbay = exhibit.querySelector(".patchbay");
   const prevEniac =
@@ -396,6 +766,16 @@ async function visit(command, { silent = false } = {}) {
         }
       : null;
 
+  const prevCtx = {
+    page: prevPage,
+    room: prevRoom,
+    eniac: prevEniac,
+    shrink: prevShrink,
+    hadPfRun: Boolean(oldStage?.querySelector(".pf-run-btn")),
+    hadUrnaKeypad: Boolean(oldStage?.querySelector(".keypad")),
+    phoneTested: oldStage ? oldStage.querySelectorAll(".chip.tested").length : 0,
+  };
+
   store.setState({ busy: true, loading: true, error: "", lastCommand: command });
 
   try {
@@ -407,6 +787,8 @@ async function visit(command, { silent = false } = {}) {
       try {
         localStorage.removeItem("museu-voz");
         localStorage.removeItem("museu-nome");
+        localStorage.removeItem("museu-musica");
+        localStorage.removeItem("museu-sons");
       } catch {}
     }
 
@@ -418,13 +800,22 @@ async function visit(command, { silent = false } = {}) {
       quiet: Boolean(data.quiet),
       error: "",
       notice: "",
-      ...(resetSpeech ? { speechOn: false } : {}),
+      ...(resetSpeech ? { speechOn: false, musicOn: true, sfxOn: true } : {}),
     });
 
     const currentPage = store.getState().page;
     exhibit.innerHTML = data.html;
 
+    if (!silent) {
+      if (!soundHandled) {
+        playVisitSound(command, prevCtx, data);
+      } else if (prevCtx.page === "game" && data.page === "result") {
+        audio?.playChallengeComplete();
+      }
+    }
+
     if (currentPage === "complete") {
+      if (changed) launchCertificateConfetti();
       const input = exhibit.querySelector("#visitor-name");
       const display = exhibit.querySelector("#cert-name-display");
       const dateEl = exhibit.querySelector("#cert-date");
@@ -453,6 +844,8 @@ async function visit(command, { silent = false } = {}) {
           } catch {}
         });
       }
+    } else {
+      clearConfetti();
     }
 
     if (command.startsWith("pick/") && !data.quiet) {
@@ -470,7 +863,7 @@ async function visit(command, { silent = false } = {}) {
       }
     }
 
-    const voiceOn = store.getState().speechOn;
+    const { speechOn: voiceOn, musicOn, sfxOn } = store.getState();
     const voice = document.createElement("button");
     voice.dataset.voice = "true";
     voice.className = voiceOn ? "toggle-btn toggle-on" : "toggle-btn";
@@ -480,8 +873,26 @@ async function visit(command, { silent = false } = {}) {
       : "Narração indisponível";
     voice.disabled = !hasVoice;
 
+    const musicBtn = document.createElement("button");
+    musicBtn.dataset.music = "true";
+    musicBtn.className = musicOn ? "toggle-btn toggle-on" : "toggle-btn";
+    musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
+    musicBtn.textContent = audio?.supported
+      ? (musicOn ? "✓ " : "") + "Música de fundo · " + (musicOn ? "ligada" : "desligada")
+      : "Música indisponível";
+    musicBtn.disabled = !audio?.supported;
+
+    const sfxBtn = document.createElement("button");
+    sfxBtn.dataset.sfx = "true";
+    sfxBtn.className = sfxOn ? "toggle-btn toggle-on" : "toggle-btn";
+    sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+    sfxBtn.textContent = audio?.supported
+      ? (sfxOn ? "✓ " : "") + "Efeitos sonoros · " + (sfxOn ? "ligados" : "desligados")
+      : "Efeitos sonoros indisponíveis";
+    sfxBtn.disabled = !audio?.supported;
+
     if (currentPage === "settings") {
-      exhibit.querySelector(".accessbox .choices").append(voice);
+      exhibit.querySelector(".accessbox .choices").append(voice, musicBtn, sfxBtn);
     }
 
     items = [...exhibit.querySelectorAll("button:not(:disabled),a[href]")];
@@ -707,6 +1118,7 @@ async function runRobot(button) {
 
   store.setState({ busy: true });
   stage.classList.add("running");
+  let robotSoundHandled = false;
 
   try {
     const cellAt = (r, c) =>
@@ -771,7 +1183,9 @@ async function runRobot(button) {
         current?.classList.add("bumped");
         chip?.classList.remove("active");
         chip?.classList.add("fail");
+        audio?.playRobotBump();
         stoppedEarly = true;
+        robotSoundHandled = true;
         await pause(480);
         break;
       }
@@ -781,7 +1195,9 @@ async function runRobot(button) {
         cellAt(nr, nc)?.classList.add("crash");
         chip?.classList.remove("active");
         chip?.classList.add("fail");
+        audio?.playRobotBump();
         stoppedEarly = true;
+        robotSoundHandled = true;
         await pause(480);
         break;
       }
@@ -820,11 +1236,14 @@ async function runRobot(button) {
         current?.classList.add("reached");
         chip?.classList.remove("active");
         chip?.classList.add("done");
+        audio?.playRobotDock();
         stoppedEarly = true;
+        robotSoundHandled = true;
         await pause(620);
         break;
       }
 
+      audio?.playRobotStep(i);
       await pause(300);
     }
 
@@ -838,7 +1257,7 @@ async function runRobot(button) {
     store.setState({ busy: false });
   }
 
-  await visit(button.dataset.act);
+  await visit(button.dataset.act, { soundHandled: robotSoundHandled });
 }
 
 /**
@@ -855,6 +1274,103 @@ function trackEvent(eventType, metadata = {}) {
     action_command: eventType,
     metadata,
   });
+}
+
+async function runStampAnimation(button) {
+  const roomNum = Number(button.dataset.stampRoom || 0);
+  if (!roomNum || reducedMotion()) {
+    await visit("stamp");
+    return;
+  }
+
+  const era = button.dataset.stampEra || "";
+  const gameTitle = button.dataset.stampGame || "Oficina concluída";
+  const artUrl = button.dataset.stampArt || "";
+  const alreadyStamped = button.dataset.stampAlready === "1";
+  const nextTotal = Number(button.dataset.stampNextTotal || 0);
+  const total = Number(button.dataset.stampTotal || 10);
+  const isFinal = !alreadyStamped && nextTotal >= total;
+
+  store.setState({ busy: true });
+
+  const stage = document.createElement("div");
+  stage.className = "stamp-stage";
+  stage.setAttribute("role", "status");
+  stage.setAttribute("aria-live", "polite");
+
+  const card = document.createElement("div");
+  card.className = "stamp-card";
+
+  const head = document.createElement("div");
+  head.className = "stamp-card-head";
+  const roomLabel = document.createElement("span");
+  roomLabel.textContent = `Sala ${String(roomNum).padStart(2, "0")}${era ? " · " + era : ""}`;
+  const countPill = document.createElement("span");
+  countPill.className = "stamp-card-count";
+  countPill.textContent = `Selo ${nextTotal}/${total}`;
+  head.append(roomLabel, countPill);
+
+  const artWrap = document.createElement("div");
+  artWrap.className = "stamp-card-art-wrap";
+  const artBox = document.createElement("div");
+  artBox.className = "stamp-card-art";
+  const ring = document.createElement("span");
+  ring.className = "stamp-ring";
+  ring.setAttribute("aria-hidden", "true");
+  const sparks = document.createElement("span");
+  sparks.className = "stamp-sparks";
+  sparks.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 8; i++) {
+    sparks.append(document.createElement("i"));
+  }
+  if (artUrl) {
+    const img = document.createElement("img");
+    img.src = artUrl;
+    img.alt = "";
+    artBox.append(img);
+  }
+  artWrap.append(artBox, ring, sparks);
+
+  const heading = document.createElement("h2");
+  heading.textContent = gameTitle;
+  const sub = document.createElement("p");
+  sub.className = "stamp-card-sub";
+  sub.textContent = isFinal
+    ? "Último selo conquistado! Passaporte completo."
+    : alreadyStamped
+      ? "Selo confirmado no seu passaporte."
+      : "Selo registrado no seu passaporte.";
+
+  const mark = document.createElement("div");
+  mark.className = "stamp-ink-mark";
+  mark.textContent = "✓ CARIMBADO";
+
+  card.append(head, artWrap, heading, sub, mark);
+  stage.append(card);
+  document.body.append(stage);
+
+  try {
+    await pause(190);
+    card.classList.add("stamped");
+    await pause(110);
+    card.classList.add("impact");
+    if (isFinal) audio?.playCompleteFanfare();
+    else audio?.playStamp();
+    await pause(760);
+    stage.classList.add("leaving");
+    await pause(210);
+  } finally {
+    stage.remove();
+    store.setState({ busy: false });
+  }
+
+  const ok = await visit("stamp", { soundHandled: true });
+  if (ok && store.getState().page === "map") {
+    const badgeEl = exhibit.querySelector(`.seallist li.badgeitem:nth-child(${roomNum})`);
+    const doorEl = exhibit.querySelector(`.corridor [data-act="room/${roomNum - 1}"]`);
+    triggerClass(badgeEl, "just-stamped", 1800);
+    triggerClass(doorEl, "just-earned", 1200);
+  }
 }
 
 exhibit.addEventListener("click", event => {
@@ -878,6 +1394,30 @@ exhibit.addEventListener("click", event => {
     choose(items.indexOf(button), false);
     trackEvent("voice_toggle", { enabled: nextSpeech });
     narrate();
+  } else if (button.dataset.music) {
+    audio?.unlock();
+    const nextMusic = !store.getState().musicOn;
+
+    try {
+      localStorage.setItem("museu-musica", nextMusic ? "sim" : "não");
+    } catch {}
+
+    store.setState({ musicOn: nextMusic });
+    choose(items.indexOf(button), false);
+    trackEvent("setting_toggle", { setting: "music", enabled: nextMusic });
+    audio?.playClick();
+  } else if (button.dataset.sfx) {
+    audio?.unlock();
+    const nextSfx = !store.getState().sfxOn;
+
+    try {
+      localStorage.setItem("museu-sons", nextSfx ? "sim" : "não");
+    } catch {}
+
+    store.setState({ sfxOn: nextSfx });
+    choose(items.indexOf(button), false);
+    trackEvent("setting_toggle", { setting: "sfx", enabled: nextSfx });
+    if (nextSfx) audio?.playClick();
   } else if (button.matches(".rb-run") && !isBusy) {
     runRobot(button);
   } else if (button.matches(".shrink-fuse-btn") && !isBusy) {
@@ -888,11 +1428,36 @@ exhibit.addEventListener("click", event => {
     !isBusy
   ) {
     runEniac(button);
+  } else if (button.dataset.act === "stamp" && !isBusy) {
+    runStampAnimation(button);
   } else if (button.dataset.act !== undefined) {
     visit(button.dataset.act);
   }
 });
 
+soundToggle?.addEventListener("click", () => {
+  audio?.unlock();
+  const { musicOn, sfxOn } = store.getState();
+  const next = !(musicOn || sfxOn);
+  try {
+    localStorage.setItem("museu-musica", next ? "sim" : "não");
+    localStorage.setItem("museu-sons", next ? "sim" : "não");
+  } catch {}
+  store.setState({ musicOn: next, sfxOn: next });
+  trackEvent("setting_toggle", { setting: "audio_master", enabled: next });
+  if (next) audio?.playClick();
+});
+
+function goBack() {
+  const { page, busy } = store.getState();
+  if (busy) return false;
+  const backCmd = BACK_MAP[page];
+  if (!backCmd) return false;
+  visit(backCmd);
+  return true;
+}
+
+backBtn?.addEventListener("click", goBack);
 gear.onclick = () => visit("settings");
 brandHome?.addEventListener("click", () => {
   const { page, busy } = store.getState();
@@ -918,35 +1483,7 @@ window.addEventListener("keydown", event => {
   if (event.target.matches("input, textarea")) return;
 
   if (event.key === "Escape") {
-    const { page, busy } = store.getState();
-    if (busy) return;
-    const backMap = {
-      settings: "return",
-      guide: "resume",
-      reset: "cancel",
-      intro: "map",
-      game: "map",
-      result: "map",
-      learn: "map",
-    };
-    const backCmd = backMap[page];
-    if (backCmd) {
-      event.preventDefault();
-      visit(backCmd);
-    }
-    return;
-  }
-
-  if (
-    ["ArrowUp", "ArrowDown"].includes(event.key) &&
-    items[index]?.matches(".punch")
-  ) {
-    event.preventDefault();
-
-    const punches = items.filter(item => item.matches(".punch"));
-    const rowStep = event.key === "ArrowUp" ? -6 : 6;
-    const punchIndex = punches.indexOf(items[index]);
-    choose(items.indexOf(punches[(punchIndex + rowStep + 30) % 30]));
+    if (goBack()) event.preventDefault();
     return;
   }
 

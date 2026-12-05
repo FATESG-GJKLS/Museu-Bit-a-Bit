@@ -15,24 +15,37 @@ const hallway = {
   /**
    * Posiciona o sprite do visitante na porta selecionada.
    * @param {HTMLElement|null|undefined} door Botão da porta no corredor.
+   * @param {{ instant?: boolean }} [options]
    */
-  snap(door) {
+  snap(door, { instant = false } = {}) {
     const map = door?.closest(".walkmap");
     if (!map) return;
 
     const runner = map.querySelector(".runner");
     const x = door.offsetLeft + door.offsetWidth / 2;
-    if (this.lastMap === map && this.lastX !== null && Math.abs(x - this.lastX) > 2) {
-      runner.classList.toggle("facing-left", x < this.lastX);
-      runner.classList.remove("walking");
+    const leftPx = x - (runner.offsetWidth || 48) / 2 + "px";
+    const isFreshMap = this.lastMap !== map || this.lastX === null;
+
+    if (instant || isFreshMap) {
+      runner.classList.add("no-slide");
+      runner.style.left = leftPx;
       void runner.offsetWidth;
-      runner.classList.add("walking");
-      clearTimeout(this.walkTimer);
-      this.walkTimer = setTimeout(() => runner.classList.remove("walking"), 260);
+      runner.classList.remove("no-slide");
+    } else {
+      if (Math.abs(x - this.lastX) > 2) {
+        runner.classList.toggle("facing-left", x < this.lastX);
+        runner.classList.remove("walking");
+        void runner.offsetWidth;
+        runner.classList.add("walking");
+        window.MuseumAudio?.playStep();
+        clearTimeout(this.walkTimer);
+        this.walkTimer = setTimeout(() => runner.classList.remove("walking"), 260);
+      }
+      runner.style.left = leftPx;
     }
+
     this.lastMap = map;
     this.lastX = x;
-    runner.style.left = x - (runner.offsetWidth || 48) / 2 + "px";
 
     if (x < map.scrollLeft + 50 || x > map.scrollLeft + map.clientWidth - 50) {
       map.scrollLeft = x - map.clientWidth / 2;
@@ -106,6 +119,7 @@ const eniacWalker = {
         runner.classList.remove("walking");
         void runner.offsetWidth;
         runner.classList.add("walking");
+        window.MuseumAudio?.playStep();
         clearTimeout(this.walkTimer);
         this.walkTimer = setTimeout(() => runner.classList.remove("walking"), 280);
       }
@@ -219,6 +233,6 @@ function drawCables() {
 
 window.addEventListener("resize", () => {
   drawCables();
-  hallway.snap(document.querySelector(".corridor .chosen"));
+  hallway.snap(document.querySelector(".corridor .chosen"), { instant: true });
   eniacWalker.snap(document.querySelector(".patchbay .chosen"), { instant: true });
 });

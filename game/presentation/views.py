@@ -241,12 +241,30 @@ class MuseumView:
         )
 
     def _render_map(self, session: VisitSession) -> Widget:
+        star_svg = (
+            '<svg class="map-banner-ico" viewBox="0 0 16 16" width="18" height="18" '
+            'shape-rendering="crispEdges" aria-hidden="true">'
+            '<rect x="7" y="1" width="2" height="14" fill="currentColor"/>'
+            '<rect x="1" y="7" width="14" height="2" fill="currentColor"/>'
+            '<rect x="5" y="5" width="6" height="6" fill="currentColor"/>'
+            '<rect x="7" y="7" width="2" height="2" fill="#192744"/>'
+            "</svg>"
+        )
         banner = Element(
             "div",
-            Element("span", "▪▪", attrs={"class": "map-banner-mark", "aria-hidden": "true"}),
-            Element("h1", "Corredor das invenções"),
-            Element("span", "▪▪", attrs={"class": "map-banner-mark", "aria-hidden": "true"}),
-            attrs={"class": "map-banner"},
+            Element(
+                "div",
+                Element("span", "Mapa das fases · 1804 — 2020", attrs={"class": "map-banner-kicker"}),
+                Element(
+                    "div",
+                    Raw(star_svg),
+                    Element("h1", "Corredor das invenções"),
+                    Raw(star_svg),
+                    attrs={"class": "map-banner-row"},
+                ),
+                attrs={"class": "map-banner"},
+            ),
+            attrs={"class": "map-banner-wrap"},
         )
         return Fragment(banner, CorridorWidget(session))
 
@@ -434,7 +452,20 @@ class MuseumView:
                 + PhotoFigure(room.photo, room.caption, room.number).render()
                 + "</div>"
             ),
-            ActionButton("stamp", "Carimbar selo", css_class="primary"),
+            ActionButton(
+                "stamp",
+                "Carimbar selo",
+                css_class="primary stamp-btn",
+                extra_attrs={
+                    "data-stamp-room": str(room.number),
+                    "data-stamp-era": room.era,
+                    "data-stamp-game": room.game,
+                    "data-stamp-art": illustration_url(room.number),
+                    "data-stamp-already": "1" if room.number in session.stamps else "0",
+                    "data-stamp-next-total": str(len(set(session.stamps) | {room.number})),
+                    "data-stamp-total": str(len(ROOMS)),
+                },
+            ),
         )
 
 

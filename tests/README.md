@@ -36,8 +36,9 @@ o Python estiver instalado no `PATH`.
 
 - **Infrastructure:** rotas de saúde e salas, páginas e assets, proteção contra
   path traversal, registro e consulta de interações, exportação CSV, analytics,
-  validação de métodos e payloads, persistência de visitas, migração de esquema
-  legado, classificação de dispositivo e publicação no EventBus.
+  stream SSE em tempo real (`/api/analytics/stream`), validação de métodos HTTP e
+  payloads JSON (incluindo JSON malformado), persistência de visitas, migração de
+  esquema legado, classificação de dispositivo e publicação no EventBus.
 - **Presentation:** escape e composição de widgets, atributos acessíveis,
   imagens com fallback, renderização de palco e resultado das dez oficinas,
   páginas da visita e comportamento da mensagem de dica.

@@ -13,6 +13,7 @@ Exposição interativa e responsiva do **Eixo Temático: Hardware (1804–2020)*
 - [Endpoints da API](#endpoints-da-api)
 - [Modelo de dados para Analytics](#modelo-de-dados-para-analytics)
 - [Exemplos de consultas SQL para Analytics](#exemplos-de-consultas-sql-para-analytics)
+- [Testes automatizados](#testes-automatizados)
 - [Acessibilidade e responsividade](#acessibilidade-e-responsividade)
 
 ---
@@ -129,12 +130,19 @@ museu-bit-a-bit/
 │   │   ├── images/                   # Ilustrações das 10 salas, galeria, selfie e SVGs
 │   │   ├── state/store.js            # Estado reativo imutável (loading, error, preferences, page)
 │   │   ├── services/api.js           # Serviço HTTP dedicado (fetch, AbortController, ApiError)
+│   │   ├── services/audio.js         # Motor de áudio 100% offline (Web Audio API: música e SFX)
 │   │   ├── components/walk.js        # Componentes de movimentação do visitante e cabos SVG
 │   │   └── screens/                  # Controladores das telas (play.js e analytics.js)
 │   ├── pocket/                       # Sprites pixel art (visitante, guia, válvula e peças)
 │   └── fonts/                        # Fonte DejaVu Sans embutida para uso offline
 ├── runtime/win64/                    # Python 3.12 embarcado para execução offline no Windows
-├── tests/                            # Espaço reservado e organizado por camada para testes (unittest)
+├── tests/                            # Suíte automatizada com unittest (stdlib)
+│   ├── README.md                     # Guia detalhado de execução e isolamento dos testes
+│   ├── infrastructure/               # Testes de integração HTTP/SSE, SQLite, migração e EventBus
+│   │   ├── test_server.py
+│   │   └── test_sqlite_store.py
+│   └── presentation/                 # Testes de widgets, escape XSS, 10 oficinas e vistas HTML
+│       └── test_views.py
 └── tools/
     └── build_windows_bundle.py
 ```
@@ -413,8 +421,28 @@ ORDER BY acionamentos DESC;
 
 ---
 
+## Testes automatizados
+
+A suíte utiliza apenas `unittest` da biblioteca padrão do Python, com banco SQLite temporário e servidor HTTP em porta efêmera (`port=0`), sem tocar nos dados reais do usuário:
+
+```powershell
+# Windows (Python embarcado)
+runtime\win64\python.exe -m unittest discover -s tests -v
+
+# Linux / macOS
+python3 -m unittest discover -s tests -v
+```
+
+- **Infraestrutura (`tests/infrastructure/`):** rotas REST, status `200`/`201`/`400`/`404`/`405`, validação de JSON malformado, proteção contra *path traversal*, stream SSE `/api/analytics/stream`, cookies `HttpOnly`, exportação CSV, persistência/migração SQLite e `EventBus`.
+- **Apresentação (`tests/presentation/`):** composição e escape HTML/XSS dos widgets, atributos acessíveis, renderização polimórfica de palco e resultado das 10 oficinas e páginas da visita.
+- Consulte [tests/README.md](tests/README.md) para comandos por camada e detalhes de isolamento.
+
+---
+
 ## Acessibilidade e responsividade
 
-- **Dispositivos:** layout adaptável para smartphone, tablet e computador com alvos táteis mínimos de `44×44 px` e suporte a toque, mouse, teclado (`←`, `→`, `Espaço`, `A`, `Esc` para voltar e link de salto *Ir para o conteúdo principal*) e gamepad.
-- **Preferências na engrenagem:** texto ampliado, alto contraste, reduzir animações e narração por voz (`pt-BR`), com indicação visual ativa e atributo semântico `aria-pressed`.
+- **Dispositivos e controles:** layout adaptável para smartphone, tablet e computador com suporte a toque, mouse, gamepad e teclado (`←`, `→`, `Espaço`, `A`, `Esc` para voltar e link de salto *Ir para o conteúdo principal*). O cabeçalho exibe de forma discreta os atalhos de interação, `Voltar [Esc]` e o botão rápido de silenciar som, mantendo alvos táteis mínimos de `44×44 px` em telas de toque.
+- **Preferências na engrenagem:** texto ampliado, alto contraste, reduzir animações, narração por voz (`pt-BR`), música de fundo e efeitos sonoros, com indicação visual ativa e atributo semântico `aria-pressed`.
+- **Áudio interativo offline (Web Audio API):** música ambiente suave sintetizada localmente, passos no corredor e no ENIAC, voz feminina delicada e contínua da guia enquanto o diálogo está aberto e efeitos sonoros sob medida nas 10 oficinas (como o *"pilililim"* da Urna Eletrônica, os testes de bateria/câmera/acelerômetro do Smartphone e fanfarra de conclusão), com redução automática do volume da música (*ducking*) durante a narração.
+- **Feedback visual e celebração:** animação tátil de carimbo no passaporte ao concluir cada sala (com destaque do selo no corredor e retorno direto ao corredor ao revisitar salas já carimbadas após 10/10) e chuva fluida de confetes em `<canvas>` pelo topo e pelas laterais na tela do certificado — tudo respeitando **Reduzir animações** e **Alto contraste**.
 - **Guia rápido do visitante:** consulte também [LEIA_ME.md](LEIA_ME.md).

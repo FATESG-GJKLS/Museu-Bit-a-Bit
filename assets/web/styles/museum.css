@@ -94,61 +94,131 @@ header {
   color:#fff;
   text-shadow:2px 2px 0 #0b1324
 }
+.map-banner-wrap {
+  display:flex;
+  justify-content:flex-start;
+  margin:clamp(22px,3.2vw,36px) 0 clamp(24px,3.4vw,36px)
+}
 .map-banner {
+  position:relative;
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  padding:12px clamp(20px,3.5vw,34px) 14px;
+  border:3px solid #f6bd79;
+  border-radius:12px;
+  background:var(--dark);
+  color:#fff;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.1),0 5px 0 #0b1324,0 10px 22px rgba(10,18,36,.22)
+}
+.map-banner::before,
+.map-banner::after {
+  content:"";
+  position:absolute;
+  top:7px;
+  width:6px;
+  height:6px;
+  background:#f6bd79
+}
+.map-banner::before {
+  left:8px
+}
+.map-banner::after {
+  right:8px
+}
+.map-banner-kicker {
+  font:700 .68rem/1 monospace;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:#f6bd79
+}
+.map-banner-row {
   display:inline-flex;
   align-items:center;
-  gap:12px;
-  margin:0 0 14px;
-  padding:8px 18px;
-  border:2px solid var(--dark);
-  border-bottom:4px solid var(--accent);
-  border-radius:10px;
-  background:var(--card);
-  box-shadow:3px 3px 0 #00000018
+  gap:12px
 }
+html[data-era] .map-banner h1,
 .map-banner h1 {
   margin:0;
-  font:900 clamp(1.35rem,2.6vw,2rem)/1.05 monospace;
+  font:900 clamp(1.35rem,2.7vw,2.05rem)/1.05 monospace;
   text-transform:uppercase;
-  letter-spacing:.04em;
-  color:var(--ink)
+  letter-spacing:.06em;
+  color:#fff;
+  text-shadow:2px 2px 0 #0b1324
 }
-.map-banner-mark {
-  font:700 .95rem/1 monospace;
-  color:var(--accent);
-  letter-spacing:2px
+.map-banner-ico {
+  display:block;
+  flex-shrink:0;
+  color:#f6bd79
 }
 .toolbar {
   grid-column:3;
   grid-row:1;
   display:flex;
   align-items:center;
-  gap:5px
+  gap:4px
 }
 .toolbar button {
-  min-width:44px;
-  min-height:44px;
-  padding:5px 10px;
+  min-width:34px;
+  min-height:34px;
+  padding:3px 8px;
+  font-size:.8rem;
+  font-weight:600;
   text-align:center;
-  border-radius:8px
+  border-radius:7px
+}
+.toolbar #prev,
+.toolbar #next {
+  background:rgba(255,255,255,.1);
+  color:#e5edf4;
+  border:1px solid rgba(255,255,255,.22)
+}
+.toolbar #prev:hover,
+.toolbar #next:hover {
+  background:rgba(255,255,255,.2);
+  color:#fff
 }
 .toolbar #use {
   display:inline-flex;
   align-items:center;
-  gap:7px;
-  padding:5px 11px;
-  background:#f6bd79;
+  gap:5px;
+  padding:3px 9px;
+  background:#f2c287;
   color:#192744;
-  border:2px solid #f6bd79
+  border:1px solid #f2c287
+}
+.toolbar #back {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 8px;
+  background:rgba(255,255,255,.08);
+  color:#e5edf4;
+  border:1px solid rgba(255,255,255,.24)
+}
+.toolbar #back:hover:not(:disabled) {
+  background:rgba(246,189,121,.2);
+  border-color:#f6bd79;
+  color:#fff
+}
+.toolbar #back:disabled {
+  opacity:.46;
+  cursor:default
+}
+.toolbar #back:focus-visible {
+  outline:2px solid #f6bd79;
+  outline-offset:2px
 }
 .toolbar .key-hints {
   display:inline-flex;
   align-items:center;
-  gap:4px
+  gap:3px;
+  opacity:.86
 }
 .toolbar .key-hints i {
   font-style:normal;
-  font-size:.72rem;
+  font-size:.64rem;
   font-weight:600;
   opacity:.82
 }
@@ -156,21 +226,28 @@ header {
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  min-width:22px;
-  padding:2px 6px;
-  font:700 .72rem/1.1 monospace;
+  min-width:18px;
+  padding:1px 5px;
+  font:700 .64rem/1.15 monospace;
   color:#fff;
   background:#192744;
   border:1px solid #0b1426;
-  border-radius:5px;
-  box-shadow:0 2px 0 #0b1426
+  border-radius:4px;
+  box-shadow:0 1px 0 #0b1426
 }
 #selection {
   grid-column:2;
   grid-row:1;
   text-align:right;
-  color:#e5edf4;
+  font-size:.74rem;
+  color:#cfd9e6;
   min-width:0
+}
+@media(pointer:coarse) {
+  .toolbar button {
+    min-width:44px;
+    min-height:44px
+  }
 }
 main {
   max-width:1160px;
@@ -652,6 +729,9 @@ button {
 @media(prefers-reduced-motion:no-preference) {
   html:not(.quiet) .runner {
     transition:left .24s ease-out
+  }
+  html:not(.quiet) .runner.no-slide {
+    transition:none !important
   }
   html:not(.quiet) .runner.walking {
     animation:eniac-walk .24s steps(2,end)
@@ -1291,9 +1371,19 @@ button {
   .brand-text b {
     font-size:.95rem
   }
+  .map-banner-wrap {
+    margin:14px 0 18px
+  }
   .map-banner {
-    padding:6px 12px;
+    padding:9px 14px 11px;
+    gap:4px
+  }
+  .map-banner-row {
     gap:8px
+  }
+  .map-banner-ico {
+    width:14px;
+    height:14px
   }
   #selection {
     position:absolute;
@@ -1585,8 +1675,41 @@ html:not([data-era]) body,[data-era=mono] body {
     font-size:.9rem
   }
 }
+.toolbar #sound-toggle {
+  margin-inline-start:clamp(2px,1.2vw,16px);
+  display:inline-grid;
+  place-items:center;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  box-shadow:none
+}
+.toolbar #sound-toggle:hover {
+  color:#ffcf80
+}
+.toolbar #sound-toggle:focus-visible {
+  outline:2px solid currentColor
+}
+.toolbar #sound-toggle .mute-slash {
+  display:none
+}
+.toolbar #sound-toggle.muted {
+  opacity:.72
+}
+.toolbar #sound-toggle.muted .sound-waves {
+  display:none
+}
+.toolbar #sound-toggle.muted .mute-slash {
+  display:inline
+}
+:root.contrast .toolbar #sound-toggle.muted {
+  opacity:1
+}
 .toolbar #gear {
-  margin-inline-start:clamp(6px,2vw,25px);
+  margin-inline-start:2px;
   min-width:44px;
   min-height:44px;
   padding:0;
@@ -4212,8 +4335,12 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   border-color:#000;
   box-shadow:none
 }
-:root.contrast .celebrate-dialog h2,:root.contrast .selfie-card figcaption,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .map-banner h1,:root.contrast .map-banner-mark,:root.contrast .rb-head span,:root.contrast .rb-queue-box>small,:root.contrast .rb-empty,:root.contrast .rb-dock,:root.contrast .rb-step small {
-  color:#000
+:root.contrast .celebrate-dialog h2,:root.contrast .selfie-card figcaption,:root.contrast .passport-stamp p,:root.contrast .stamp-head span,:root.contrast .map-banner h1,:root.contrast .map-banner-kicker,:root.contrast .map-banner-ico,:root.contrast .rb-head span,:root.contrast .rb-queue-box>small,:root.contrast .rb-empty,:root.contrast .rb-dock,:root.contrast .rb-step small {
+  color:#000;
+  text-shadow:none
+}
+:root.contrast .map-banner::before,:root.contrast .map-banner::after {
+  background:#000
 }
 :root.contrast .rb-dock-ico {
   stroke:#000
@@ -4646,4 +4773,253 @@ button.danger:hover {
     font:700 .74rem/1.2 monospace;
     color:#46576c
   }
+  .stamp-stage,
+  .confetti-layer {
+    display:none !important
+  }
+}
+
+/* Animação tátil ao carimbar selo no passaporte (todas as 10 fases). */
+.stamp-stage {
+  position:fixed;
+  inset:0;
+  z-index:110;
+  display:grid;
+  place-items:center;
+  padding:16px;
+  background:rgba(16,26,46,.58);
+  backdrop-filter:blur(4px);
+  animation:stamp-backdrop-in .22s ease-out both
+}
+.stamp-stage.leaving {
+  animation:stamp-backdrop-out .22s ease-in forwards
+}
+.stamp-card {
+  position:relative;
+  width:min(340px,92vw);
+  padding:18px 20px 20px;
+  border-radius:16px;
+  border:3px solid #192744;
+  background:linear-gradient(180deg,#fffef9 0%,#f5efe2 100%);
+  color:#192744;
+  text-align:center;
+  box-shadow:0 22px 48px rgba(8,15,30,.42),0 0 0 4px rgba(246,189,121,.45);
+  animation:stamp-card-in .28s cubic-bezier(.22,1.28,.36,1) both
+}
+.stamp-card.impact {
+  animation:stamp-card-thump .34s cubic-bezier(.22,1,.36,1) both
+}
+.stamp-card-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:12px;
+  font:700 .78rem/1 monospace;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:#4c5d73
+}
+.stamp-card-count {
+  padding:4px 9px;
+  border-radius:99px;
+  background:#192744;
+  color:#f6bd79
+}
+.stamp-card-art-wrap {
+  position:relative;
+  width:136px;
+  height:112px;
+  margin:4px auto 12px
+}
+.stamp-card-art {
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+  padding:10px;
+  overflow:hidden;
+  border-radius:14px;
+  background:#fff;
+  border:2px dashed #b9c5d1
+}
+.stamp-card.impact .stamp-card-art {
+  border-style:solid;
+  border-color:#0f7b58;
+  background:#f1fbf6
+}
+.stamp-card-art img {
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain
+}
+.stamp-ring {
+  position:absolute;
+  inset:50% auto auto 50%;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:4px solid #0f7b58;
+  opacity:0;
+  pointer-events:none;
+  transform:translate(-50%,-50%) scale(.4)
+}
+.stamp-card.impact .stamp-ring {
+  animation:stamp-ring-burst .56s cubic-bezier(.16,1,.3,1) forwards
+}
+.stamp-sparks {
+  position:absolute;
+  inset:50% auto auto 50%;
+  width:0;
+  height:0;
+  pointer-events:none;
+  z-index:2
+}
+.stamp-sparks i {
+  position:absolute;
+  left:-4px;
+  top:-4px;
+  width:8px;
+  height:8px;
+  border-radius:2px;
+  background:#f3ad66;
+  opacity:0
+}
+.stamp-sparks i:nth-child(even) {
+  background:#18996e;
+  border-radius:50%
+}
+.stamp-card.impact .stamp-sparks i {
+  animation:stamp-spark-fly .62s cubic-bezier(.16,1,.3,1) forwards
+}
+.stamp-sparks i:nth-child(1) { --tx:-72px; --ty:-44px }
+.stamp-sparks i:nth-child(2) { --tx:74px; --ty:-42px }
+.stamp-sparks i:nth-child(3) { --tx:-82px; --ty:8px }
+.stamp-sparks i:nth-child(4) { --tx:82px; --ty:10px }
+.stamp-sparks i:nth-child(5) { --tx:-58px; --ty:54px }
+.stamp-sparks i:nth-child(6) { --tx:60px; --ty:52px }
+.stamp-sparks i:nth-child(7) { --tx:0px; --ty:-68px }
+.stamp-sparks i:nth-child(8) { --tx:0px; --ty:66px }
+.stamp-card h2 {
+  margin:0 0 4px;
+  font:700 1.24rem/1.15 Georgia,serif;
+  color:#192744
+}
+.stamp-card-sub {
+  margin:0;
+  font:.84rem/1.35 Museu,system-ui,sans-serif;
+  color:#4c5d73
+}
+.stamp-ink-mark {
+  position:absolute;
+  left:50%;
+  top:46%;
+  z-index:4;
+  padding:7px 16px;
+  border:4px double #0d7452;
+  border-radius:10px;
+  background:rgba(241,251,246,.92);
+  color:#0d7452;
+  font:900 1.15rem/1 monospace;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  box-shadow:0 4px 14px rgba(13,116,82,.26);
+  opacity:0;
+  pointer-events:none;
+  transform:translate(-50%,-50%) rotate(-18deg) scale(2.5)
+}
+.stamp-card.stamped .stamp-ink-mark {
+  animation:stamp-slam .28s cubic-bezier(.18,.88,.24,1.18) forwards
+}
+@keyframes stamp-backdrop-in {
+  from { opacity:0 }
+  to { opacity:1 }
+}
+@keyframes stamp-backdrop-out {
+  from { opacity:1 }
+  to { opacity:0 }
+}
+@keyframes stamp-card-in {
+  from { opacity:0; transform:translateY(14px) scale(.88) }
+  to { opacity:1; transform:translateY(0) scale(1) }
+}
+@keyframes stamp-slam {
+  0% { opacity:0; transform:translate(-50%,-50%) rotate(-20deg) scale(2.55) }
+  65% { opacity:1; transform:translate(-50%,-50%) rotate(-8deg) scale(.9) }
+  100% { opacity:1; transform:translate(-50%,-50%) rotate(-10deg) scale(1) }
+}
+@keyframes stamp-card-thump {
+  0% { transform:scale(1) }
+  25% { transform:scale(.955) translateY(4px) }
+  60% { transform:scale(1.025) translateY(-2px) }
+  100% { transform:scale(1) translateY(0) }
+}
+@keyframes stamp-ring-burst {
+  0% { opacity:.9; transform:translate(-50%,-50%) scale(.45) }
+  100% { opacity:0; transform:translate(-50%,-50%) scale(3.3) }
+}
+@keyframes stamp-spark-fly {
+  0% { opacity:1; transform:translate(0,0) scale(1.1) rotate(0deg) }
+  75% { opacity:1 }
+  100% { opacity:0; transform:translate(var(--tx),var(--ty)) scale(.35) rotate(160deg) }
+}
+.badgeitem.just-stamped {
+  position:relative;
+  overflow:hidden;
+  border-color:#0f7b58 !important;
+  box-shadow:0 0 0 3px rgba(15,123,88,.34),0 6px 14px rgba(15,123,88,.2);
+  animation:badge-earned-pop .75s cubic-bezier(.22,1.35,.36,1) both
+}
+.badgeitem.just-stamped::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.72) 50%,transparent 80%);
+  transform:translateX(-110%);
+  animation:badge-sheen .85s ease-out .15s forwards;
+  pointer-events:none
+}
+.corridor .station.just-earned {
+  animation:door-earned-pop .68s cubic-bezier(.22,1.3,.36,1) both
+}
+@keyframes badge-earned-pop {
+  0% { transform:scale(.82); background:#d5f5e5 }
+  55% { transform:scale(1.09); background:#e4faef }
+  100% { transform:scale(1) }
+}
+@keyframes badge-sheen {
+  to { transform:translateX(120%) }
+}
+@keyframes door-earned-pop {
+  0% { transform:scale(.94) }
+  45% { transform:scale(1.06) }
+  100% { transform:scale(1) }
+}
+:root.contrast .stamp-card {
+  background:#fff;
+  color:#000;
+  border:3px solid #000;
+  box-shadow:none
+}
+:root.contrast .stamp-ink-mark {
+  background:#fff;
+  color:#000;
+  border-color:#000
+}
+
+/* Chuva de confetes fluida em canvas (~3 segundos) na tela do certificado. */
+.confetti-layer {
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  z-index:105;
+  pointer-events:none
 }

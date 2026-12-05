@@ -271,12 +271,14 @@ class VisitSession:
         elif page == "result" and key == "learn":
             data.update(page="learn", hint="")
         elif page == "learn" and key == "stamp":
-            if room not in data["stamps"]:
+            newly_stamped = room not in data["stamps"]
+            if newly_stamped:
                 data["stamps"].append(room)
-            if len(data["stamps"]) == len(ROOMS):
+            if newly_stamped and len(data["stamps"]) == len(ROOMS):
                 data.update(page="complete", focus="map", hint="")
             else:
-                data.update(page="map", focus=f"room/{min(room, len(ROOMS) - 1)}", hint="")
+                focus_idx = min(room, len(ROOMS) - 1) if newly_stamped else room - 1
+                data.update(page="map", focus=f"room/{focus_idx}", hint="")
         elif page == "game" and key == "pick":
             exhibit = self._registry.for_room(room)
             room_state = data["states"][room - 1]

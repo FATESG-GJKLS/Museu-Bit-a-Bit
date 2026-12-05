@@ -95,7 +95,7 @@ class SQLiteStoreTestCase(unittest.TestCase):
             success=False,
             metadata={"choice": "wrong"},
         )
-        self.store.record_interaction(
+        second = self.store.record_interaction(
             session_id="session-0002",
             event_type="room_enter",
             screen="intro",
@@ -115,7 +115,7 @@ class SQLiteStoreTestCase(unittest.TestCase):
             subtheme=ROOM_SUBTHEMES[1],
         )
         self.assertEqual([item["id"] for item in filtered], [recorded["id"]])
-        self.assertEqual(self.store.list_interactions(limit=0)[0]["id"], 2)
+        self.assertEqual(self.store.list_interactions(limit=0)[0]["id"], second["id"])
         self.assertEqual(
             [item["session_id"] for item in self.store.list_interactions(limit=1)],
             ["session-0002"],

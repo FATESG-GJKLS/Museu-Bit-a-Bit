@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#192744">
     <title>Museu Bit a Bit</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/web/images/favicon.svg">
     <link rel="stylesheet" href="/assets/web/styles/style.css">
     <link rel="stylesheet" href="/assets/web/styles/pocket.css">
     <link rel="stylesheet" href="/assets/web/styles/museum.css">
@@ -43,6 +44,24 @@
           <span>Interagir</span>
           <span class="key-hints" aria-hidden="true"><kbd>Espaço</kbd><i>ou</i><kbd>A</kbd></span>
         </button>
+        <button id="back" type="button" aria-label="Voltar (tecla Esc)" title="Voltar (tecla Esc)">
+          <span>Voltar</span>
+          <span class="key-hints" aria-hidden="true"><kbd>Esc</kbd></span>
+        </button>
+        <button
+          id="sound-toggle"
+          type="button"
+          aria-label="Silenciar som"
+          title="Som ligado"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/>
+            <path class="sound-waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>
+            <line class="mute-slash" x1="15" y1="9" x2="21" y2="15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <line class="mute-slash" x1="21" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button
           id="gear"
           aria-label="Configurações"
@@ -57,6 +76,7 @@
     <div id="notice" role="status" aria-live="polite"></div>
     <script src="/assets/web/state/store.js"></script>
     <script src="/assets/web/services/api.js"></script>
+    <script src="/assets/web/services/audio.js"></script>
     <script src="/assets/web/components/walk.js"></script>
     <script src="/assets/web/screens/play.js"></script>
   </body>

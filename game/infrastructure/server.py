@@ -255,6 +255,8 @@ class MuseumHandler(BaseHTTPRequestHandler):
             asset_path = assets_dir / "web" / "index.html"
         elif path == "/analytics":
             asset_path = assets_dir / "web" / "analytics.html"
+        elif path == "/favicon.ico":
+            asset_path = assets_dir / "web" / "images" / "favicon.svg"
         elif path.startswith("/assets/"):
             asset_path = (assets_dir / path[8:]).resolve()
             if assets_dir not in asset_path.parents or not asset_path.is_file():

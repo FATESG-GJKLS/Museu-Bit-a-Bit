@@ -18,7 +18,7 @@ No computador que vai receber as visitas, execute `python3 main.py --host 0.0.0.
 
 ## Percorrer as dez salas
 
-Os botões de direção e interação ficam no cabeçalho. Cada pressão de ← ou → escolhe uma porta; **Espaço** ou **A** interage. Por toque ou mouse, use diretamente os controles na tela. A engrenagem (disponível fora das bancadas) reúne texto ampliado, contraste, animações e narração por voz.
+Os botões de direção, interação, **Voltar (`Esc`)** e silenciar som ficam no cabeçalho. Cada pressão de `←` ou `→` escolhe uma opção; **Espaço** ou **A** interage; **Esc** retorna à tela anterior. Por toque ou mouse, use diretamente os controles na tela. A engrenagem (disponível fora das bancadas) reúne texto ampliado, alto contraste, reduzir animações, narração por voz, música de fundo e efeitos sonoros.
 
 Comece no tear. Ao terminar a atividade, escolha **Concluir**, leia a ficha histórica e use **Carimbar selo**. O selo aparece no passaporte à esquerda do corredor e libera a porta seguinte. Você pode voltar a uma bancada já visitada ou sair e continuar depois.
 
