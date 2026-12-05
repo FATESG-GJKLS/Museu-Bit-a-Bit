@@ -1,44 +1,51 @@
-# Guia de Testes — Museu Bit a Bit
+# Guia de testes — Museu Bit a Bit
 
-Esta pasta espelha as 4 camadas da **Clean Architecture** do diretório `game/` para facilitar a escrita e organização dos testes unitários e de integração usando apenas a biblioteca padrão do Python (`unittest`), sem precisar instalar nada.
+A suíte atual cobre as camadas `infrastructure` e `presentation`, usando apenas
+a biblioteca padrão do Python (`unittest`).
 
 ## Estrutura
 
 ```text
 tests/
-├── domain/
-│   ├── test_exhibits.py         # 10 subclasses polimórficas de Exhibit + funções puras
-│   └── test_visit.py            # VisitSession (transições puras, bloqueio, migrações)
-├── application/
-│   └── test_museum_service.py   # MuseumService e classify_visit_events (com mocks/fakes)
 ├── infrastructure/
-│   ├── test_sqlite_store.py     # SQLiteMuseumStore, EventBus, CSV, detect_device
-│   └── test_server.py           # Endpoints HTTP/REST/SSE e validação de status (200/201/400/404/405)
+│   ├── test_server.py       # API HTTP, páginas estáticas, validação e status
+│   └── test_sqlite_store.py # Persistência, migração SQLite, analytics e EventBus
 └── presentation/
-    └── test_views.py            # Widgets declarativos, BoardRendererRegistry e MuseumView
+    └── test_views.py        # Widgets, dez oficinas e páginas da visita
 ```
 
-## Como executar os testes
+## Como executar
 
 Na raiz do repositório:
 
-```bash
-# Windows (usando o Python 3.12 embutido no projeto — não precisa instalar Python!)
+```powershell
+# Todos os testes
 runtime\win64\python.exe -m unittest discover -s tests -v
 
-# Linux / macOS / Windows com Python instalado no PATH
-python3 -m unittest discover -s tests -v
+# Apenas infraestrutura
+runtime\win64\python.exe -m unittest discover -s tests\infrastructure -t . -v
+
+# Apenas apresentação
+runtime\win64\python.exe -m unittest discover -s tests\presentation -t . -v
 ```
 
-Para rodar apenas um arquivo específico:
+Também é possível usar `python3` no lugar de `runtime\win64\python.exe` quando
+o Python estiver instalado no `PATH`.
 
-```bash
-runtime\win64\python.exe -m unittest tests.domain.test_exhibits -v
-```
+## Cobertura e isolamento
 
-## Boas práticas importantes
+- **Infrastructure:** rotas de saúde e salas, páginas e assets, proteção contra
+  path traversal, registro e consulta de interações, exportação CSV, analytics,
+  validação de métodos e payloads, persistência de visitas, migração de esquema
+  legado, classificação de dispositivo e publicação no EventBus.
+- **Presentation:** escape e composição de widgets, atributos acessíveis,
+  imagens com fallback, renderização de palco e resultado das dez oficinas,
+  páginas da visita e comportamento da mensagem de dica.
+- **SQLite:** use `tempfile.TemporaryDirectory()` nos testes; não grave no banco
+  real do usuário.
+- **Servidor HTTP:** inicie `create_server` com `port=0` e um banco temporário.
+  Encerre-o com `stop_event.set()`, `shutdown()` e `server_close()` para evitar
+  threads e arquivos abertos, especialmente no Windows.
 
-- **Isolamento do banco de dados:** nunca escreva no banco real (`~/.museu_bit_a_bit/museu.sqlite3`). Use sempre `tempfile.TemporaryDirectory()` (já deixado pronto em `test_sqlite_store.py`) e passe `database_path` para `SQLiteMuseumStore(...)` ou `create_server(port=0, database_path=...)`.
-- **Fechamento no Windows:** ao testar `create_server`, lembre-se de chamar `server.stop_event.set()`, `server.shutdown()` e `server.server_close()` no `tearDown` ou `finally`.
-- **Mocks na camada de aplicação:** como `MuseumService` depende das interfaces abstratas `VisitRepository` e `AnalyticsRepository`, você pode passar implementações falsas em memória ou `unittest.mock.Mock` sem tocar em disco.
-- **Imutabilidade:** aproveite para testar que `VisitSession.apply(...)` e `exhibit.apply_move(...)` não modificam o estado anterior.
+Os casos de teste e classes usam docstrings para descrever o comportamento
+verificado.
