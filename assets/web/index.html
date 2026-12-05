@@ -10,8 +10,9 @@
     <link rel="stylesheet" href="/assets/web/styles/museum.css">
   </head>
   <body>
+    <a class="skip-link" href="#exhibit">Ir para o conteúdo principal</a>
     <header>
-      <div class="brand">
+      <button type="button" id="brand-home" class="brand" aria-label="Museu Bit a Bit — ir para o corredor" title="Ir para o corredor">
         <span class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="crispEdges">
             <rect x="4" y="4" width="16" height="16" rx="2" fill="#f6bd79"/>
@@ -34,7 +35,7 @@
           <small>MUSEU</small>
           <b>BIT A BIT</b>
         </span>
-      </div>
+      </button>
       <div class="toolbar" role="group" aria-label="Controles do jogo">
         <button id="prev" aria-label="Escolha anterior" title="Escolha anterior (←)">←</button>
         <button id="next" aria-label="Próxima escolha" title="Próxima escolha (→)">→</button>

@@ -29,7 +29,38 @@ header {
   display:inline-flex;
   align-items:center;
   gap:9px;
-  white-space:nowrap
+  white-space:nowrap;
+  background:transparent;
+  border:0;
+  padding:2px 4px;
+  min-height:44px;
+  color:inherit;
+  border-radius:8px;
+  cursor:pointer
+}
+.brand:hover {
+  background:#ffffff14
+}
+.brand:focus-visible {
+  outline:2px solid #f6bd79;
+  outline-offset:2px
+}
+.skip-link {
+  position:fixed;
+  top:-120px;
+  left:12px;
+  z-index:120;
+  padding:10px 16px;
+  border-radius:8px;
+  background:#f6bd79;
+  color:#192744;
+  font-weight:700;
+  text-decoration:none;
+  border:2px solid #192744;
+  box-shadow:0 6px 16px rgba(0,0,0,.25)
+}
+.skip-link:focus {
+  top:12px
 }
 .brand-logo {
   display:grid;
@@ -95,8 +126,8 @@ header {
   gap:5px
 }
 .toolbar button {
-  min-width:42px;
-  min-height:40px;
+  min-width:44px;
+  min-height:44px;
   padding:5px 10px;
   text-align:center;
   border-radius:8px
@@ -1207,7 +1238,7 @@ button {
   padding:4px;
   background:#263344;
   color:white;
-  min-height:39px;
+  min-height:46px;
   border:1px solid #6d7784
 }
 .urnkey:hover,.urnkey.chosen {
@@ -1275,7 +1306,8 @@ button {
   }
   .toolbar button {
     padding:4px 7px;
-    min-width:37px
+    min-width:44px;
+    min-height:44px
   }
   .maplayout {
     grid-template-columns:1fr;
@@ -1555,8 +1587,8 @@ html:not([data-era]) body,[data-era=mono] body {
 }
 .toolbar #gear {
   margin-inline-start:clamp(6px,2vw,25px);
-  min-width:40px;
-  min-height:42px;
+  min-width:44px;
+  min-height:44px;
   padding:0;
   border:0;
   background:transparent;
@@ -4342,22 +4374,29 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   to { background-position:-200% 0 }
 }
 #notice.has-error {
+  position:fixed;
+  left:1rem;
+  right:1rem;
+  bottom:1rem;
+  z-index:95;
   display:flex;
   flex-wrap:wrap;
   align-items:center;
   justify-content:center;
   gap:10px;
   max-width:760px;
-  margin:10px auto 16px;
-  padding:10px 14px;
+  margin:0 auto;
+  padding:12px 16px;
   border-radius:10px;
-  border:1.5px solid #c94a3c;
+  border:2px solid #c94a3c;
   background:#fff2f0;
   color:#7a1c12;
-  font-weight:600
+  font-weight:600;
+  box-shadow:0 10px 28px rgba(25,39,68,.24)
 }
 #notice .retry-btn {
-  padding:6px 12px;
+  padding:8px 14px;
+  min-height:44px;
   border-radius:8px;
   border:1.5px solid #99261b;
   background:#b83227;
@@ -4367,6 +4406,70 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
 }
 #notice .retry-btn:hover {
   background:#99261b
+}
+
+/* Indicador das 4 etapas dentro da sala (H1), toggles acessíveis e botão destrutivo (H5). */
+.room-stepper {
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0 0 12px;
+  padding:0
+}
+.room-step {
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid #cbd5df;
+  background:#f4f6f9;
+  color:#4e5f75;
+  font:700 .76rem/1.2 monospace
+}
+.room-step.done {
+  background:#e4f5ee;
+  border-color:#74be9f;
+  color:#116346
+}
+.room-step.current {
+  background:#192744;
+  border-color:#192744;
+  color:#fff
+}
+.toggle-btn.toggle-on {
+  background:#e6f6ef;
+  border-color:#1f8a65;
+  color:#0f5c41
+}
+.toggle-btn.toggle-on:hover {
+  background:#d5efe3
+}
+button.danger {
+  background:#b83227;
+  border-color:#8f2118;
+  color:#fff;
+  padding:.8rem 1.35rem
+}
+button.danger:hover {
+  background:#99261b;
+  color:#fff
+}
+:root.contrast .room-step,
+:root.contrast .toggle-btn {
+  background:#fff;
+  color:#000;
+  border:2px solid #000
+}
+:root.contrast .room-step.current,
+:root.contrast .toggle-btn.toggle-on,
+:root.contrast button.danger {
+  background:#000;
+  color:#fff;
+  border:2px solid #000
+}
+:root.contrast .primary:hover {
+  background:#000;
+  color:#fff;
+  outline:3px solid #000
 }
 :root.contrast #notice.has-error {
   background:#fff;
@@ -4427,7 +4530,7 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
     -webkit-print-color-adjust:exact;
     print-color-adjust:exact
   }
-  header,#loading-bar,#notice,.celebrate-hero,.cert-controls,.celebrate-actions,.passport-full>h2 {
+  .skip-link,header,#loading-bar,#notice,.celebrate-hero,.cert-controls,.celebrate-actions,.passport-full>h2 {
     display:none !important
   }
   main {

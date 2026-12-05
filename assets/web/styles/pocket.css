@@ -227,8 +227,8 @@ button,.work,.hint,dl,.photo {
   border:1px solid #415d39;
   color:#173125;
   background:#dce7a5;
-  width:clamp(28px,5vw,42px);
-  min-height:36px;
+  width:clamp(40px,11vw,46px);
+  min-height:44px;
   text-align:center;
   padding:0
 }

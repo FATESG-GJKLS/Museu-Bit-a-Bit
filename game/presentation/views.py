@@ -14,6 +14,7 @@ from .widgets import (
     ProgressBar,
     Raw,
     RoomArtwork,
+    RoomStepper,
     Sprite,
     Tag,
     Widget,
@@ -256,7 +257,13 @@ class MuseumView:
             ("quiet", "Reduzir animações", session.quiet),
         )
         toggle_buttons = [
-            ActionButton(key, f"{label} · {'ligado' if enabled else 'desligado'}")
+            ActionButton(
+                key,
+                f"{label} · {'ligado' if enabled else 'desligado'}",
+                content=f"{'✓ ' if enabled else ''}{label} · {'ligado' if enabled else 'desligado'}",
+                css_class="toggle-btn toggle-on" if enabled else "toggle-btn",
+                extra_attrs={"aria-pressed": "true" if enabled else "false"},
+            )
             for key, label, enabled in toggles
         ]
         return Fragment(
@@ -361,8 +368,8 @@ class MuseumView:
             ),
             Element(
                 "div",
-                ActionButton("cancel", "Manter minha visita"),
-                ActionButton("erase", "Apagar e recomeçar"),
+                ActionButton("cancel", "Manter minha visita", css_class="primary"),
+                ActionButton("erase", "Apagar e recomeçar", css_class="danger"),
                 attrs={"class": "actionrow"},
             ),
         )
@@ -375,6 +382,7 @@ class MuseumView:
         if room.number in session.stamps:
             actions.append(ActionButton("replay", "Jogar de novo", css_class="secondary"))
         return Fragment(
+            RoomStepper("intro"),
             Element(
                 "div",
                 RoomArtwork(room.number),
@@ -392,6 +400,7 @@ class MuseumView:
         stage_html = renderer.render_stage(state, exhibit)
         readout = f'<p class="readout">{exhibit.guide_text(state)}</p>' if not session.hint else ""
         return Fragment(
+            RoomStepper("game"),
             title,
             Raw(f'<div class="work"><div class="lcd room{exhibit.kind}">{stage_html}</div>{readout}</div>'),
         )
@@ -403,6 +412,7 @@ class MuseumView:
         renderer = self._boards.for_kind(exhibit.kind)
         result_html = renderer.render_result(state, exhibit)
         return Fragment(
+            RoomStepper("result"),
             title,
             Raw(f'<div class="work">{result_html}</div>'),
             ActionButton("learn", "Concluir", css_class="primary"),
@@ -414,6 +424,7 @@ class MuseumView:
         heading, importance, brazil = HISTORY[room.number - 1]
         timeline = "".join(f"<dt>{year}</dt><dd>{event}</dd>" for year, event in room.events)
         return Fragment(
+            RoomStepper("learn"),
             badge,
             Element("h1", room.title),
             Raw(

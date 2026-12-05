@@ -8,6 +8,7 @@ const exhibit = document.querySelector("#exhibit");
 const notice = document.querySelector("#notice");
 const selected = document.querySelector("#selection");
 const gear = document.querySelector("#gear");
+const brandHome = document.querySelector("#brand-home");
 const loadingBar = document.querySelector("#loading-bar");
 
 /** @type {HTMLElement[]} */
@@ -110,7 +111,9 @@ store.subscribeKey("notice", renderStatusBanner);
 store.subscribeKey("speechOn", enabled => {
   const voiceButton = exhibit.querySelector("[data-voice]");
   if (voiceButton && hasVoice) {
-    voiceButton.textContent = "Narração · " + (enabled ? "ligada" : "desligada");
+    voiceButton.textContent = (enabled ? "✓ " : "") + "Narração · " + (enabled ? "ligada" : "desligada");
+    voiceButton.setAttribute("aria-pressed", enabled ? "true" : "false");
+    voiceButton.classList.toggle("toggle-on", Boolean(enabled));
   }
 });
 
@@ -467,10 +470,13 @@ async function visit(command, { silent = false } = {}) {
       }
     }
 
+    const voiceOn = store.getState().speechOn;
     const voice = document.createElement("button");
     voice.dataset.voice = "true";
+    voice.className = voiceOn ? "toggle-btn toggle-on" : "toggle-btn";
+    voice.setAttribute("aria-pressed", voiceOn ? "true" : "false");
     voice.textContent = hasVoice
-      ? "Narração · " + (store.getState().speechOn ? "ligada" : "desligada")
+      ? (voiceOn ? "✓ " : "") + "Narração · " + (voiceOn ? "ligada" : "desligada")
       : "Narração indisponível";
     voice.disabled = !hasVoice;
 
@@ -888,6 +894,12 @@ exhibit.addEventListener("click", event => {
 });
 
 gear.onclick = () => visit("settings");
+brandHome?.addEventListener("click", () => {
+  const { page, busy } = store.getState();
+  if (!busy && page && !["home", "map", "reset"].includes(page)) {
+    visit("map");
+  }
+});
 
 const move = delta => {
   if (!store.getState().busy) choose(index + delta);
@@ -904,6 +916,26 @@ document.querySelector("#use").onclick = use;
 window.addEventListener("keydown", event => {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
   if (event.target.matches("input, textarea")) return;
+
+  if (event.key === "Escape") {
+    const { page, busy } = store.getState();
+    if (busy) return;
+    const backMap = {
+      settings: "return",
+      guide: "resume",
+      reset: "cancel",
+      intro: "map",
+      game: "map",
+      result: "map",
+      learn: "map",
+    };
+    const backCmd = backMap[page];
+    if (backCmd) {
+      event.preventDefault();
+      visit(backCmd);
+    }
+    return;
+  }
 
   if (
     ["ArrowUp", "ArrowDown"].includes(event.key) &&

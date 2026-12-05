@@ -49,7 +49,7 @@ O código foi estruturado seguindo **Clean Architecture** em quatro camadas inde
   - `VisitSession` encapsula seu estado interno (`_data`) com propriedades somente leitura e transições puras (`apply(command) -> VisitSession` retorna uma nova instância sem mutar a anterior).
   - Funções puras para cálculos de domínio e classificação analítica (`binary_value`, `network_ports`, `network_trace`, `migrate_visit_data`, `classify_visit_events`, `detect_device`).
 - **Widgets declarativos e reutilizáveis:**
-  - Hierarquia de componentes a partir de `Widget(ABC)` em `game/presentation/widgets.py` (`Element`, `Fragment`, `Text`, `Raw`, `Tag`, `Sprite`, `RoomArtwork`, `ActionButton`, `StationCard`, `ProgressBar`, `DialogBox`, `PhotoFigure`) e `CorridorWidget` em `game/presentation/views.py`.
+  - Hierarquia de componentes a partir de `Widget(ABC)` em `game/presentation/widgets.py` (`Element`, `Fragment`, `Text`, `Raw`, `Tag`, `Sprite`, `RoomArtwork`, `ActionButton`, `StationCard`, `ProgressBar`, `RoomStepper`, `DialogBox`, `PhotoFigure`) e `CorridorWidget` em `game/presentation/views.py`.
 - **Streams e estado reativo:**
   - **Backend (Stream SSE):** `EventBus` (Pub/Sub thread-safe em `game/infrastructure/event_stream.py`) publica cada interação salva para o endpoint `GET /api/analytics/stream` (`text/event-stream`).
   - **Frontend (Observable Store + Serviços de API):** `assets/web/state/store.js` implementa um store reativo com snapshots imutáveis (`Object.freeze`) e assinaturas por chave (`subscribeKey`), incluindo estados de `loading`, `error` e `lastCommand` (com botão **Tentar novamente**), enquanto `assets/web/services/api.js` isola o acesso HTTP com timeout via `AbortController` e contratos documentados em JSDoc.
@@ -415,6 +415,6 @@ ORDER BY acionamentos DESC;
 
 ## Acessibilidade e responsividade
 
-- **Dispositivos:** layout adaptável para smartphone, tablet e computador, com suporte a toque, mouse, teclado (`←`, `→`, `Espaço` ou `A`) e gamepad.
-- **Preferências na engrenagem:** texto ampliado, alto contraste, reduzir animações e narração por voz (`pt-BR`).
+- **Dispositivos:** layout adaptável para smartphone, tablet e computador com alvos táteis mínimos de `44×44 px` e suporte a toque, mouse, teclado (`←`, `→`, `Espaço`, `A`, `Esc` para voltar e link de salto *Ir para o conteúdo principal*) e gamepad.
+- **Preferências na engrenagem:** texto ampliado, alto contraste, reduzir animações e narração por voz (`pt-BR`), com indicação visual ativa e atributo semântico `aria-pressed`.
 - **Guia rápido do visitante:** consulte também [LEIA_ME.md](LEIA_ME.md).

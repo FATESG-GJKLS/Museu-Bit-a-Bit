@@ -108,7 +108,8 @@ button:focus-visible,a:focus-visible,.chosen {
   color:var(--light);
 }
 .primary:hover {
-  color: var(--accent);
+  background:#273c66;
+  color:var(--light);
 }
 .primary {
   padding:.8rem 1.35rem

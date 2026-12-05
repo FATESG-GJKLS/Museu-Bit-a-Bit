@@ -199,6 +199,31 @@ class ProgressBar(Widget):
         )
 
 
+class RoomStepper(Widget):
+    """Indicador compacto das 4 etapas dentro de uma sala (H1: visibilidade do status)."""
+
+    _STEPS: tuple[tuple[str, str], ...] = (
+        ("intro", "1. Início"),
+        ("game", "2. Oficina"),
+        ("result", "3. Resultado"),
+        ("learn", "4. História"),
+    )
+
+    def __init__(self, current_page: str):
+        self._current_page = current_page
+
+    def render(self) -> str:
+        order = [key for key, _ in self._STEPS]
+        current_idx = order.index(self._current_page) if self._current_page in order else 0
+        items: list[str] = []
+        for idx, (key, label) in enumerate(self._STEPS):
+            state_cls = "done" if idx < current_idx else ("current" if idx == current_idx else "")
+            aria_cur = ' aria-current="step"' if idx == current_idx else ""
+            prefix = "✓ " if idx < current_idx else ""
+            items.append(f'<li class="room-step {state_cls}"{aria_cur}>{prefix}{label}</li>')
+        return f'<ol class="room-stepper" aria-label="Etapas desta sala">{"".join(items)}</ol>'
+
+
 class DialogBox(Widget):
     """Caixa de diálogo com retrato da guia e conteúdo textual."""
 
