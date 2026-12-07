@@ -4,6 +4,7 @@ import argparse
 from functools import partial
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import ipaddress
 import json
 import mimetypes
 from pathlib import Path
@@ -41,12 +42,27 @@ class MuseumHTTPServer(ThreadingHTTPServer):
         service: MuseumService,
         view: MuseumView,
         assets_dir: Path = ASSETS_DIR,
+        public_analytics: bool = False,
     ):
         super().__init__(server_address, MuseumHandler)
         self.service = service
         self.view = view
         self.assets_dir = assets_dir
+        self.public_analytics = public_analytics
         self.stop_event = threading.Event()
+
+
+def is_loopback_address(host: str) -> bool:
+    """Retorna True quando o endereço IP do cliente é local (loopback IPv4/IPv6)."""
+    if not host:
+        return False
+    try:
+        addr = ipaddress.ip_address(host)
+        if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
+            return addr.ipv4_mapped.is_loopback
+        return addr.is_loopback
+    except ValueError:
+        return host == "localhost"
 
 
 class MuseumHandler(BaseHTTPRequestHandler):
@@ -82,6 +98,23 @@ class MuseumHandler(BaseHTTPRequestHandler):
         cookies = SimpleCookie(self.headers.get("Cookie", ""))
         token = cookies["museu"].value if "museu" in cookies else ""
         return token if re.fullmatch(r"[a-f0-9]{48}", token) else ""
+
+    def _is_analytics_allowed(self) -> bool:
+        """Restringe painel e leitura de Analytics ao computador anfitrião por padrão."""
+        if self.server.public_analytics:
+            return True
+        client_ip = self.client_address[0] if self.client_address else ""
+        return is_loopback_address(client_ip)
+
+    def _reply_analytics_forbidden(self, *, as_json: bool = True) -> None:
+        message = (
+            "Acesso ao Analytics restrito ao computador anfitrião. "
+            "Para liberar na rede local, inicie o servidor com --public-analytics."
+        )
+        if as_json:
+            self._reply_json(403, {"error": message})
+        else:
+            self._reply(403, message, "text/plain; charset=utf-8")
 
     def _handle_analytics_stream(self) -> None:
         """Stream reativo em tempo real (SSE) das interações registradas no EventBus."""
@@ -227,22 +260,37 @@ class MuseumHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/sessions":
+            if not self._is_analytics_allowed():
+                self._reply_analytics_forbidden()
+                return
             self._handle_get_sessions(parsed.query)
             return
 
         if path == "/api/interactions":
+            if not self._is_analytics_allowed():
+                self._reply_analytics_forbidden()
+                return
             self._handle_get_interactions(parsed.query)
             return
 
         if path == "/api/interactions/export.csv":
+            if not self._is_analytics_allowed():
+                self._reply_analytics_forbidden()
+                return
             self._handle_export_csv(parsed.query)
             return
 
         if path == "/api/analytics/summary":
+            if not self._is_analytics_allowed():
+                self._reply_analytics_forbidden()
+                return
             self._reply_json(200, self.server.service.analytics_summary())
             return
 
         if path == "/api/analytics/stream":
+            if not self._is_analytics_allowed():
+                self._reply_analytics_forbidden()
+                return
             self._handle_analytics_stream()
             return
 
@@ -254,6 +302,9 @@ class MuseumHandler(BaseHTTPRequestHandler):
         if path == "/":
             asset_path = assets_dir / "web" / "index.html"
         elif path == "/analytics":
+            if not self._is_analytics_allowed():
+                self._reply_analytics_forbidden(as_json=False)
+                return
             asset_path = assets_dir / "web" / "analytics.html"
         elif path == "/favicon.ico":
             asset_path = assets_dir / "web" / "images" / "favicon.svg"
@@ -321,6 +372,10 @@ class MuseumHandler(BaseHTTPRequestHandler):
         ):
             self._reply_json(400, {"error": "session_id inválido."})
             return
+        if body_session is not None and not self._is_analytics_allowed():
+            if not cookie_token or body_session != cookie_token:
+                self._reply_analytics_forbidden()
+                return
 
         token = body_session or cookie_token or secrets.token_hex(24)
         user_agent = self.headers.get("User-Agent", "")
@@ -379,6 +434,7 @@ def create_server(
     port: int = 8765,
     database_path: Path | None = None,
     legacy_visit: dict | None = None,
+    public_analytics: bool = False,
 ) -> MuseumHTTPServer:
     """Raiz de composição: conecta domínio, repositórios, stream SSE e apresentação."""
     if database_path is None:
@@ -397,7 +453,12 @@ def create_server(
         legacy_visit=legacy_visit or {},
     )
     view = MuseumView()
-    return MuseumHTTPServer((host, port), service=service, view=view)
+    return MuseumHTTPServer(
+        (host, port),
+        service=service,
+        view=view,
+        public_analytics=public_analytics,
+    )
 
 
 def run() -> None:
@@ -405,9 +466,18 @@ def run() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument(
+        "--public-analytics",
+        action="store_true",
+        help="Libera o painel /analytics e os endpoints de leitura de Analytics na rede local.",
+    )
     args = parser.parse_args()
 
-    with create_server(host=args.host, port=args.port) as server:
+    with create_server(
+        host=args.host,
+        port=args.port,
+        public_analytics=args.public_analytics,
+    ) as server:
         host = "127.0.0.1" if args.host == "0.0.0.0" else args.host
         url = f"http://{host}:{server.server_port}/"
         print("Museu Bit a Bit |", url, "| Para encerrar, pressione Ctrl+C.", flush=True)

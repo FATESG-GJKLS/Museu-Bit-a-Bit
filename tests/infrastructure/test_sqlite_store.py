@@ -178,6 +178,18 @@ class SQLiteStoreTestCase(unittest.TestCase):
         self.assertEqual(health["sessions"], 1)
         self.assertEqual(health["interactions"], 2)
 
+    def test_csv_export_neutralizes_formula_injection(self) -> None:
+        """Prefixa apóstrofo em valores CSV iniciados por caracteres de fórmula."""
+        self.store.record_interaction(
+            session_id="=SUM(A1:A2)",
+            event_type="client_event",
+            screen="home",
+            action_command="+cmd",
+        )
+        exported = list(csv.DictReader(io.StringIO(self.store.export_interactions_csv())))
+        self.assertEqual(exported[0]["session_id"], "'=SUM(A1:A2)")
+        self.assertEqual(exported[0]["action_command"], "'+cmd")
+
     def test_initialization_migrates_legacy_interaction_subtheme_column(self) -> None:
         """Migra dados antigos de subtema para a coluna apropriada."""
         legacy_db_path = Path(self._tmpdir.name) / "legacy.sqlite3"

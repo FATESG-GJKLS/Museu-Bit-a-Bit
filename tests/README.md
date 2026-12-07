@@ -1,15 +1,17 @@
 # Guia de testes — Museu Bit a Bit
 
-A suíte atual cobre as camadas `infrastructure` e `presentation`, usando apenas
+A suíte atual cobre as camadas `domain`, `infrastructure` e `presentation`, usando apenas
 a biblioteca padrão do Python (`unittest`).
 
 ## Estrutura
 
 ```text
 tests/
+├── domain/
+│   └── test_domain.py       # Regras das 10 oficinas, normalização e VisitSession
 ├── infrastructure/
-│   ├── test_server.py       # API HTTP, páginas estáticas, validação e status
-│   └── test_sqlite_store.py # Persistência, migração SQLite, analytics e EventBus
+│   ├── test_server.py       # API HTTP, proteção LAN, páginas estáticas, validação e status
+│   └── test_sqlite_store.py # Transações atômicas, CSV seguro, migração SQLite e EventBus
 └── presentation/
     └── test_views.py        # Widgets, dez oficinas e páginas da visita
 ```
@@ -21,6 +23,9 @@ Na raiz do repositório:
 ```powershell
 # Todos os testes
 runtime\win64\python.exe -m unittest discover -s tests -v
+
+# Apenas domínio
+runtime\win64\python.exe -m unittest discover -s tests\domain -t . -v
 
 # Apenas infraestrutura
 runtime\win64\python.exe -m unittest discover -s tests\infrastructure -t . -v

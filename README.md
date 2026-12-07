@@ -91,7 +91,7 @@ python3 main.py --host 0.0.0.0
 runtime\win64\python.exe main.py --host 0.0.0.0
 ```
 
-No celular ou tablet conectado à mesma rede Wi-Fi, acesse `http://IP-DO-COMPUTADOR:8765`.
+No celular ou tablet conectado à mesma rede Wi-Fi, acesse `http://IP-DO-COMPUTADOR:8765`. Por segurança, o painel `/analytics` e os endpoints de leitura/exportação de dados analíticos permanecem restritos ao computador anfitrião (`127.0.0.1` / `::1`); se desejar liberá-los na rede local, inicie com `--public-analytics`.
 
 > **Local do banco de dados:** por padrão, o SQLite fica salvo em `~/.museu_bit_a_bit/museu.sqlite3`. Você pode definir outro diretório com a variável de ambiente `MUSEU_BIT_A_BIT_DATA`.
 
@@ -138,6 +138,8 @@ museu-bit-a-bit/
 ├── runtime/win64/                    # Python 3.12 embarcado para execução offline no Windows
 ├── tests/                            # Suíte automatizada com unittest (stdlib)
 │   ├── README.md                     # Guia detalhado de execução e isolamento dos testes
+│   ├── domain/                       # Testes das 10 oficinas, normalização e VisitSession
+│   │   └── test_domain.py
 │   ├── infrastructure/               # Testes de integração HTTP/SSE, SQLite, migração e EventBus
 │   │   ├── test_server.py
 │   │   └── test_sqlite_store.py
@@ -433,7 +435,8 @@ runtime\win64\python.exe -m unittest discover -s tests -v
 python3 -m unittest discover -s tests -v
 ```
 
-- **Infraestrutura (`tests/infrastructure/`):** rotas REST, status `200`/`201`/`400`/`404`/`405`, validação de JSON malformado, proteção contra *path traversal*, stream SSE `/api/analytics/stream`, cookies `HttpOnly`, exportação CSV, persistência/migração SQLite e `EventBus`.
+- **Domínio (`tests/domain/`):** regras puras, jogadas válidas/inválidas e normalização defensiva das 10 subclasses de `Exhibit`, imutabilidade, desbloqueio progressivo e migrações de `VisitSession`.
+- **Infraestrutura (`tests/infrastructure/`):** rotas REST, status `200`/`201`/`400`/`403`/`404`/`405`, proteção do `/analytics` na rede local, validação de JSON malformado, proteção contra *path traversal*, stream SSE `/api/analytics/stream`, cookies `HttpOnly`, rotação de sessão em `erase`, transações atômicas `BEGIN IMMEDIATE`, exportação CSV com neutralização de fórmulas, persistência/migração SQLite e `EventBus`.
 - **Apresentação (`tests/presentation/`):** composição e escape HTML/XSS dos widgets, atributos acessíveis, renderização polimórfica de palco e resultado das 10 oficinas e páginas da visita.
 - Consulte [tests/README.md](tests/README.md) para comandos por camada e detalhes de isolamento.
 

@@ -1111,7 +1111,7 @@ async function runRobot(button) {
     return;
   }
 
-  if (!plan.queue?.length || reducedMotion()) {
+  if (!plan.queue?.length) {
     await visit(button.dataset.act);
     return;
   }

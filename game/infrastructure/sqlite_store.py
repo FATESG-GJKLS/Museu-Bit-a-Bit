@@ -1,6 +1,7 @@
 """Repositórios abstratos e implementação SQLite para visitas e Analytics."""
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from contextlib import closing
 import csv
 from datetime import datetime, timezone
@@ -112,6 +113,16 @@ def room_context(room_id: int | None) -> tuple[str | None, str, str | None]:
     return None, THEME_AXIS, None
 
 
+def sanitize_csv_cell(value: object) -> object:
+    """Neutraliza valores textuais que iniciam com caracteres de fórmula em planilhas."""
+    if not isinstance(value, str) or not value:
+        return value
+    stripped = value.lstrip(" ")
+    if stripped and stripped[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 class LegacyStorage:
     """Localização do diretório de dados e leitura de visitas herdadas (visita.json)."""
 
@@ -159,6 +170,22 @@ class VisitRepository(ABC):
         user_agent: str = "",
     ) -> list[dict]:
         """Persiste visita e eventos analíticos atomicamente."""
+
+    def execute_visit_transaction(
+        self,
+        token: str,
+        transform: Callable[[dict | None, bool], tuple[str, dict, list[dict], list[dict]]],
+        user_agent: str = "",
+    ) -> tuple[str, list[dict]]:
+        """Executa leitura, transformação e gravação de uma visita de forma atômica."""
+        stored = self.load_visit(token) if token else None
+        has_any = True if stored is not None else self.has_any_visit()
+        next_token, visit_data, old_events, new_events = transform(stored, has_any)
+        saved_events: list[dict] = []
+        if old_events and token and token != next_token:
+            saved_events.extend(self.save_visit_with_events(token, visit_data, old_events, user_agent=user_agent))
+        saved_events.extend(self.save_visit_with_events(next_token, visit_data, new_events, user_agent=user_agent))
+        return next_token, saved_events
 
 
 class AnalyticsRepository(ABC):
@@ -357,6 +384,47 @@ class SQLiteMuseumStore(VisitRepository, AnalyticsRepository):
                     saved_events.append(self._insert_row(conn, token, event, now))
         return saved_events
 
+    def execute_visit_transaction(
+        self,
+        token: str,
+        transform: Callable[[dict | None, bool], tuple[str, dict, list[dict], list[dict]]],
+        user_agent: str = "",
+    ) -> tuple[str, list[dict]]:
+        """Executa leitura + transformação + persistência dentro da mesma transação BEGIN IMMEDIATE."""
+        now = utc_now()
+        saved_events: list[dict] = []
+        with closing(self._connect()) as conn:
+            with conn:
+                conn.execute("BEGIN IMMEDIATE")
+                row = (
+                    conn.execute("SELECT state FROM visits WHERE token = ?", (token,)).fetchone()
+                    if token
+                    else None
+                )
+                stored = json.loads(row[0]) if row else None
+                has_any = (
+                    True
+                    if stored is not None
+                    else conn.execute("SELECT 1 FROM visits LIMIT 1").fetchone() is not None
+                )
+                next_token, visit_data, old_events, new_events = transform(stored, has_any)
+
+                if token and next_token != token:
+                    if old_events:
+                        self._touch_session(conn, token, user_agent, now)
+                        for event in old_events:
+                            saved_events.append(self._insert_row(conn, token, event, now))
+                    conn.execute("DELETE FROM visits WHERE token = ?", (token,))
+
+                conn.execute(
+                    "INSERT OR REPLACE INTO visits VALUES (?, ?)",
+                    (next_token, json.dumps(visit_data)),
+                )
+                self._touch_session(conn, next_token, user_agent, now)
+                for event in new_events:
+                    saved_events.append(self._insert_row(conn, next_token, event, now))
+        return next_token, saved_events
+
     def record_interaction(
         self,
         *,
@@ -530,19 +598,19 @@ class SQLiteMuseumStore(VisitRepository, AnalyticsRepository):
             writer.writerow(
                 [
                     item["id"],
-                    item["session_id"],
+                    sanitize_csv_cell(item["session_id"]),
                     item["occurred_at"],
                     item["event_type"],
                     item["screen"],
                     item["previous_screen"] or "",
                     "" if item["room_id"] is None else item["room_id"],
-                    item["period"] or "",
-                    item["theme_axis"] or "",
-                    item["subtheme"] or "",
-                    item["action_command"],
+                    sanitize_csv_cell(item["period"] or ""),
+                    sanitize_csv_cell(item["theme_axis"] or ""),
+                    sanitize_csv_cell(item["subtheme"] or ""),
+                    sanitize_csv_cell(item["action_command"]),
                     "" if item["success"] is None else int(item["success"]),
                     item["stamps_count"],
-                    json.dumps(item["metadata"], ensure_ascii=False),
+                    sanitize_csv_cell(json.dumps(item["metadata"], ensure_ascii=False)),
                 ]
             )
         return buffer.getvalue()

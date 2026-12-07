@@ -411,15 +411,17 @@ class MuseumView:
         )
 
     def _render_game(self, session: VisitSession) -> Widget:
+        room = session.current_room_spec
         _, title = self._room_header(session)
         exhibit = session.current_exhibit
-        state = session.room_state()
+        state = exhibit.normalize_state(session.room_state())
         renderer = self._boards.for_kind(exhibit.kind)
         stage_html = renderer.render_stage(state, exhibit)
-        readout = f'<p class="readout">{exhibit.guide_text(state)}</p>' if not session.hint else ""
+        readout = f'<p class="readout">{escape(exhibit.guide_text(state))}</p>' if not session.hint else ""
         return Fragment(
             RoomStepper("game"),
             title,
+            Element("p", escape(room.mission), attrs={"class": "game-mission"}),
             Raw(f'<div class="work"><div class="lcd room{exhibit.kind}">{stage_html}</div>{readout}</div>'),
         )
 

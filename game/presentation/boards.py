@@ -110,6 +110,7 @@ class LoomBoardRenderer(ExhibitBoardRenderer):
     kind = 1
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         rows: list[str] = []
         targets: list[str] = []
         for row_idx, pattern in enumerate(LOOM_PATTERN):
@@ -135,6 +136,7 @@ class LoomBoardRenderer(ExhibitBoardRenderer):
         )
 
     def render_result(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         def render_grid(grid_rows: tuple[tuple[int, ...], ...] | list[list[int]]) -> str:
             cells: list[str] = []
             for row_idx, row in enumerate(grid_rows):
@@ -285,6 +287,7 @@ class ShrinkBoardRenderer(ExhibitBoardRenderer):
     kind = 3
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         modules = state["modules"]
         etched = state.get("etched", [])
         swapped = sum(modules)
@@ -402,6 +405,7 @@ class ShrinkBoardRenderer(ExhibitBoardRenderer):
         )
 
     def render_result(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         module_count = sum(state["modules"])
         size = 1 if state["chip"] else 12 - 2 * module_count
         energy = 1 if state["chip"] else 16 - 3 * module_count
@@ -464,10 +468,10 @@ class ZezinhoBoardRenderer(ExhibitBoardRenderer):
         )
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
-        return self._render_console(state, done=False)
+        return self._render_console(exhibit.normalize_state(state), done=False)
 
     def render_result(self, state: dict, exhibit: Exhibit) -> str:
-        return self._render_console(state, done=True)
+        return self._render_console(exhibit.normalize_state(state), done=True)
 
 
 class PatinhoFeioBoardRenderer(ExhibitBoardRenderer):
@@ -559,10 +563,10 @@ class PatinhoFeioBoardRenderer(ExhibitBoardRenderer):
         )
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
-        return self._render_console(state, done=False)
+        return self._render_console(exhibit.normalize_state(state), done=False)
 
     def render_result(self, state: dict, exhibit: Exhibit) -> str:
-        return self._render_console(state, done=True)
+        return self._render_console(exhibit.normalize_state(state), done=True)
 
 
 class MicroBoardRenderer(ExhibitBoardRenderer):
@@ -572,6 +576,7 @@ class MicroBoardRenderer(ExhibitBoardRenderer):
     _ICONS = ("chip", "ram", "teclado", "monitor")
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         held = state["hand"]
         slots_html: list[str] = []
         for pos, part in enumerate(MICRO_SLOT_ORDER):
@@ -625,6 +630,7 @@ class MicroBoardRenderer(ExhibitBoardRenderer):
         )
 
     def render_result(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         cards = "".join(
             f'<li class="micro-res-card{" ok" if idx in state["parts"] else ""}">'
             f'{Sprite(self._ICONS[idx]).render()}<div><b>{part}</b>'
@@ -667,6 +673,7 @@ class NetworkBoardRenderer(ExhibitBoardRenderer):
     kind = 6
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         turns = state["turns"]
         connected = network_trace(turns)
         cells: list[str] = []
@@ -742,6 +749,7 @@ class UrnaBoardRenderer(ExhibitBoardRenderer):
     kind = 5
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         votes = state["votes"]
         labels = exhibit.choices(state)
         if len(votes) == len(URNA_BALLOTS):
@@ -773,6 +781,7 @@ class UrnaBoardRenderer(ExhibitBoardRenderer):
         )
 
     def render_result(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         has_blank = "branco" in state["votes"]
         blank_row = (
             '<li class="urn-res-row blank">'
@@ -815,6 +824,7 @@ class SmartphoneBoardRenderer(ExhibitBoardRenderer):
     kind = 7
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         tested = min(state["tested"], len(PHONE_CHECKS) - 1)
         title, prompt, _, _ = PHONE_CHECKS[tested]
         passed_parts = {check[2] for check in PHONE_CHECKS[:tested]}
@@ -863,6 +873,7 @@ class SmartphoneBoardRenderer(ExhibitBoardRenderer):
         )
 
     def render_result(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         titles = ("Bateria", "Câmera", "Acelerômetro", "Memória flash")
         cards = "".join(
             f'<li class="phone-res-item">'
@@ -955,6 +966,7 @@ class RobotBoardRenderer(ExhibitBoardRenderer):
         return grid_html, lvl, heading
 
     def render_stage(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         grid_html, lvl, heading = self._render_grid(state, done=False)
         queue = state["queue"]
         if queue:
@@ -1007,6 +1019,7 @@ class RobotBoardRenderer(ExhibitBoardRenderer):
         )
 
     def render_result(self, state: dict, exhibit: Exhibit) -> str:
+        state = exhibit.normalize_state(state)
         grid_html, _, heading = self._render_grid(state, done=True)
         medals = "".join(
             f'<span class="rb-medal">✓ {idx}. {lvl_item["title"]}</span>'

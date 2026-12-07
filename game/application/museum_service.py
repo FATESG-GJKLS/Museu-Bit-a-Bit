@@ -146,29 +146,54 @@ class MuseumService:
         return self._registry
 
     def handle_command(self, token: str, command: str, user_agent: str = "") -> CommandExecution:
-        """Executa um comando da visita, persiste estado + eventos e publica no stream."""
-        stored = self._visits.load_visit(token) if token else None
-        is_new_session = stored is None
+        """Executa um comando da visita atomicamente, persiste estado + eventos e publica no stream."""
+        resulting_session: list[VisitSession] = []
 
-        if stored is not None:
-            before = VisitSession.from_dict(stored, self._registry)
-        else:
-            token = secrets.token_hex(24)
-            legacy = self._legacy_visit if not self._visits.has_any_visit() else {}
-            before = VisitSession.create(legacy, self._registry)
+        def transform(stored: dict | None, has_any: bool) -> tuple[str, dict, list[dict], list[dict]]:
+            is_new_session = stored is None
+            if stored is not None:
+                active_token = token
+                before = VisitSession.from_dict(stored, self._registry)
+            else:
+                active_token = secrets.token_hex(24)
+                legacy = self._legacy_visit if not has_any else {}
+                before = VisitSession.create(legacy, self._registry)
 
-        after = before.apply(command) if command else before
-        events = classify_visit_events(command, before, after, is_new_session)
-        saved_events = self._visits.save_visit_with_events(
+            after = before.apply(command) if command else before
+            resulting_session.append(after)
+            events = classify_visit_events(command, before, after, is_new_session)
+
+            # Ao reiniciar a visita (erase), registra o reset na sessão anterior e inicia
+            # uma nova sessão limpa no Analytics (evitando herdar o max_stamps antigo).
+            if command == "erase" and before.page == "reset":
+                new_token = secrets.token_hex(24)
+                start_event = {
+                    "event_type": "session_start",
+                    "screen": after.page,
+                    "previous_screen": None,
+                    "room_id": None,
+                    "action_command": "init",
+                    "success": None,
+                    "stamps_count": 0,
+                    "metadata": {"restored_stamps": 0, "from_reset": True, "progress_pct": 0.0},
+                }
+                return new_token, after.to_dict(), events, [start_event]
+
+            return active_token, after.to_dict(), [], events
+
+        final_token, saved_events = self._visits.execute_visit_transaction(
             token,
-            after.to_dict(),
-            events,
+            transform,
             user_agent=user_agent,
         )
         for saved in saved_events:
             self._event_bus.publish(saved)
 
-        return CommandExecution(token=token, session=after, recorded_events=tuple(saved_events))
+        return CommandExecution(
+            token=final_token,
+            session=resulting_session[-1],
+            recorded_events=tuple(saved_events),
+        )
 
     def record_interaction(
         self,

@@ -346,12 +346,19 @@ class ShrinkExhibit(Exhibit):
         return {"modules": [0, 0, 0, 0], "etched": [], "chip": False}
 
     def normalize_state(self, state: dict) -> dict:
-        if not isinstance(state, dict) or "modules" not in state:
+        if not isinstance(state, dict):
             return self.initial_state()
-        copy = deepcopy(state)
-        copy.setdefault("etched", [])
-        copy.setdefault("chip", False)
-        return copy
+        modules = state.get("modules")
+        if not (isinstance(modules, list) and len(modules) == 4 and all(type(m) is int and m in (0, 1) for m in modules)):
+            return self.initial_state()
+        etched = state.get("etched", [])
+        if not (isinstance(etched, list) and all(type(e) is int and 0 <= e < len(WAFER_BLOCKS) for e in etched)):
+            etched = []
+        return {
+            "modules": modules[:],
+            "etched": list(dict.fromkeys(etched)),
+            "chip": bool(state.get("chip", False)),
+        }
 
     def choices(self, state: dict) -> tuple[str, ...]:
         normalized = self.normalize_state(state)
@@ -447,6 +454,17 @@ class ZezinhoExhibit(Exhibit):
     def initial_state(self) -> dict:
         return {"bits": [0] * 8, "stage": 0}
 
+    def normalize_state(self, state: dict) -> dict:
+        if not isinstance(state, dict):
+            return self.initial_state()
+        bits = state.get("bits")
+        stage = state.get("stage", 0)
+        if not (isinstance(bits, list) and len(bits) == 8 and all(type(b) is int and b in (0, 1) for b in bits)):
+            return self.initial_state()
+        if type(stage) is not int or not 0 <= stage <= len(ZEZINHO_TARGETS):
+            stage = 0
+        return {"bits": bits[:], "stage": stage}
+
     def choices(self, state: dict) -> tuple[str, ...]:
         return tuple(f"Chave {i + 1}" for i in range(8)) + ("Confirmar registrador",)
 
@@ -501,6 +519,23 @@ class PatinhoFeioExhibit(Exhibit):
 
     def initial_state(self) -> dict:
         return {"mem": [], "pc": 0, "acc": 0, "out": None}
+
+    def normalize_state(self, state: dict) -> dict:
+        if not isinstance(state, dict):
+            return self.initial_state()
+        mem = state.get("mem")
+        pc = state.get("pc", 0)
+        acc = state.get("acc", 0)
+        out = state.get("out")
+        if not (isinstance(mem, list) and len(mem) <= len(PATINHO_ORDER) and all(type(i) is int and 0 <= i < len(PATINHO_TAPE) for i in mem)):
+            return self.initial_state()
+        if type(pc) is not int or not 0 <= pc <= len(PATINHO_ORDER):
+            pc = 0
+        if type(acc) is not int:
+            acc = 0
+        if out is not None and type(out) is not int:
+            out = None
+        return {"mem": mem[:], "pc": pc, "acc": acc, "out": out}
 
     def choices(self, state: dict) -> tuple[str, ...]:
         if len(state["mem"]) < len(PATINHO_ORDER):
@@ -579,6 +614,18 @@ class MicroExhibit(Exhibit):
     def initial_state(self) -> dict:
         return {"parts": [], "hand": None, "on": False}
 
+    def normalize_state(self, state: dict) -> dict:
+        if not isinstance(state, dict):
+            return self.initial_state()
+        parts = state.get("parts")
+        hand = state.get("hand")
+        on = bool(state.get("on", False))
+        if not (isinstance(parts, list) and all(type(p) is int and 0 <= p < 4 for p in parts)):
+            return self.initial_state()
+        if hand is not None and (type(hand) is not int or not 0 <= hand < 4):
+            hand = None
+        return {"parts": list(dict.fromkeys(parts)), "hand": hand, "on": on}
+
     def choices(self, state: dict) -> tuple[str, ...]:
         if len(state["parts"]) == 4:
             return ("Ligar o micro",)
@@ -655,6 +702,14 @@ class NetworkExhibit(Exhibit):
     def initial_state(self) -> dict:
         return {"turns": list(NET_START)}
 
+    def normalize_state(self, state: dict) -> dict:
+        if not isinstance(state, dict):
+            return self.initial_state()
+        turns = state.get("turns")
+        if not (isinstance(turns, list) and len(turns) == len(NET_START) and all(type(t) is int for t in turns)):
+            return self.initial_state()
+        return {"turns": [t % 4 for t in turns]}
+
     def choices(self, state: dict) -> tuple[str, ...]:
         return tuple(f"Girar cabo {cell + 1}" for cell in NET_CABLES) + ("Testar conexão",)
 
@@ -686,6 +741,17 @@ class UrnaExhibit(Exhibit):
 
     def initial_state(self) -> dict:
         return {"digits": "", "votes": []}
+
+    def normalize_state(self, state: dict) -> dict:
+        if not isinstance(state, dict):
+            return self.initial_state()
+        digits = state.get("digits", "")
+        votes = state.get("votes")
+        blank = bool(state.get("blank", False))
+        if not isinstance(digits, str) or not isinstance(votes, list):
+            return self.initial_state()
+        clean_votes = [v for v in votes if isinstance(v, str)][: len(URNA_BALLOTS)]
+        return {"digits": digits[:2], "votes": clean_votes, "blank": blank}
 
     def choices(self, state: dict) -> tuple[str, ...]:
         if len(state["votes"]) == len(URNA_BALLOTS):
@@ -759,6 +825,14 @@ class SmartphoneExhibit(Exhibit):
     def initial_state(self) -> dict:
         return {"tested": 0}
 
+    def normalize_state(self, state: dict) -> dict:
+        if not isinstance(state, dict):
+            return self.initial_state()
+        tested = state.get("tested", 0)
+        if type(tested) is not int or not 0 <= tested <= len(PHONE_CHECKS):
+            return self.initial_state()
+        return {"tested": tested}
+
     def choices(self, state: dict) -> tuple[str, ...]:
         return PHONE_PARTS
 
@@ -787,6 +861,21 @@ class RobotExhibit(Exhibit):
 
     def initial_state(self) -> dict:
         return {"level": 0, "queue": [], "trace": [], "pos": None, "crash": None}
+
+    def normalize_state(self, state: dict) -> dict:
+        if not isinstance(state, dict):
+            return self.initial_state()
+        level = state.get("level", 0)
+        queue_items = state.get("queue")
+        if type(level) is not int or not 0 <= level <= len(ROBOT_LEVELS) or not isinstance(queue_items, list):
+            return self.initial_state()
+        clean_queue = [d for d in queue_items if type(d) is int and 0 <= d < 4][:ROBOT_MAX_STEPS]
+        trace = state.get("trace") if isinstance(state.get("trace"), list) else []
+        pos = state.get("pos") if isinstance(state.get("pos"), list) and len(state["pos"]) == 2 else None
+        crash = state.get("crash")
+        if crash != "edge" and not (isinstance(crash, list) and len(crash) == 2):
+            crash = None
+        return {"level": level, "queue": clean_queue, "trace": deepcopy(trace), "pos": pos[:] if pos else None, "crash": crash}
 
     def choices(self, state: dict) -> tuple[str, ...]:
         return ("Cima", "Esquerda", "Baixo", "Direita", "Apagar último comando", "Limpar rota", "Executar rota")

@@ -259,6 +259,46 @@ class ServerApiTestCase(unittest.TestCase):
         self.assertEqual(status, 405)
         self.assertEqual(headers["Allow"], "GET, POST")
 
+    def test_erase_rotates_session_cookie_and_starts_fresh_analytics_session(self) -> None:
+        """Reiniciar a visita gera novo token de sessão para não herdar selos antigos no Analytics."""
+        status, headers, _ = self.json_request("/visit", method="POST", data="map")
+        self.assertEqual(status, 200)
+        old_cookie = headers["Set-Cookie"].split(";", 1)[0]
+        old_token = old_cookie.split("=", 1)[1]
+
+        for cmd in ("settings", "reset"):
+            st, _, _ = self.request(
+                "/visit",
+                method="POST",
+                body=json.dumps(cmd).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Cookie": old_cookie},
+            )
+            self.assertEqual(st, 200)
+
+        st, new_headers, body = self.request(
+            "/visit",
+            method="POST",
+            body=json.dumps("erase").encode("utf-8"),
+            headers={"Content-Type": "application/json", "Cookie": old_cookie},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(body)["page"], "home")
+        new_token = new_headers["Set-Cookie"].split(";", 1)[0].split("=", 1)[1]
+        self.assertNotEqual(new_token, old_token)
+
+        sessions = self.server.service.list_sessions()
+        self.assertEqual(len(sessions), 2)
+
+    def test_is_loopback_helper_distinguishes_local_and_lan_clients(self) -> None:
+        """Identifica corretamente endereços locais (loopback) versus clientes externos da LAN."""
+        from game.infrastructure.server import is_loopback_address
+
+        self.assertTrue(is_loopback_address("127.0.0.1"))
+        self.assertTrue(is_loopback_address("::1"))
+        self.assertTrue(is_loopback_address("::ffff:127.0.0.1"))
+        self.assertFalse(is_loopback_address("192.168.1.50"))
+        self.assertFalse(is_loopback_address("10.0.0.12"))
+
 
 if __name__ == "__main__":
     unittest.main()
