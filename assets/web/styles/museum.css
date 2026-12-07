@@ -8,7 +8,12 @@
   --dark:#192744;
   --light:#fff
 }
+html {
+  min-height:100%
+}
 body {
+  min-height:100vh;
+  min-height:100dvh;
   background:var(--paper);
   font-family:Museu,system-ui,sans-serif
 }
@@ -657,6 +662,74 @@ button {
   width:auto;
   height:auto;
   object-fit:contain
+}
+.door-portal {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:50px;
+  height:50px;
+  perspective:220px
+}
+.door-room-svg {
+  position:absolute;
+  inset:0;
+  width:50px;
+  height:50px;
+  display:block;
+  opacity:0;
+  pointer-events:none;
+  image-rendering:pixelated
+}
+.door-portal .spr {
+  position:relative;
+  z-index:1;
+  transform-origin:31.25% 53%;
+  backface-visibility:hidden;
+  will-change:transform
+}
+.corridor .station.door-opening {
+  z-index:3
+}
+.corridor .station.door-opening .door-room-svg {
+  opacity:1
+}
+.corridor .station.door-opening .door-portal .spr {
+  clip-path:inset(18.75% 31.25% 12.5% 31.25%);
+  animation:door-swing-open .72s cubic-bezier(.22,.78,.28,1) forwards
+}
+.corridor .station.door-opening .door-frame {
+  box-shadow:0 0 0 2px #f6bd79,0 4px 12px rgba(246,189,121,.45)
+}
+.walkmap .runner.entering {
+  animation:runner-enter-room .52s .22s ease-in forwards
+}
+@keyframes door-swing-open {
+  0% { transform:rotateY(0deg) }
+  16% { transform:rotateY(-8deg) }
+  100% { transform:rotateY(-78deg) }
+}
+@keyframes runner-enter-room {
+  0% { transform:translateY(0) scale(1); opacity:1 }
+  45% { transform:translateY(-8px) scale(.94); opacity:.92 }
+  100% { transform:translateY(-20px) scale(.78); opacity:0 }
+}
+html.quiet .corridor .station.door-opening .door-portal .spr,
+html.quiet .walkmap .runner.entering {
+  animation:none
+}
+html.quiet .corridor .station.door-opening .door-portal .spr {
+  opacity:0
+}
+@media(prefers-reduced-motion:reduce) {
+  .corridor .station.door-opening .door-portal .spr,
+  .walkmap .runner.entering {
+    animation:none
+  }
+  .corridor .station.door-opening .door-portal .spr {
+    opacity:0
+  }
 }
 .corridor .station b {
   display:inline-flex;
@@ -1482,11 +1555,18 @@ button {
   width:max-content;
   min-width:100%
 }
-html:not([data-era]) body,[data-era=mono] body {
+html:not([data-era]) body > :not(.stamp-stage),
+html[data-era=mono] body > :not(.stamp-stage),
+html:not([data-era]) .stamp-card,
+html[data-era=mono] .stamp-card {
   filter:grayscale(1)
 }
+html:not([data-era]) .stamp-stage,
+html[data-era=mono] .stamp-stage {
+  background:rgba(24,24,24,.58)
+}
 [data-era=mono] {
-  --paper:#eeeae4;
+  --paper:#ebebeb;
   --ink:#212121;
   --dark:#232323
 }
@@ -4319,6 +4399,10 @@ button.tile:hover,button.tile.chosen,button.tile:focus-visible {
   background:var(--paper);
   filter:none
 }
+:root.contrast body > :not(.stamp-stage),
+:root.contrast .stamp-card {
+  filter:none
+}
 :root.contrast img,:root.contrast .corridor {
   filter:none
 }
@@ -4656,6 +4740,9 @@ button.danger:hover {
     filter:none !important;
     -webkit-print-color-adjust:exact;
     print-color-adjust:exact
+  }
+  body > *,.stamp-card {
+    filter:none !important
   }
   .skip-link,header,#loading-bar,#notice,.celebrate-hero,.cert-controls,.celebrate-actions,.passport-full>h2 {
     display:none !important

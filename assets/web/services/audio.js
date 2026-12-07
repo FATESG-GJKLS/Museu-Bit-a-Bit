@@ -49,6 +49,41 @@
   let sfxGain = null;
   /** @type {AudioBuffer|null} */
   let noiseBuffer = null;
+  /** @type {ArrayBuffer|null} */
+  let doorRawBytes = null;
+  /** @type {AudioBuffer|null} */
+  let doorAudioBuffer = null;
+  let doorDecodeStarted = false;
+
+  const DOOR_AUDIO_URL = "/assets/web/audio/door-open.mp3";
+  const DOOR_MAX_PLAY_SEC = 0.94;
+  const DOOR_FADE_OUT_SEC = 0.14;
+
+  // Pré-carrega o som real de porta em memória para tocar sem atraso ao clicar nas salas.
+  if (typeof global.fetch === "function") {
+    global
+      .fetch(DOOR_AUDIO_URL)
+      .then(res => (res.ok ? res.arrayBuffer() : null))
+      .then(buf => {
+        if (!buf) return;
+        doorRawBytes = buf;
+        if (ctx) decodeDoorAudio(ctx);
+      })
+      .catch(() => {});
+  }
+
+  function decodeDoorAudio(ac, playAfter = false) {
+    if (!ac || !doorRawBytes || doorAudioBuffer || doorDecodeStarted) return;
+    doorDecodeStarted = true;
+    ac.decodeAudioData(doorRawBytes.slice(0))
+      .then(decoded => {
+        doorAudioBuffer = decoded;
+        if (playAfter && sfxEnabled) playDoorBuffer(ac, decoded);
+      })
+      .catch(() => {
+        doorDecodeStarted = false;
+      });
+  }
 
   let musicEnabled = true;
   let sfxEnabled = true;
@@ -88,6 +123,7 @@
       for (let i = 0; i < len; i++) {
         data[i] = Math.random() * 2 - 1;
       }
+      decodeDoorAudio(ctx);
     }
     if (ctx.state === "suspended") {
       ctx.resume().catch(() => {});
@@ -248,6 +284,53 @@
   function playLocked() {
     tone(190, { dur: 0.07, type: "triangle", gain: 0.42, freqEnd: 130 });
     tone(150, { dur: 0.09, delay: 0.08, type: "triangle", gain: 0.36, freqEnd: 110 });
+  }
+
+  function playDoorBuffer(ac, buffer) {
+    if (!sfxGain || !buffer) return;
+    const now = ac.currentTime;
+    const playDur = Math.min(buffer.duration, DOOR_MAX_PLAY_SEC);
+    const fadeStart = Math.max(0.05, playDur - DOOR_FADE_OUT_SEC);
+
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+
+    const env = ac.createGain();
+    env.gain.setValueAtTime(1.15, now);
+    env.gain.setValueAtTime(1.15, now + fadeStart);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + playDur);
+
+    src.connect(env);
+    env.connect(sfxGain);
+    src.start(now);
+    src.stop(now + playDur + 0.02);
+  }
+
+  function playDoorOpen() {
+    if (!sfxEnabled || !unlocked) return;
+    const ac = ensureContext();
+    if (!ac || !sfxGain) return;
+
+    if (doorAudioBuffer) {
+      playDoorBuffer(ac, doorAudioBuffer);
+      return;
+    }
+
+    if (doorRawBytes && !doorDecodeStarted) {
+      decodeDoorAudio(ac, true);
+      return;
+    }
+
+    // Fallback instantâneo via elemento Audio caso o fetch/decode ainda esteja em andamento.
+    if (typeof global.Audio === "function") {
+      const el = new global.Audio(DOOR_AUDIO_URL);
+      el.volume = Math.min(1, BASE_SFX_VOL * 1.15);
+      el.play().catch(() => {});
+      setTimeout(() => {
+        el.pause();
+        el.currentTime = 0;
+      }, Math.round(DOOR_MAX_PLAY_SEC * 1000));
+    }
   }
 
   function playSuccess() {
@@ -662,6 +745,7 @@
     playStep,
     playClick,
     playLocked,
+    playDoorOpen,
     playSuccess,
     playMistake,
     playChallengeComplete,

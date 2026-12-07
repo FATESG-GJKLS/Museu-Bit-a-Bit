@@ -455,8 +455,9 @@ function playVisitSound(command, prev, data) {
     return;
   }
 
-  if (command.startsWith("room/") && data.page === "map") {
-    audio.playLocked();
+  if (command.startsWith("room/")) {
+    if (data.page === "map") audio.playLocked();
+    else audio.playDoorOpen();
     return;
   }
 
@@ -1373,6 +1374,45 @@ async function runStampAnimation(button) {
   }
 }
 
+/**
+ * Anima a porta do corredor se abrindo com o som real de porta antes de entrar na sala.
+ * @param {HTMLButtonElement} button
+ */
+async function runDoorOpenAnimation(button) {
+  const cmd = button.dataset.act;
+  if (!cmd) return;
+  if (button.classList.contains("locked")) {
+    await visit(cmd);
+    return;
+  }
+
+  const doorIdx = items.indexOf(button);
+  const prevDoor = exhibit.querySelector(".corridor .station.chosen");
+  const needsWalk = prevDoor && prevDoor !== button;
+
+  store.setState({ busy: true });
+  if (doorIdx >= 0) choose(doorIdx, false);
+  if (needsWalk && !reducedMotion()) {
+    await pause(210);
+  }
+
+  const runner = exhibit.querySelector(".walkmap .runner");
+  button.classList.add("door-opening");
+  runner?.classList.add("entering");
+  audio?.unlock();
+  audio?.playDoorOpen();
+
+  try {
+    await pause(reducedMotion() ? 320 : 740);
+  } finally {
+    button.classList.remove("door-opening");
+    runner?.classList.remove("entering");
+    store.setState({ busy: false });
+  }
+
+  await visit(cmd, { soundHandled: true });
+}
+
 exhibit.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
@@ -1428,6 +1468,8 @@ exhibit.addEventListener("click", event => {
     !isBusy
   ) {
     runEniac(button);
+  } else if (button.matches('.corridor .station[data-act^="room/"]') && !isBusy) {
+    runDoorOpenAnimation(button);
   } else if (button.dataset.act === "stamp" && !isBusy) {
     runStampAnimation(button);
   } else if (button.dataset.act !== undefined) {

@@ -126,15 +126,17 @@ museu-bit-a-bit/
 │   ├── web/                          # Interface web modularizada
 │   │   ├── index.html                # Página principal da exposição
 │   │   ├── analytics.html            # Painel visual de Analytics em tempo real (/analytics)
+│   │   ├── audio/                    # Efeito sonoro local de abertura de porta (door-open.mp3)
 │   │   ├── styles/                   # CSS responsivo (style.css, pocket.css, museum.css, analytics.css)
 │   │   ├── images/                   # Ilustrações das 10 salas, galeria, selfie e SVGs
 │   │   ├── state/store.js            # Estado reativo imutável (loading, error, preferences, page)
 │   │   ├── services/api.js           # Serviço HTTP dedicado (fetch, AbortController, ApiError)
-│   │   ├── services/audio.js         # Motor de áudio 100% offline (Web Audio API: música e SFX)
+│   │   ├── services/audio.js         # Motor de áudio 100% offline (Web Audio API: música, SFX e porta)
 │   │   ├── components/walk.js        # Componentes de movimentação do visitante e cabos SVG
 │   │   └── screens/                  # Controladores das telas (play.js e analytics.js)
-│   ├── pocket/                       # Sprites pixel art (visitante, guia, válvula e peças)
+│   ├── pocket/                       # Sprites pixel art (visitante, guia, porta, válvula e peças)
 │   └── fonts/                        # Fonte DejaVu Sans embutida para uso offline
+├── ARTEFATOS/                        # Documentação acadêmica e artefatos do projeto (PDF)
 ├── runtime/win64/                    # Python 3.12 embarcado para execução offline no Windows
 ├── tests/                            # Suíte automatizada com unittest (stdlib)
 │   ├── README.md                     # Guia detalhado de execução e isolamento dos testes
@@ -159,7 +161,7 @@ museu-bit-a-bit/
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | Entrega a interface web principal (`index.html`). | `200` |
 | `GET` | `/analytics` | Painel visual de Analytics em tempo real (KPIs, funil, desempenho por sala, sessões, feed ao vivo via SSE e exportação CSV). | `200` |
-| `GET` | `/assets/{caminho}` | Serve CSS, JS, fontes e imagens com proteção contra path traversal. | `200`, `404` |
+| `GET` | `/assets/{caminho}` | Serve CSS, JS, áudio, fontes e imagens com proteção contra path traversal. | `200`, `404` |
 | `POST` | `/visit` | Executa uma ação da visita (`""`, `"map"`, `"room/0"`, `"pick/2"`, `"stamp"`, etc.), atualiza o estado da sessão e **registra automaticamente os eventos de interação no SQLite**. | `200`, `400` |
 
 ### Endpoints REST de catálogo, interações e Analytics
@@ -446,6 +448,6 @@ python3 -m unittest discover -s tests -v
 
 - **Dispositivos e controles:** layout adaptável para smartphone, tablet e computador com suporte a toque, mouse, gamepad e teclado (`←`, `→`, `Espaço`, `A`, `Esc` para voltar e link de salto *Ir para o conteúdo principal*). O cabeçalho exibe de forma discreta os atalhos de interação, `Voltar [Esc]` e o botão rápido de silenciar som, mantendo alvos táteis mínimos de `44×44 px` em telas de toque.
 - **Preferências na engrenagem:** texto ampliado, alto contraste, reduzir animações, narração por voz (`pt-BR`), música de fundo e efeitos sonoros, com indicação visual ativa e atributo semântico `aria-pressed`.
-- **Áudio interativo offline (Web Audio API):** música ambiente suave sintetizada localmente, passos no corredor e no ENIAC, voz feminina delicada e contínua da guia enquanto o diálogo está aberto e efeitos sonoros sob medida nas 10 oficinas (como o *"pilililim"* da Urna Eletrônica, os testes de bateria/câmera/acelerômetro do Smartphone e fanfarra de conclusão), com redução automática do volume da música (*ducking*) durante a narração.
-- **Feedback visual e celebração:** animação tátil de carimbo no passaporte ao concluir cada sala (com destaque do selo no corredor e retorno direto ao corredor ao revisitar salas já carimbadas após 10/10) e chuva fluida de confetes em `<canvas>` pelo topo e pelas laterais na tela do certificado — tudo respeitando **Reduzir animações** e **Alto contraste**.
+- **Áudio interativo offline (Web Audio API):** música ambiente suave sintetizada localmente, passos no corredor e no ENIAC, som real de porta abrindo (`assets/web/audio/door-open.mp3`) ao entrar nas salas destrancadas, voz feminina delicada e contínua da guia enquanto o diálogo está aberto e efeitos sonoros sob medida nas 10 oficinas (como o *"pilililim"* da Urna Eletrônica, os testes de bateria/câmera/acelerômetro do Smartphone e fanfarra de conclusão), com redução automática do volume da música (*ducking*) durante a narração.
+- **Feedback visual e celebração:** animação curta da folha da porta abrindo no corredor com interior de sala em pixel art e entrada do visitante sincronizada ao áudio, animação tátil de carimbo no passaporte em tela cheia (incluindo cobertura integral no filtro preto e branco das primeiras eras, com destaque do selo no corredor e retorno direto ao corredor ao revisitar salas já carimbadas após 10/10) e chuva fluida de confetes em `<canvas>` pelo topo e pelas laterais na tela do certificado — tudo respeitando **Reduzir animações** e **Alto contraste**.
 - **Guia rápido do visitante:** consulte também [LEIA_ME.md](LEIA_ME.md).

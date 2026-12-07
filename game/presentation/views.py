@@ -29,6 +29,22 @@ PLAY_SVG = (
     '<svg class="badge-ico play" viewBox="0 0 12 12" aria-hidden="true">'
     '<polygon points="4,2.5 9.8,6 4,9.5"/></svg>'
 )
+DOOR_ROOM_SVG = (
+    '<svg class="door-room-svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">'
+    '<rect x="2" y="0" width="12" height="14" fill="#2c2737"/>'
+    '<rect x="3" y="1" width="10" height="13" fill="#f6d4a2"/>'
+    '<rect x="4" y="2" width="8" height="12" fill="#2c2737"/>'
+    '<rect x="1" y="14" width="14" height="2" fill="#2c2737"/>'
+    '<rect x="2" y="15" width="12" height="1" fill="#f6d4a2"/>'
+    '<rect x="5" y="3" width="6" height="8" fill="#e5d9c3"/>'
+    '<rect x="5" y="3" width="6" height="1" fill="#bfb29c"/>'
+    '<rect x="5" y="4" width="1" height="7" fill="#d1c4ad"/>'
+    '<rect x="10" y="4" width="1" height="7" fill="#d1c4ad"/>'
+    '<rect x="5" y="11" width="6" height="1" fill="#8f6e52"/>'
+    '<rect x="5" y="12" width="6" height="2" fill="#b78a60"/>'
+    '<rect x="5" y="12" width="6" height="1" fill="#a27750"/>'
+    '</svg>'
+)
 
 MILESTONES: tuple[str, ...] = (
     "Cartão perfurado",
@@ -88,7 +104,8 @@ class CorridorWidget(Widget):
                 f'aria-label="{escape(aria, quote=True)}">'
                 f'<span class="door-year">{escape(room.era)}</span>'
                 f'<span class="door-frame" aria-hidden="true"><img src="{illustration_url(number)}" alt="" draggable="false"></span>'
-                f'{Sprite("porta").render()}<b>{number:02} · {badge_html}</b>'
+                f'<span class="door-portal" aria-hidden="true">{DOOR_ROOM_SVG}{Sprite("porta").render()}</span>'
+                f'<b>{number:02} · {badge_html}</b>'
                 f"<small>{escape(room.game)}</small></button>"
             )
             if earned:
