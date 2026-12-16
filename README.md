@@ -6,6 +6,8 @@ Exposição interativa e responsiva do **Eixo Temático: Hardware (1804–2020)*
 
 ## Sumário
 
+- [Vídeos das salas](#vídeos-das-salas)
+- [Passaporte completo](#passaporte-completo)
 - [Visão geral das 10 salas](#visão-geral-das-10-salas)
 - [Arquitetura e boas práticas aplicadas](#arquitetura-e-boas-práticas-aplicadas)
 - [Como executar](#como-executar)
@@ -15,6 +17,58 @@ Exposição interativa e responsiva do **Eixo Temático: Hardware (1804–2020)*
 - [Exemplos de consultas SQL para Analytics](#exemplos-de-consultas-sql-para-analytics)
 - [Testes automatizados](#testes-automatizados)
 - [Acessibilidade e responsividade](#acessibilidade-e-responsividade)
+
+---
+
+## Vídeos das salas
+
+Cada clipe mostra a entrada da sala, as ações para resolver o puzzle e a ficha histórica. Os vídeos individuais duram de 13 a 41 segundos. A compilação MP4 reúne as dez salas em um vídeo de cerca de 3 minutos e 42 segundos, [baixar o MP4 (3min42s)](assets/videos/museu-bit-a-bit-completo.mp4).
+
+### Sala 01 · 1804 — Tear de Cartões
+
+https://github.com/user-attachments/assets/ddfc48e3-0b6d-433d-9653-184d2f77997c
+
+### Sala 02 · 1945 — Operador do ENIAC
+
+https://github.com/user-attachments/assets/13e0487f-17e6-4d49-bd25-f9f1ece6221e
+
+### Sala 03 · 1947 — Encolhe-Máquina
+
+https://github.com/user-attachments/assets/2c4a4cab-25b7-4562-8d77-0d6b675b8e01
+
+### Sala 04 · 1961 — Painel binário do Zezinho
+
+https://github.com/user-attachments/assets/a69b4a3f-8492-4753-b192-7b06c76c9db7
+
+### Sala 05 · 1972 — Memória do Patinho Feio
+
+https://github.com/user-attachments/assets/f028bfca-16ae-43fe-9414-a625d15a3131
+
+### Sala 06 · 1977 — Monte seu Micro
+
+https://github.com/user-attachments/assets/ea317b98-fd0b-430d-8180-08342b6e274a
+
+### Sala 07 · 1990 — Rota dos roteadores
+
+https://github.com/user-attachments/assets/9b09a0b8-c112-4ec7-b5ec-69be3027e25e
+
+### Sala 08 · 1996 — Urna do Museu
+
+https://github.com/user-attachments/assets/bea5e2ff-b534-4c3d-9323-0d5c0c9c63da
+
+### Sala 09 · 2007 — Por dentro do Smartphone
+
+https://github.com/user-attachments/assets/ab5b2983-9027-4e5f-abc7-46bc2ea20b43
+
+### Sala 10 · 2020 — Rota do Robô
+
+https://github.com/user-attachments/assets/05bda436-d70d-4ca5-80ba-5b30ecd63916
+
+## Passaporte completo
+
+Certificado de visita após a conclusão das dez salas, com todos os selos carimbados.
+
+![Certificado de visita do Museu Bit a Bit com os dez selos carimbados](assets/videos/passaporte-completo.jpg)
 
 ---
 
