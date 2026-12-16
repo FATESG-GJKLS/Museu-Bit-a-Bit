@@ -42,18 +42,18 @@ Cada clipe mostra a entrada da sala, as ações para resolver o puzzle e a ficha
 
 **Compilação completa para upload no YouTube:** [baixar o MP4 (3min42s)](assets/videos/museu-bit-a-bit-completo.mp4). O GitHub não mantém players `<video>` com fontes externas do Imgur no README; por isso, cada prévia abaixo é uma miniatura clicável que abre o MP4 hospedado no Imgur.
 
-| Sala | Prévia no Imgur (clique para assistir) | Cópia local |
+| Sala | Prévia | Cópia local |
 | :--- | :--- | :--- |
-| 01 · 1804 — Tear de Cartões | [![Assistir à Sala 01](https://i.imgur.com/wyYFV3Uh.jpg)](https://i.imgur.com/wyYFV3U.mp4) | [WebM](assets/videos/sala-01.webm) |
-| 02 · 1945 — Operador do ENIAC | [![Assistir à Sala 02](https://i.imgur.com/tNkPQLyh.jpg)](https://i.imgur.com/tNkPQLy.mp4) | [WebM](assets/videos/sala-02.webm) |
-| 03 · 1947 — Encolhe-Máquina | [![Assistir à Sala 03](https://i.imgur.com/b2AnLOhh.jpg)](https://i.imgur.com/b2AnLOh.mp4) | [WebM](assets/videos/sala-03.webm) |
-| 04 · 1961 — Painel binário do Zezinho | [![Assistir à Sala 04](https://i.imgur.com/Kfdyg8Nh.jpg)](https://i.imgur.com/Kfdyg8N.mp4) | [WebM](assets/videos/sala-04.webm) |
-| 05 · 1972 — Memória do Patinho Feio | [![Assistir à Sala 05](https://i.imgur.com/s5gJYMih.jpg)](https://i.imgur.com/s5gJYMi.mp4) | [WebM](assets/videos/sala-05.webm) |
-| 06 · 1977 — Monte seu Micro | [![Assistir à Sala 06](https://i.imgur.com/emZq353h.jpg)](https://i.imgur.com/emZq353.mp4) | [WebM](assets/videos/sala-06.webm) |
-| 07 · 1990 — Rota dos roteadores | [![Assistir à Sala 07](https://i.imgur.com/I9BF9ich.jpg)](https://i.imgur.com/I9BF9ic.mp4) | [WebM](assets/videos/sala-07.webm) |
-| 08 · 1996 — Urna do Museu | [![Assistir à Sala 08](https://i.imgur.com/LZnsS78h.jpg)](https://i.imgur.com/LZnsS78.mp4) | [WebM](assets/videos/sala-08.webm) |
-| 09 · 2007 — Por dentro do Smartphone | [![Assistir à Sala 09](https://i.imgur.com/PiB28PGh.jpg)](https://i.imgur.com/PiB28PG.mp4) | [WebM](assets/videos/sala-09.webm) |
-| 10 · 2020 — Rota do Robô | [![Assistir à Sala 10](https://i.imgur.com/cG13b4qh.jpg)](https://i.imgur.com/cG13b4q.mp4) | [WebM](assets/videos/sala-10.webm) |
+| 01 · 1804 — Tear de Cartões | https://github.com/user-attachments/assets/ddfc48e3-0b6d-433d-9653-184d2f77997c |  [WebM](assets/videos/sala-01.webm) |
+| 02 · 1945 — Operador do ENIAC | https://github.com/user-attachments/assets/13e0487f-17e6-4d49-bd25-f9f1ece6221e | [WebM](assets/videos/sala-02.webm) |
+| 03 · 1947 — Encolhe-Máquina | https://github.com/user-attachments/assets/2c4a4cab-25b7-4562-8d77-0d6b675b8e01 | [WebM](assets/videos/sala-03.webm) |
+| 04 · 1961 — Painel binário do Zezinho | https://github.com/user-attachments/assets/a69b4a3f-8492-4753-b192-7b06c76c9db7 | [WebM](assets/videos/sala-04.webm) |
+| 05 · 1972 — Memória do Patinho Feio | https://github.com/user-attachments/assets/f028bfca-16ae-43fe-9414-a625d15a3131 | [WebM](assets/videos/sala-05.webm) |
+| 06 · 1977 — Monte seu Micro | https://github.com/user-attachments/assets/ea317b98-fd0b-430d-8180-08342b6e274a | [WebM](assets/videos/sala-06.webm) |
+| 07 · 1990 — Rota dos roteadores | https://github.com/user-attachments/assets/9b09a0b8-c112-4ec7-b5ec-69be3027e25e | [WebM](assets/videos/sala-07.webm) |
+| 08 · 1996 — Urna do Museu | https://github.com/user-attachments/assets/bea5e2ff-b534-4c3d-9323-0d5c0c9c63da | [WebM](assets/videos/sala-08.webm) |
+| 09 · 2007 — Por dentro do Smartphone | https://github.com/user-attachments/assets/ab5b2983-9027-4e5f-abc7-46bc2ea20b43 | [WebM](assets/videos/sala-09.webm) |
+| 10 · 2020 — Rota do Robô | https://github.com/user-attachments/assets/05bda436-d70d-4ca5-80ba-5b30ecd63916 | [WebM](assets/videos/sala-10.webm) |
 
 ---
 
