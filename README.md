@@ -7,6 +7,7 @@ Exposição interativa e responsiva do **Eixo Temático: Hardware (1804–2020)*
 ## Sumário
 
 - [Vídeos das salas](#vídeos-das-salas)
+- [Passaporte completo](#passaporte-completo)
 - [Visão geral das 10 salas](#visão-geral-das-10-salas)
 - [Arquitetura e boas práticas aplicadas](#arquitetura-e-boas-práticas-aplicadas)
 - [Como executar](#como-executar)
@@ -62,6 +63,12 @@ https://github.com/user-attachments/assets/ab5b2983-9027-4e5f-abc7-46bc2ea20b43
 ### Sala 10 · 2020 — Rota do Robô
 
 https://github.com/user-attachments/assets/05bda436-d70d-4ca5-80ba-5b30ecd63916
+
+## Passaporte completo
+
+Certificado de visita após a conclusão das dez salas, com todos os selos carimbados.
+
+![Certificado de visita do Museu Bit a Bit com os dez selos carimbados](assets/videos/passaporte-completo.jpg)
 
 ---
 
