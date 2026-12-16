@@ -7,6 +7,7 @@ Exposição interativa e responsiva do **Eixo Temático: Hardware (1804–2020)*
 ## Sumário
 
 - [Visão geral das 10 salas](#visão-geral-das-10-salas)
+- [Vídeos das salas](#vídeos-das-salas)
 - [Arquitetura e boas práticas aplicadas](#arquitetura-e-boas-práticas-aplicadas)
 - [Como executar](#como-executar)
 - [Estrutura do projeto](#estrutura-do-projeto)
@@ -34,6 +35,25 @@ Todas as salas pertencem ao **Eixo Temático: Hardware**, divididas em 10 perío
 | 08 | 1996 | Computação Brasileira | Urna do Museu | Terminal de votação eletrônica brasileiro e conferência do boletim |
 | 09 | 2007 | Computação Móvel e Sensores | Por dentro do Smartphone | Bateria, câmera, acelerômetro e memória flash |
 | 10 | 2020 | Robótica e Automação | Rota do Robô | Navegação autônoma por fila de comandos e Olimpíada Brasileira de Robótica (OBR) |
+
+## Vídeos das salas
+
+Cada clipe mostra a entrada da sala, as ações para resolver o puzzle e a ficha histórica. Os vídeos individuais duram de 13 a 41 segundos. A compilação MP4 reúne as dez salas em um vídeo de cerca de 3 minutos e 42 segundos, pronto para upload no YouTube.
+
+**Compilação completa:** <video controls preload="none" width="640" src="assets/videos/museu-bit-a-bit-completo.mp4"></video><br>[Abrir ou baixar o MP4](assets/videos/museu-bit-a-bit-completo.mp4)
+
+| Sala | Vídeo |
+| :--- | :--- |
+| 01 · 1804 — Tear de Cartões | <video controls preload="none" width="420" src="assets/videos/sala-01.webm"></video><br>[Abrir ou baixar](assets/videos/sala-01.webm) |
+| 02 · 1945 — Operador do ENIAC | <video controls preload="none" width="420" src="assets/videos/sala-02.webm"></video><br>[Abrir ou baixar](assets/videos/sala-02.webm) |
+| 03 · 1947 — Encolhe-Máquina | <video controls preload="none" width="420" src="assets/videos/sala-03.webm"></video><br>[Abrir ou baixar](assets/videos/sala-03.webm) |
+| 04 · 1961 — Painel binário do Zezinho | <video controls preload="none" width="420" src="assets/videos/sala-04.webm"></video><br>[Abrir ou baixar](assets/videos/sala-04.webm) |
+| 05 · 1972 — Memória do Patinho Feio | <video controls preload="none" width="420" src="assets/videos/sala-05.webm"></video><br>[Abrir ou baixar](assets/videos/sala-05.webm) |
+| 06 · 1977 — Monte seu Micro | <video controls preload="none" width="420" src="assets/videos/sala-06.webm"></video><br>[Abrir ou baixar](assets/videos/sala-06.webm) |
+| 07 · 1990 — Rota dos roteadores | <video controls preload="none" width="420" src="assets/videos/sala-07.webm"></video><br>[Abrir ou baixar](assets/videos/sala-07.webm) |
+| 08 · 1996 — Urna do Museu | <video controls preload="none" width="420" src="assets/videos/sala-08.webm"></video><br>[Abrir ou baixar](assets/videos/sala-08.webm) |
+| 09 · 2007 — Por dentro do Smartphone | <video controls preload="none" width="420" src="assets/videos/sala-09.webm"></video><br>[Abrir ou baixar](assets/videos/sala-09.webm) |
+| 10 · 2020 — Rota do Robô | <video controls preload="none" width="420" src="assets/videos/sala-10.webm"></video><br>[Abrir ou baixar](assets/videos/sala-10.webm) |
 
 ---
 
