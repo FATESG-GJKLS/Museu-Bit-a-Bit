@@ -40,20 +40,20 @@ Todas as salas pertencem ao **Eixo Temático: Hardware**, divididas em 10 perío
 
 Cada clipe mostra a entrada da sala, as ações para resolver o puzzle e a ficha histórica. Os vídeos individuais duram de 13 a 41 segundos. A compilação MP4 reúne as dez salas em um vídeo de cerca de 3 minutos e 42 segundos, pronto para upload no YouTube.
 
-**Compilação completa:** <video controls preload="none" width="640" src="assets/videos/museu-bit-a-bit-completo.mp4"></video><br>[Abrir ou baixar o MP4](assets/videos/museu-bit-a-bit-completo.mp4)
+**Compilação completa para upload no YouTube:** [baixar o MP4 (3min42s)](assets/videos/museu-bit-a-bit-completo.mp4). Os previews individuais abaixo usam os MP4 hospedados no Imgur.
 
-| Sala | Vídeo |
-| :--- | :--- |
-| 01 · 1804 — Tear de Cartões | <video controls preload="none" width="420" src="assets/videos/sala-01.webm"></video><br>[Abrir ou baixar](assets/videos/sala-01.webm) |
-| 02 · 1945 — Operador do ENIAC | <video controls preload="none" width="420" src="assets/videos/sala-02.webm"></video><br>[Abrir ou baixar](assets/videos/sala-02.webm) |
-| 03 · 1947 — Encolhe-Máquina | <video controls preload="none" width="420" src="assets/videos/sala-03.webm"></video><br>[Abrir ou baixar](assets/videos/sala-03.webm) |
-| 04 · 1961 — Painel binário do Zezinho | <video controls preload="none" width="420" src="assets/videos/sala-04.webm"></video><br>[Abrir ou baixar](assets/videos/sala-04.webm) |
-| 05 · 1972 — Memória do Patinho Feio | <video controls preload="none" width="420" src="assets/videos/sala-05.webm"></video><br>[Abrir ou baixar](assets/videos/sala-05.webm) |
-| 06 · 1977 — Monte seu Micro | <video controls preload="none" width="420" src="assets/videos/sala-06.webm"></video><br>[Abrir ou baixar](assets/videos/sala-06.webm) |
-| 07 · 1990 — Rota dos roteadores | <video controls preload="none" width="420" src="assets/videos/sala-07.webm"></video><br>[Abrir ou baixar](assets/videos/sala-07.webm) |
-| 08 · 1996 — Urna do Museu | <video controls preload="none" width="420" src="assets/videos/sala-08.webm"></video><br>[Abrir ou baixar](assets/videos/sala-08.webm) |
-| 09 · 2007 — Por dentro do Smartphone | <video controls preload="none" width="420" src="assets/videos/sala-09.webm"></video><br>[Abrir ou baixar](assets/videos/sala-09.webm) |
-| 10 · 2020 — Rota do Robô | <video controls preload="none" width="420" src="assets/videos/sala-10.webm"></video><br>[Abrir ou baixar](assets/videos/sala-10.webm) |
+| Sala | Preview no Imgur | Cópia local |
+| :--- | :--- | :--- |
+| 01 · 1804 — Tear de Cartões | <video controls preload="none" width="420" src="https://i.imgur.com/wyYFV3U.mp4"></video><br>[Abrir MP4](https://i.imgur.com/wyYFV3U.mp4) | [WebM](assets/videos/sala-01.webm) |
+| 02 · 1945 — Operador do ENIAC | <video controls preload="none" width="420" src="https://i.imgur.com/tNkPQLy.mp4"></video><br>[Abrir MP4](https://i.imgur.com/tNkPQLy.mp4) | [WebM](assets/videos/sala-02.webm) |
+| 03 · 1947 — Encolhe-Máquina | <video controls preload="none" width="420" src="https://i.imgur.com/b2AnLOh.mp4"></video><br>[Abrir MP4](https://i.imgur.com/b2AnLOh.mp4) | [WebM](assets/videos/sala-03.webm) |
+| 04 · 1961 — Painel binário do Zezinho | <video controls preload="none" width="420" src="https://i.imgur.com/Kfdyg8N.mp4"></video><br>[Abrir MP4](https://i.imgur.com/Kfdyg8N.mp4) | [WebM](assets/videos/sala-04.webm) |
+| 05 · 1972 — Memória do Patinho Feio | <video controls preload="none" width="420" src="https://i.imgur.com/s5gJYMi.mp4"></video><br>[Abrir MP4](https://i.imgur.com/s5gJYMi.mp4) | [WebM](assets/videos/sala-05.webm) |
+| 06 · 1977 — Monte seu Micro | <video controls preload="none" width="420" src="https://i.imgur.com/emZq353.mp4"></video><br>[Abrir MP4](https://i.imgur.com/emZq353.mp4) | [WebM](assets/videos/sala-06.webm) |
+| 07 · 1990 — Rota dos roteadores | <video controls preload="none" width="420" src="https://i.imgur.com/I9BF9ic.mp4"></video><br>[Abrir MP4](https://i.imgur.com/I9BF9ic.mp4) | [WebM](assets/videos/sala-07.webm) |
+| 08 · 1996 — Urna do Museu | <video controls preload="none" width="420" src="https://i.imgur.com/LZnsS78.mp4"></video><br>[Abrir MP4](https://i.imgur.com/LZnsS78.mp4) | [WebM](assets/videos/sala-08.webm) |
+| 09 · 2007 — Por dentro do Smartphone | <video controls preload="none" width="420" src="https://i.imgur.com/PiB28PG.mp4"></video><br>[Abrir MP4](https://i.imgur.com/PiB28PG.mp4) | [WebM](assets/videos/sala-09.webm) |
+| 10 · 2020 — Rota do Robô | <video controls preload="none" width="420" src="https://i.imgur.com/cG13b4q.mp4"></video><br>[Abrir MP4](https://i.imgur.com/cG13b4q.mp4) | [WebM](assets/videos/sala-10.webm) |
 
 ---
 
